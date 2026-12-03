@@ -110,7 +110,7 @@
   CG.accueil = function () {
     var a = R.accueil || {};
     return {
-      titre: a.titre || 'Canongettes de Canecaude',
+      titre: a.titre || 'de Canongettes de Canecaude',
       sousTitre: a.sousTitre || 'Archive de la famille',
       intro: a.intro || 'Ce que la famille sait d’elle-même, avec la source de chaque fait. Ce qu’on ignore y figure aussi.'
     };

@@ -15,7 +15,7 @@ window.CANON_DATA = {
   },
 
   persons: [
-    { id: "louis", prenom: "Louis", nom: "Canongettes", sexe: "M", generation: 1,
+    { id: "louis", prenom: "Louis", nom: "de Canongettes", sexe: "M", generation: 1,
       naissance: null, deces: null, actif: { annee: 1618 },
       fonction: "Bailli de Cuxac, possessionné dans la paroisse de Canecaude",
       parents: [], conjoints: [], statut: "fait", sources: ["chaix"],

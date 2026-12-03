@@ -4,7 +4,7 @@
 
 window.CANON_RECITS = {
   accueil: {
-    titre: "Canongettes de Canecaude",
+    titre: "de Canongettes de Canecaude",
     sousTitre: "Archive vivante de la famille",
     intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Chaque fait garde ici sa source, et chaque trou reste visible. L’archive n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
   },
@@ -27,7 +27,7 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "Le premier ancêtre que Chaix nomme est Louis Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. Nous ignorons d’où il vient, quand il est né et qui était son épouse. Entre la légende d’Écosse et ce Louis de 1618, aucune trace ne fait le pont.",
+          texte: "Le premier ancêtre que Chaix nomme est Louis de Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. Nous ignorons d’où il vient, quand il est né et qui était son épouse. Entre la légende d’Écosse et ce Louis de 1618, aucune trace ne fait le pont.",
           annee: 1618,
           camera: { lat: 43.37, lng: 2.28, zoom: 11 },
           personnes: ["louis"],
@@ -42,7 +42,7 @@ window.CANON_RECITS = {
       numero: 2,
       titre: "De la métairie à la seigneurie",
       periode: "1643 – 1676",
-      accroche: "En 1643, un Canongettes achète une métairie à Canecaude. Trente-trois ans plus tard, un autre en achète la seigneurie.",
+      accroche: "En 1643, un de Canongettes achète une métairie à Canecaude. Trente-trois ans plus tard, un autre en achète la seigneurie.",
       pourquoi: "C’est l’ascension de la famille en chiffres : une terre d’abord, puis un nom de lieu qui devient le sien.",
       sections: [
         {
@@ -151,7 +151,7 @@ window.CANON_RECITS = {
       pourquoi: "La famille se trouve coupée en deux, entre le sud et le nord, au moment où la Révolution commence.",
       sections: [
         {
-          texte: "En 1785, la famille vend Villardonnel à la famille Mahul. Chaix ne donne pas le motif. Les Canongettes tenaient Canecaude depuis 1643 et Villardonnel depuis le début du siècle environ. Les Mahul y ont ensuite gardé un château du XIXe siècle ; on ne sait pas s’il s’agit du même bâtiment que celui des Canongettes.",
+          texte: "En 1785, la famille vend Villardonnel à la famille Mahul. Chaix ne donne pas le motif. Les de Canongettes tenaient Canecaude depuis 1643 et Villardonnel depuis le début du siècle environ. Les Mahul y ont ensuite gardé un château du XIXe siècle ; on ne sait pas s’il s’agit du même bâtiment que celui des de Canongettes.",
           annee: 1785,
           camera: { lat: 43.3361, lng: 2.3122, zoom: 13 },
           personnes: [],
@@ -214,7 +214,7 @@ window.CANON_RECITS = {
   ],
 
   bios: {
-    louis: "Louis Canongettes est le plus ancien membre connu de la famille. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude. Sa naissance, sa mort et son épouse ne sont pas documentées.",
+    louis: "Louis de Canongettes est le plus ancien membre connu de la famille. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude. Sa naissance, sa mort et son épouse ne sont pas documentées.",
     pierre1: "Pierre de Canongettes achète la métairie de Canecaude en novembre 1643. Avant l’achat, il est domicilié à Cuxac. Chaix écrit qu’« on croit » qu’il est fils de Louis : la filiation reste incertaine.",
     jean: "Jean de Canongettes achète la seigneurie de Canecaude en janvier 1676, pour 6 104 livres. Il est le fils de Pierre. Ses dates et son épouse restent à retrouver.",
     pierre2: "Pierre de Canongettes, fils de Jean, est seigneur de Canecaude et de Villardonnel, docteur et avocat en Parlement. Il meurt en 1737. Sa naissance en 1650, donnée par Geneanet, n’est pas vérifiée.",
