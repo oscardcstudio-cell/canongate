@@ -1,7 +1,8 @@
 import { eq } from 'drizzle-orm';
+import { titreEvenementVisible } from '../../lib/domain/visibility';
 import type { PageServerLoad } from './$types';
 import { getDb } from '../../lib/server/db/client';
-import { events, persons, places } from '../../lib/server/db/schema';
+import { eventPersons, events, persons, places } from '../../lib/server/db/schema';
 
 const TABLES = ['persons', 'places', 'events'] as const;
 type Table = (typeof TABLES)[number];
@@ -13,7 +14,7 @@ const SUJET_MAX = 120;
  * `?lien=persons:andre` : ce à quoi le dépôt se rattache, avec son nom lisible. Inconnu : ignoré.
  * `?sujet=…` : une question ouverte de l'accueil (« La devise »), affichée et reprise dans la note.
  */
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const sujet = (url.searchParams.get('sujet') ?? '').trim().slice(0, SUJET_MAX) || null;
 	const brut = url.searchParams.get('lien') ?? '';
 	const i = brut.indexOf(':');
@@ -30,7 +31,15 @@ export const load: PageServerLoad = async ({ url }) => {
 	} else if (table === 'places') {
 		nom = (await db.select().from(places).where(eq(places.id, id)))[0]?.name;
 	} else {
-		nom = (await db.select().from(events).where(eq(events.id, id)))[0]?.title;
+		const [e] = await db.select().from(events).where(eq(events.id, id));
+		if (e) {
+			const participants = await db
+				.select({ living: persons.living })
+				.from(eventPersons)
+				.innerJoin(persons, eq(persons.id, eventPersons.personId))
+				.where(eq(eventPersons.eventId, id));
+			nom = titreEvenementVisible(e, participants, locals.session ?? null).title;
+		}
 	}
 	return { lien: nom ? { table, id, nom } : null, sujet };
 };

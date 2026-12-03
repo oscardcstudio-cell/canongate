@@ -14,6 +14,8 @@
 		pct: number;
 		etat: 'envoi' | 'ok' | 'erreur';
 		uploadId?: string;
+		/** Message du site quand il refuse ce fichier (413 : plus de place). */
+		refus?: string;
 	};
 
 	const CLE_NOM = 'canon_nom';
@@ -80,8 +82,9 @@
 					onError: (err) => {
 						const rep = (err as tus.DetailedError).originalResponse;
 						// 413 : le site est plein ; son message en français s'affiche, inutile de réessayer
-						if (rep?.getStatus() === 413) plein = rep.getBody() || 'Le site n’a plus assez de place pour ce fichier.';
-						patch(id, { etat: 'erreur' });
+						const refus = rep?.getStatus() === 413 ? rep.getBody() || 'Le site n’a plus assez de place pour ce fichier.' : undefined;
+						if (refus) plein = refus;
+						patch(id, { etat: 'erreur', refus });
 						resolve();
 					}
 				});
@@ -113,7 +116,8 @@
 	}
 
 	function reessayer(id: number) {
-		patch(id, { etat: 'envoi' });
+		plein = '';
+		patch(id, { etat: 'envoi', refus: undefined });
 		envois.get(id)?.start();
 	}
 
@@ -176,6 +180,7 @@
 		if (!n) return void (manque = 'nom');
 		if (!note.trim() && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
 		manque = null;
+		plein = '';
 		envoi = 'en_cours';
 		try {
 			localStorage.setItem(CLE_NOM, n);
@@ -186,8 +191,9 @@
 		await new Promise((r) => setTimeout(r, 0));
 		await Promise.all(fins.values());
 		if (fichiers.some((f) => f.etat !== 'ok')) {
+			plein = fichiers.find((f) => f.refus)?.refus ?? '';
 			envoi = 'echec';
-			messageEchec = plein || 'Un fichier n’est pas parti. Réessayez-le, ou retirez-le, puis appuyez de nouveau sur Envoyer.';
+			messageEchec = 'Un fichier n’est pas parti. Réessayez-le, ou retirez-le, puis appuyez de nouveau sur Envoyer.';
 			return;
 		}
 		try {
@@ -312,7 +318,7 @@
 
 			<div class="cg-depot-envoi">
 				{#if manque === 'vide'}<p class="ui-aide" role="alert">Écrivez quelques mots ou ajoutez un fichier avant d’envoyer.</p>{/if}
-				{#if envoi === 'echec'}<p class="ui-aide" role="alert">{messageEchec}</p>{/if}
+				{#if envoi === 'echec' && !plein}<p class="ui-aide" role="alert">{messageEchec}</p>{/if}
 				<button class="ui-btn" type="submit" disabled={occupe}>
 					{occupe ? 'Envoi en cours… ne fermez pas cette page' : 'Envoyer'}
 				</button>

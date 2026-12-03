@@ -24,3 +24,23 @@ export function presentPerson(
 	const surname = masquee ? '' : person.surname;
 	return { name: `${person.given} ${surname}`.trim(), given: person.given, surname, masquee };
 }
+
+const LIBELLE_GENERIQUE: Record<string, string> = {
+	naissance: 'Une naissance',
+	deces: 'Un décès',
+	mariage: 'Un mariage'
+};
+
+/**
+ * Titre d'un événement tel qu'on peut l'afficher : si l'un des participants est un vivant que le visiteur
+ * ne peut pas voir en entier, le titre (qui le nomme) est remplacé par un libellé générique selon le genre,
+ * et `masque` dit de retirer aussi la date et le lieu.
+ */
+export function titreEvenementVisible(
+	event: { kind: string; title: string },
+	participants: { living: boolean }[],
+	viewer: Viewer
+): { title: string; masque: boolean } {
+	const masque = participants.some((p) => estMasquee(p, viewer));
+	return masque ? { title: LIBELLE_GENERIQUE[event.kind] ?? 'Un événement', masque } : { title: event.title, masque };
+}

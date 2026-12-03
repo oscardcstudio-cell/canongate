@@ -4,7 +4,7 @@ import type { Db } from '../db/client';
 import { canonData } from '../../../../tests/fixtures/canon-data';
 import { importDemo } from '../import/demo';
 import { eventPersons, events, filiations, persons, places, residences } from '../db/schema';
-import { presentPerson } from '../../domain/visibility';
+import { presentPerson, titreEvenementVisible } from '../../domain/visibility';
 import { listIndex, loadPerson, loadPlace } from './fiches';
 
 let db: Db;
@@ -100,10 +100,41 @@ describe('vivants sur le site ouvert : prénom seul', () => {
 		expect(i.persons.find((p) => p.id === 'zoe')!.name).toBe('Zoé');
 	});
 
+	it('titreEvenementVisible : libellé générique selon le genre dès qu’un participant vivant est masqué', () => {
+		const vivant = [{ living: true }, { living: false }];
+		const lib = (kind: string) => titreEvenementVisible({ kind, title: 'Naissance de Zoé Secretnom' }, vivant, null);
+		expect(lib('naissance')).toEqual({ title: 'Une naissance', masque: true });
+		expect(lib('deces').title).toBe('Un décès');
+		expect(lib('mariage').title).toBe('Un mariage');
+		expect(lib('evenement').title).toBe('Un événement');
+		expect(titreEvenementVisible({ kind: 'mariage', title: 'Mariage de A et B' }, vivant, { role: 'editeur' })).toEqual({ title: 'Mariage de A et B', masque: false });
+		expect(titreEvenementVisible({ kind: 'mariage', title: 'Mariage de A et B' }, [{ living: false }], null).masque).toBe(false);
+	});
+
+	it('la fiche d’un défunt ne nomme pas un vivant dans un événement partagé, ni date ni lieu', async () => {
+		await vdb.insert(events).values({
+			id: 'e2',
+			kind: 'evenement',
+			title: 'Voyage avec Zoé Secretnom',
+			date: { kind: 'exact', from: '2015' },
+			placeId: 'maison',
+			status: 'fait'
+		});
+		await vdb.insert(eventPersons).values([
+			{ eventId: 'e2', personId: 'pere', role: 'sujet' },
+			{ eventId: 'e2', personId: 'zoe', role: 'participant' }
+		]);
+		const p = (await loadPerson(vdb, 'pere', null))!;
+		const item = p.chrono.find((c) => c.key === 'e2')!;
+		expect(item).toMatchObject({ label: 'Un événement', date: '', place: null });
+		expect(JSON.stringify(p)).not.toContain('Secretnom');
+		expect((await loadPerson(vdb, 'pere', { role: 'admin' }))!.chrono.find((c) => c.key === 'e2')!.label).toBe('Voyage avec Zoé Secretnom');
+	});
+
 	it('un éditeur ou un admin voit tout', async () => {
 		const f = (await loadPerson(vdb, 'zoe', { role: 'editeur' }))!;
 		expect(f.name).toBe('Zoé Secretnom');
-		expect(f.chrono.length).toBe(2);
+		expect(f.chrono.length).toBe(3);
 		expect((await loadPlace(vdb, 'maison', { role: 'admin' }))!.residents.length).toBe(1);
 		expect(presentPerson({ given: 'Zoé', surname: 'S', living: true }, { role: 'lecteur' }).name).toBe('Zoé');
 	});

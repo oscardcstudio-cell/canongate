@@ -14,7 +14,7 @@ import {
 } from '../db/schema';
 import { formatFuzzyDate, sortKey, yearRange, type FuzzyDate } from '../../domain/fuzzy-date';
 import { generations, knowledgeGaps } from '../../domain/fiche';
-import { presentPerson, type Viewer } from '../../domain/visibility';
+import { presentPerson, titreEvenementVisible, type Viewer } from '../../domain/visibility';
 
 export type Source = { id: string; label: string; url: string | null };
 export type PlaceRef = { id: string; name: string };
@@ -226,6 +226,17 @@ export async function loadPerson(db: Db, id: string, viewer: Viewer = null): Pro
 		.innerJoin(events, eq(events.id, eventPersons.eventId))
 		.where(and(eq(eventPersons.personId, id), eq(events.kind, 'evenement')));
 
+	const evIds = evs.map(({ e }) => e.id);
+	const partRows = evIds.length
+		? await db
+				.select({ eventId: eventPersons.eventId, living: persons.living })
+				.from(eventPersons)
+				.innerJoin(persons, eq(persons.id, eventPersons.personId))
+				.where(inArray(eventPersons.eventId, evIds))
+		: [];
+	const participantsOf = new Map<string, { living: boolean }[]>();
+	for (const r of partRows) participantsOf.set(r.eventId, [...(participantsOf.get(r.eventId) ?? []), { living: r.living }]);
+
 	const chrono: ChronoItem[] = [
 		...res.map((r) => ({
 			key: r.id,
@@ -236,15 +247,19 @@ export async function loadPerson(db: Db, id: string, viewer: Viewer = null): Pro
 			place: placeRef(r.placeId),
 			status: r.status
 		})),
-		...evs.map(({ e }) => ({
-			key: e.id,
-			sort: e.date ? sortKey(e.date) : 0,
-			date: dateText(e.date),
-			kind: 'event' as const,
-			label: e.title,
-			place: placeRef(e.placeId),
-			status: e.status
-		}))
+		...evs.map(({ e }) => {
+			// Un événement partagé avec un vivant ne le nomme pas : libellé générique, sans date ni lieu.
+			const t = titreEvenementVisible(e, participantsOf.get(e.id) ?? [], viewer);
+			return {
+				key: e.id,
+				sort: t.masque ? 0 : e.date ? sortKey(e.date) : 0,
+				date: t.masque ? '' : dateText(e.date),
+				kind: 'event' as const,
+				label: t.title,
+				place: t.masque ? null : placeRef(e.placeId),
+				status: e.status
+			};
+		})
 	].sort((a, b) => a.sort - b.sort);
 
 	const seen = new Set<string>();
