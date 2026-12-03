@@ -1,8 +1,10 @@
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	// Chaque base PGlite rejoue les migrations : ~3 s sous charge.
+	test: { testTimeout: 30_000, hookTimeout: 30_000 },
 	plugins: [
 		sveltekit({
 			compilerOptions: {

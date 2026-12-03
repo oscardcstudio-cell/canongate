@@ -1,0 +1,1 @@
+ALTER TABLE "persons" ADD COLUMN "search_key" text DEFAULT '' NOT NULL;

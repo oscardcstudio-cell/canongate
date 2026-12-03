@@ -21,7 +21,9 @@ export const persons = pgTable('persons', {
 	sex: text('sex').notNull().default(''),
 	living: boolean('living').notNull().default(false),
 	portraitDocId: text('portrait_doc_id'),
-	notes: text('notes').notNull().default('')
+	notes: text('notes').notNull().default(''),
+	/** Clé de recherche normalisée (voir archive/search.ts), remplie par applyChange. */
+	searchKey: text('search_key').notNull().default('')
 });
 
 export const unions = pgTable('unions', {
