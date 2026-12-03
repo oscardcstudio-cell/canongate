@@ -4,7 +4,7 @@ import { annulerGroupe } from './annuler';
 import { controleurChat, MESSAGE_DEJA_EN_COURS, MESSAGE_OCCUPE, type creerControleur } from './concurrence';
 import { limiteChat, MESSAGE_LIMITE, type creerLimiteur } from './limite';
 import { chatBranche, NON_BRANCHE, repondre, type Deps } from './moteur';
-import { cleIp, jetonValide } from './securite';
+import { cleIp, egalConstant, jetonValide } from './securite';
 
 type Limiteur = ReturnType<typeof creerLimiteur>;
 type Controleur = ReturnType<typeof creerControleur>;
@@ -47,7 +47,7 @@ async function depotJoint(depotId: unknown, depotCle: unknown): Promise<{ id?: s
 	const ignore = { note: "Le dépôt n'a pas pu être joint à cette conversation ; je continue sans lui." };
 	if (typeof depotId !== 'string' || !idDepotValide(depotId) || typeof depotCle !== 'string' || !depotCle) return ignore;
 	const d = await lireDepot(depotId);
-	if (!d || !d.cle || d.cle !== depotCle || d.statut !== 'nouveau') return ignore;
+	if (!d || !d.cle || !egalConstant(d.cle, depotCle) || d.statut !== 'nouveau') return ignore;
 	return { id: depotId };
 }
 
@@ -80,16 +80,23 @@ export async function traiterChat(opts: {
 		return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	}
 
-	let depot: Awaited<ReturnType<typeof depotJoint>>;
+	// Le signal existe avant toute attente : un client parti pendant la lecture du dépôt arrête tout.
+	const delai = AbortSignal.timeout(opts.dureeMaxMs ?? DUREE_MAX_MS);
+	const arret = new AbortController(); // fermeture du flux par le client
+	const signal = AbortSignal.any([delai, arret.signal, ...(opts.signal ? [opts.signal] : [])]);
+
+	let depot: Awaited<ReturnType<typeof depotJoint>> = {};
 	try {
 		depot = await depotJoint(c.depotId, c.depotCle);
 	} catch {
 		prise.liberer();
 		throw new Error('lecture du dépôt');
 	}
+	if (signal.aborted) {
+		prise.liberer();
+		return new Response(null, { status: 499 });
+	}
 
-	const delai = AbortSignal.timeout(opts.dureeMaxMs ?? DUREE_MAX_MS);
-	const signal = opts.signal ? AbortSignal.any([opts.signal, delai]) : delai;
 	const encodeur = new TextEncoder();
 	const envoyer = (ctrl: ReadableStreamDefaultController<Uint8Array>, e: { type: string; [k: string]: unknown }) => {
 		try {
@@ -103,7 +110,7 @@ export async function traiterChat(opts: {
 			try {
 				if (depot.note) envoyer(ctrl, { type: 'note', message: depot.note });
 				for await (const e of repondre({ message, nom, conversation, depotId: depot.id }, { db: opts.db, ...opts.deps, signal })) envoyer(ctrl, e);
-				if (delai.aborted && !opts.signal?.aborted) envoyer(ctrl, { type: 'erreur', message: 'La réponse a pris trop de temps, réessayez avec une question plus courte.' });
+				if (delai.aborted && !opts.signal?.aborted && !arret.signal.aborted) envoyer(ctrl, { type: 'erreur', message: 'La réponse a pris trop de temps, réessayez avec une question plus courte.' });
 			} catch {
 				envoyer(ctrl, { type: 'erreur', message: 'Le chat ne répond pas pour le moment, réessayez dans un moment.' });
 			} finally {
@@ -116,7 +123,8 @@ export async function traiterChat(opts: {
 			}
 		},
 		cancel() {
-			prise.liberer();
+			// Le client a coupé : on interrompt l'exécution ; la place ne se libère qu'à sa fin réelle (finally de start).
+			arret.abort();
 		}
 	});
 	return new Response(flux, {

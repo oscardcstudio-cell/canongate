@@ -123,7 +123,9 @@ export function creerOptions(opts: {
 	env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
 	env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1';
 	const abort = new AbortController();
-	opts.signal?.addEventListener('abort', () => abort.abort(), { once: true });
+	// Déjà interrompu à la construction : l'écouteur ne se déclencherait jamais.
+	if (opts.signal?.aborted) abort.abort();
+	else opts.signal?.addEventListener('abort', () => abort.abort(), { once: true });
 	return {
 		model: 'sonnet',
 		systemPrompt: CONSIGNES,
@@ -197,6 +199,7 @@ export function creerFauxQuery(outils: ReturnType<typeof creerOutilsArchive>, au
 }
 
 export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Evenement> {
+	if (deps.signal?.aborted) return;
 	const env = deps.env ?? process.env;
 	const maintenant = deps.maintenant ?? Date.now;
 	const conversations = deps.conversations ?? conversationsParDefaut;

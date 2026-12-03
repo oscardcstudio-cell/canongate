@@ -2,13 +2,17 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
-/** Jeton d'une action du chat : HMAC-SHA256 (hex) de ses `logIds` joints par « , ». Seul le serveur peut le produire. */
-export const jetonGroupe = (logIds: number[], secret: string) => createHmac('sha256', secret).update(logIds.join(',')).digest('hex');
+/** Jeton d'une action du chat : HMAC-SHA256 (hex) de « annuler: » + ses `logIds` joints par « , » (le préfixe sépare ces jetons des signatures de session). Seul le serveur peut le produire. */
+export const jetonGroupe = (logIds: number[], secret: string) => createHmac('sha256', secret).update('annuler:' + logIds.join(',')).digest('hex');
 
 export function jetonValide(logIds: number[], jeton: unknown, secret: string): boolean {
 	if (typeof jeton !== 'string' || !/^[0-9a-f]{64}$/.test(jeton)) return false;
 	return timingSafeEqual(Buffer.from(jeton, 'hex'), Buffer.from(jetonGroupe(logIds, secret), 'hex'));
 }
+
+/** Égalité de deux textes en temps constant. */
+export const egalConstant = (a: string, b: string) =>
+	timingSafeEqual(createHmac('sha256', 'cmp').update(a).digest(), createHmac('sha256', 'cmp').update(b).digest());
 
 /** Clé de limitation d'une adresse : IPv4 telle quelle, IPv6 réduite à son préfixe /64, IPv4 « mappée » ramenée à l'IPv4. */
 export function cleIp(ip: string): string {

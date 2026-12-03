@@ -78,6 +78,42 @@ describe('POST /api/chat', () => {
 			await Promise.all([a.text(), b.text(), c.text()]);
 			expect((await lancer('1.1.1.1', 'c1')).status).toBe(200); // libéré
 		});
+		it('signal déjà interrompu : aucun appel au moteur, place rendue', async () => {
+			const controleur = creerControleur(3);
+			let appels = 0;
+			const query: QueryFn = async function* () {
+				appels++;
+			};
+			const arret = new AbortController();
+			arret.abort();
+			const r = await chat({ message: 'x' }, { controleur, signal: arret.signal, deps: { env, query } });
+			await r.text().catch(() => '');
+			expect(appels).toBe(0);
+			expect(controleur.actifs).toBe(0);
+		});
+		it('le client coupe en pleine réponse : le moteur reçoit l’arrêt, la place ne se libère qu’à sa fin', async () => {
+			const controleur = creerControleur(3);
+			let arretVu = false;
+			let fini = false;
+			const query: QueryFn = async function* ({ options }) {
+				const sig = options!.abortController!.signal;
+				await new Promise<void>((r) => (sig.aborted ? r() : sig.addEventListener('abort', () => r())));
+				arretVu = true;
+				await new Promise((r) => setTimeout(r, 200)); // le moteur met du temps à s'arrêter
+				fini = true;
+				yield { type: 'result', subtype: 'success', is_error: false, result: '', session_id: 's' };
+			};
+			const r = await chat({ message: 'x' }, { controleur, deps: { env, query } });
+			await new Promise((r) => setTimeout(r, 50));
+			await r.body!.cancel();
+			await new Promise((r) => setTimeout(r, 50));
+			expect(arretVu).toBe(true);
+			expect(fini).toBe(false);
+			expect(controleur.actifs).toBe(1); // toujours occupée
+			await new Promise((r) => setTimeout(r, 400));
+			expect(fini).toBe(true);
+			expect(controleur.actifs).toBe(0);
+		});
 		it('arrêt après le délai maximal, avec un message', async () => {
 			const attend: QueryFn = async function* ({ options }) {
 				await new Promise((_, rej) => options!.abortController!.signal.addEventListener('abort', () => rej(new Error('abort'))));

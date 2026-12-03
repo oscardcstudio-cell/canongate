@@ -9,7 +9,7 @@ const IMAGES: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/j
 const TEXTES = new Set(['.txt', '.md', '.markdown', '.csv']);
 const IMAGE_MAX = 5 * 1024 * 1024;
 const TEXTE_MAX = 200 * 1024;
-const PDF_MAX = 20 * 1024 * 1024;
+const PDF_MAX = 5 * 1024 * 1024;
 
 type Contenu = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string };
 export type ResultatFichier = { content: Contenu[]; isError?: boolean };
