@@ -68,7 +68,7 @@
     if (!liste.length) return '<p class="ui-meta">' + vide + '</p>';
     return '<ul class="ui-liste">' + liste.map(function (d) {
       return '<li class="ui-ligne" data-etat="' + ETAT_DOC[d.statut] + '"><span class="ui-voyant" aria-hidden="true"></span>' +
-        '<span class="ui-ligne-titre"><a href="#/documents/doc/' + d.id + '">' + CG.esc(d.titre) + '</a><small>' + CG.esc(NOM_ETAT_DOC[d.statut]) + (d.annee ? ' · ' + d.annee : '') + '</small></span><span></span></li>';
+        '<span class="ui-ligne-titre"><a href="#/document/' + encodeURIComponent(d.id) + '">' + CG.esc(d.titre) + '</a><small>' + CG.esc(NOM_ETAT_DOC[d.statut]) + (d.annee ? ' · ' + d.annee : '') + '</small></span><span></span></li>';
     }).join('') + '</ul>';
   }
   CG.listeDocs = docs;

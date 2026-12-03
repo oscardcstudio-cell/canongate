@@ -94,19 +94,14 @@
         '<div class="ui-actions cg-une-actions"><a class="ui-btn" href="#/carte">Voir la famille se déplacer</a>' +
         '<a class="ui-btn ui-btn--2" href="/deposer">Déposer un document</a></div>' +
         '</div>' +
-        '<figure class="cg-blason" data-blason-zone>' + CG.blasonSVG(false) +
-        '<figcaption>' + CG.blasonTexte() +
-        '<p class="ui-meta" data-blason-lecture aria-live="polite"></p>' +
-        '<p class="cg-blason-source">' + CG.marque('fait', 'chaix') + '<span class="ui-meta">Armes d’origine : ' + CG.esc(D.blason.primitif.charAt(0).toLowerCase() + D.blason.primitif.slice(1)) +
-        (D.blason.devise ? ' Devise : ' + CG.esc(D.blason.devise) + '.' : ' Devise inconnue.') + '</span></p>' +
-        '</figcaption></figure>' +
+        '<figure class="cg-blason">' + CG.blasonSVG(false) +
+        '<figcaption class="cg-blason-legende">' + CG.esc(D.blason.actuel.replace(/ ; /, ', ').replace(/\.$/, '')) + '</figcaption></figure>' +
         '</section>' +
         '<section class="ui-section cg-accueil-recits">' + recits() + '</section>' +
         '<section class="ui-section">' + ceJour() + '</section>' +
         '<section class="ui-section">' + lacunes() + '</section>' +
         '<footer class="ui-section cg-pied">' + pied() + '</footer>' +
         '</div>';
-      CG.lierBlason(root.querySelector('[data-blason-zone]'));
       var voir = root.querySelector('[data-voir-lacunes]');
       if (voir) voir.addEventListener('click', function () {
         var cachees = CG.$$('[data-lacune-cachee]', root);

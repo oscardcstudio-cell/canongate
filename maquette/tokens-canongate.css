@@ -31,6 +31,14 @@
     --cg-blason-mini: 22px;
     --cg-blason-mob: clamp(112px, 32vw, 168px);   /* l'écu en tête de la page de titre, au téléphone */
     --cg-carte-mini-h: 280px;
+    --cg-t-doc: clamp(30px, 1.4vw + 22px, 48px);      /* titre d'un document : long, il ne doit pas écraser l'objet */
+    --cg-objet-h: clamp(300px, 56vh, 620px);          /* l'objet d'un document, en grand */
+    --cg-objet-blason: clamp(168px, 34vw, 280px);
+    --cg-objet-lien-h: clamp(240px, 40vh, 460px);    /* une page en ligne n'a pas d'image : le cadre reste plus court */
+    --cg-zoom: 250%;                                   /* image d'un document agrandie au toucher */
+    --cg-t-hote: clamp(26px, 1.8vw + 18px, 44px);     /* ce qu'on lira en ouvrant un document en ligne : la face de l'objet */
+    --cg-docv-cle: 16ch;                               /* libellés du cartel d'un document */
+    --cg-pdf-h: 82vh;
     --cg-carte-lieu-h: 420px;
     --cg-recit-carte: 48%;
     --cg-frise-h: 56px;
@@ -50,7 +58,7 @@
     --cg-voyant: 12px;
     --cg-msg-l: 88%;          /* largeur d'une bulle de message envoyé */
     --cg-skel-court: 60%;
-    --cg-o-eteint: .3;         /* partie éteinte du blason, étape de récit hors champ */
+    --cg-o-eteint: .3;         /* étape de récit hors champ */
     --cg-o-trace-passee: .35;
 
     /* arbre : dimensions d'un nœud et respirations (lues aussi par le script) */

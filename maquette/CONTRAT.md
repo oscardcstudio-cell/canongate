@@ -6,6 +6,24 @@ Maquette statique, sans serveur applicatif : `index.html` charge `data.js`, puis
 
 `sources`, `persons`, `places`, `residences`, `events`, `monde`, `documents`, `blason`. Voir le fichier : chaque objet porte un `statut` parmi `fait`, `deduction`, `non_verifie`, `legende`.
 
+### `documents`
+
+```js
+{
+  id: "d1", titre: "", type: "livre",          // livre, acte, registre, photo, blason, audio, lettre, document
+  annee: 1910,                                 // ou null
+  personnes: ["louis"], lieux: ["canecaude"],  // ids de persons et places
+  depose_par: "Oscar",
+  statut: "valide",                            // valide, a_valider, manquant (un document qu'on n'a pas encore)
+  source: "chaix",                             // facultatif : clé de `sources`
+  url: "https://…",                            // facultatif : page d'origine, ouverte dans un nouvel onglet
+  fichier: "/documents/d1/fichier",            // facultatif : fichier servi par l'app (statut `valide` en base)
+  mime: "application/pdf"                      // facultatif : type du fichier ; sinon déduit de `type`
+}
+```
+
+Chaque document s'ouvre en `#/document/<id>`. L'aperçu suit cet ordre : `fichier` (image, PDF ou son), sinon `type: "blason"` (l'écu dessiné par `js/blason.js`), sinon `url` (carte vers la page d'origine), sinon `statut: "manquant"` (ce qu'on cherche, bouton « Je l'ai »). Aucun document inventé : ce qu'on n'a pas et qu'on ne cherche pas n'est pas listé.
+
 ## `recits.js` → `window.CANON_RECITS` (écrit par le rédacteur)
 
 ```js
@@ -32,4 +50,4 @@ L'interface doit fonctionner même si `recits.js` est absent ou incomplet (repli
 
 ## Interface (fichiers de l'agent UI)
 
-`index.html`, `style.css`, `app.js` (et `js/*.js` si découpé), `assets/`.
+`index.html`, `style.css`, `app.js` (et `js/*.js` si découpé, dont `js/document.js` pour la page d'un document), `assets/`.
