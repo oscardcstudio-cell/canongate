@@ -12,8 +12,16 @@ const nonAutorise = (extra?: HeadersInit) =>
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
 
-	// La boîte de réception d'Oscar : pas de cookie, un jeton.
-	if (pathname === '/api/inbox' || pathname.startsWith('/api/inbox/')) {
+	// SvelteKit route sur le chemin décodé : on teste la même chose (et sans casse), jamais l'écriture brute.
+	let decode: string;
+	try {
+		decode = decodeURI(pathname).toLowerCase();
+	} catch {
+		return new Response(null, { status: 400, headers: { 'x-robots-tag': 'noindex' } });
+	}
+
+	// La boîte de réception d'Oscar : pas de cookie, un jeton (les handlers le re-vérifient).
+	if (decode.startsWith('/api/inbox')) {
 		if (!bearerValide(event.request.headers.get('authorization'), process.env.CANON_ADMIN_TOKEN)) return nonAutorise();
 		const response = await resolve(event);
 		response.headers.set('x-robots-tag', 'noindex');

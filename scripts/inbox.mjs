@@ -5,7 +5,7 @@
 // Env : CANON_URL (défaut : le site en ligne), CANON_ADMIN_TOKEN (aussi lu dans .env.local, ignoré par git).
 import { createWriteStream, existsSync, readFileSync } from 'node:fs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
@@ -48,11 +48,13 @@ async function pull() {
 	const depots = await (await appel('/api/inbox?statut=nouveau')).json();
 	if (!depots.length) return console.log('Rien de nouveau.');
 	for (const d of depots) {
+		if (!/^\d{8}-\d{6}-[0-9a-f]{6}$/.test(String(d.id))) fin(`Identifiant de dépôt suspect, abandon : ${d.id}`);
 		const dir = join(DOSSIER, d.id);
 		await mkdir(dir, { recursive: true });
 		for (const f of d.fichiers) {
-			const r = await appel(`/api/inbox/${d.id}/${encodeURIComponent(f.nomFichier)}`);
-			const final = join(dir, f.nomFichier);
+			const nom = basename(String(f.nomFichier).replaceAll('\\', '/'));
+			const r = await appel(`/api/inbox/${d.id}/${encodeURIComponent(nom)}`);
+			const final = join(dir, nom);
 			const part = `${final}.part`;
 			await pipeline(Readable.fromWeb(r.body), createWriteStream(part));
 			await rename(part, final);

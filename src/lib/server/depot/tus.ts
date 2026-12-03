@@ -23,6 +23,10 @@ export function serveurTus(): Server {
 		// derrière le proxy de Railway l'adresse publique n'est pas celle que voit Node : chemin relatif
 		relativeLocation: true
 	});
+	// Nettoyage des envois abandonnés : une fois au démarrage, puis chaque heure.
+	const nettoyer = () => void serveur.cleanUpExpiredUploads().catch(() => {});
+	nettoyer();
+	setInterval(nettoyer, 3600_000).unref();
 	courant = { dir, serveur };
 	return serveur;
 }

@@ -45,7 +45,7 @@ function nouvelId(): string {
 /** Nom de fichier sûr : ni séparateur, ni `..`, ni caractère interdit sous Windows. */
 export function nomSur(brut: string): string {
 	let n = basename(brut.replace(/\\/g, '/'));
-	n = n.replace(/[\u0000-\u001f<>:"|?*]/g, '_').replace(/^\.+/, '').trim();
+	n = n.replace(/[\u0000-\u001f<>:"|?*]/g, '_').replace(/\.{2,}/g, '.').replace(/^\.+/, '').trim();
 	if (n.length > 150) {
 		const dot = n.lastIndexOf('.');
 		const ext = dot > 0 && n.length - dot <= 12 ? n.slice(dot) : '';
@@ -112,6 +112,7 @@ export async function creerDepot(input: Omit<Depot, 'id' | 'recuLe' | 'statut'>)
 		if (!TABLES.includes(input.lien.table) || !ID_LIEN.test(input.lien.id)) throw new DepotError('lien_invalide');
 		lien = { table: input.lien.table, id: input.lien.id };
 	}
+	if (new Set(fichiers.map((f) => f.uploadId)).size !== fichiers.length) throw new DepotError('fichier_double');
 	// Tout est vérifié avant de déplacer le moindre fichier.
 	const tailles = await Promise.all(fichiers.map((f) => tailleFinie(f.uploadId)));
 

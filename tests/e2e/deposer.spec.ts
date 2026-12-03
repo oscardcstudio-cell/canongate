@@ -29,6 +29,8 @@ test.describe('boîte de réception : accès', () => {
 		expect((await request.post('/api/depot', { data: {} })).status()).toBe(401);
 		const id = '20261203-173000-abcdef';
 		expect((await request.get(`/api/inbox/${id}/..%2Fdepot.json`, { headers: BEARER })).status()).toBe(400);
+		for (const chemin of ['/api/%69nbox', '/api/inbox%2F', '/API/INBOX', '/api/%69nbox/' + id + '/traite'])
+			expect((await request.get(chemin)).status(), chemin).toBe(401);
 	});
 });
 
@@ -73,6 +75,19 @@ test.describe('dépôt de la famille', () => {
 		await page.getByLabel('Ce que vous voulez nous dire').fill('bonjour');
 		await page.getByRole('button', { name: 'Envoyer' }).click();
 		await expect(page.getByRole('alert')).toContainText('qui vous êtes');
+	});
+
+	test('un nom de fichier à points multiples est stocké et téléchargeable', async ({ page, request }) => {
+		await page.goto('/deposer');
+		await page.getByLabel('Votre nom').fill('Points E2E');
+		await page.locator('#fichiers').setInputFiles({ name: 'Mariage 1952...pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') });
+		await expect(page.getByText('Envoyé', { exact: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Envoyer' }).click();
+		await expect(page.getByText('Merci, c’est bien arrivé')).toBeVisible();
+		const d = await dernierDepot(request, 'Points E2E');
+		expect(d.fichiers[0].nomFichier).toBe('Mariage 1952.pdf');
+		const f = await request.get(`/api/inbox/${d.id}/${encodeURIComponent(d.fichiers[0].nomFichier)}`, { headers: BEARER });
+		expect(f.status()).toBe(200);
 	});
 
 	test('un fichier de 9 Mo (plus d’un morceau) arrive entier', async ({ page, request }) => {

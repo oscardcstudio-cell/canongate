@@ -3,10 +3,13 @@ import { stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { exigerAdmin } from '../../../../../lib/server/depot/acces';
 import { cheminFichier, DepotError, lireDepot } from '../../../../../lib/server/depot/store';
 
 /** Un fichier d'un dépôt, en flux. Seuls les fichiers listés dans depot.json sont servis. */
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, request }) => {
+	const non = exigerAdmin(request);
+	if (non) return non;
 	try {
 		const chemin = await cheminFichier(params.id, params.fichier);
 		const d = await lireDepot(params.id);

@@ -105,6 +105,22 @@ describe('boîte de réception', () => {
 		expect(nomSur('C:\\x\\photo 1.jpg')).toBe('photo 1.jpg');
 		expect(nomSur('..')).toBe('fichier');
 		expect(nomSur('')).toBe('fichier');
+		expect(nomSur('Mariage 1952...pdf')).toBe('Mariage 1952.pdf');
+	});
+
+	it('un nom à points multiples est stocké, listé et servi', async () => {
+		const f = await faussementEnvoye(Buffer.from('x'));
+		const d = await creerDepot({ nom: 'A', note: '', fichiers: [{ uploadId: f, nomFichier: 'Mariage 1952...pdf', taille: 1, type: '' }] });
+		const nom = d.fichiers[0].nomFichier;
+		expect(nom).toBe('Mariage 1952.pdf');
+		expect((await listerDepots())[0].fichiers[0].nomFichier).toBe(nom);
+		expect(await cheminFichier(d.id, nom)).toContain(nom);
+	});
+
+	it('refuse deux fois le même envoi dans un dépôt', async () => {
+		const f = await faussementEnvoye(Buffer.from('x'));
+		const un = { uploadId: f, nomFichier: 'a', taille: 1, type: '' };
+		await expect(creerDepot({ nom: 'A', note: '', fichiers: [un, { ...un, nomFichier: 'b' }] })).rejects.toThrow('fichier_double');
 	});
 });
 
@@ -156,10 +172,30 @@ describe('accès', () => {
 		expect(r.headers.get('x-robots-tag')).toBe('noindex');
 	});
 
+	it('la boîte reste fermée quelle que soit l’écriture du chemin', async () => {
+		for (const chemin of ['/api/%69nbox', '/api/inbox%2F', '/API/INBOX', '/api/%69nbox/20261203-173000-abcdef/traite', '/api/inbox/x/y'])
+			for (const ouvert of [true, false]) expect((await appeler(chemin, { ouvert })).status, chemin).toBe(401);
+		expect((await appeler('/api/%zz', { ouvert: true })).status).toBe(400);
+		expect((await appeler('/api/%69nbox', { ouvert: true, token: 'jeton' })).status).toBe(200);
+	});
+
+	it('chaque handler de /api/inbox refuse sans jeton, même si le hook était contourné', async () => {
+		process.env.CANON_ADMIN_TOKEN = 'jeton';
+		const sans = new Request('http://localhost/x');
+		const liste = await import('../../../routes/api/inbox/+server');
+		const fichier = await import('../../../routes/api/inbox/[id]/[fichier]/+server');
+		const traite = await import('../../../routes/api/inbox/[id]/traite/+server');
+		const params = { id: '20261203-173000-abcdef', fichier: 'a' };
+		expect((await liste.GET({ url: new URL('http://localhost/api/inbox'), request: sans } as never)).status).toBe(401);
+		expect((await fichier.GET({ params, request: sans } as never)).status).toBe(401);
+		expect((await traite.POST({ params, request: sans } as never)).status).toBe(401);
+		expect((await traite.GET({ params, request: sans } as never)).status).toBe(401);
+	});
+
 	it('GET /api/inbox/<id>/..%2Fdepot.json : 400', async () => {
 		const { GET } = await import('../../../routes/api/inbox/[id]/[fichier]/+server');
 		await expect(
-			GET({ params: { id: '20261203-173000-abcdef', fichier: '../depot.json' } } as never)
+			GET({ params: { id: '20261203-173000-abcdef', fichier: '../depot.json' }, request: new Request('http://localhost/x', { headers: { authorization: 'Bearer jeton' } }) } as never)
 		).rejects.toMatchObject({ status: 400 });
 	});
 });
