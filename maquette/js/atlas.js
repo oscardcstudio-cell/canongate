@@ -182,9 +182,9 @@
     }).join('<span class="cg-m-g-sep" aria-hidden="true">,</span>');
     if (gens.length > montres.length) pers += '<a class="cg-m-g-plus" href="#/lieu/' + CG.esc(lid) + '">+' + (gens.length - montres.length) + '</a>';
     var tous = gens.map(function (o) { return o.p.prenom; }).join(', ');
-    return '<a class="cg-m-g-lieu" href="#/lieu/' + lid + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
+    return '<a class="cg-m-g-lieu" href="#/lieu/' + CG.esc(lid) + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
       '<span class="cg-m-g-gens">' + pers + '</span>' +
-      '<a class="cg-m-g-compte" href="#/lieu/' + lid + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '">' + gens.length + '</a>';
+      '<a class="cg-m-g-compte" href="#/lieu/' + CG.esc(lid) + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '">' + gens.length + '</a>';
   }
 
   function placer(occupes, opts) {

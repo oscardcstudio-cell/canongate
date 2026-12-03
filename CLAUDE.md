@@ -2,12 +2,12 @@
 
 > Hérite de `C:\dev\claude\CLAUDE.md` et `C:\dev\claude\oscardcstudio\CLAUDE.md`.
 
-Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, carte + timeline des déplacements, fiches personnes et lieux, récits des moments marquants, dépôt de documents par la famille, chat pour enrichir l'archive. Design : [docs/superpowers/specs/](docs/superpowers/specs/). Plan : [docs/superpowers/plans/](docs/superpowers/plans/).
+Le site de la famille de Canongettes de Canecaude (Canongate à Édimbourg avant la France) : arbre interactif, carte + frise des déplacements, fiches personnes et lieux, récits des moments marquants, dépôt de documents par la famille, chat pour enrichir l'histoire. Design : [docs/superpowers/specs/](docs/superpowers/specs/). Plan : [docs/superpowers/plans/](docs/superpowers/plans/).
 
 ## Règles du projet
 
 - **Repo public, données privées.** Le code, la maquette et un jeu de démo historique sourcé sont ici. Les documents déposés, les infos sur les personnes vivantes, l'export de la base ne sont jamais versionnés (`.gitignore` : `data/private/`, `uploads/`). Avant tout push : aucun nom de vivant hors prénom, aucun document de famille.
-- **Chat = CLI Claude Code sur l'abonnement d'Oscar**, lancé côté serveur en ligne (jeton longue durée `claude setup-token`, modèle Sonnet). Oscar est l'utilisateur du CLI ; la famille passe par le site. Si le quota est épuisé ou le CLI échoue, bascule automatique sur l'API payante (convention `project_backend_llm_cli_vs_payant`).
+- **Chat = Claude Agent SDK côté serveur, modèle Sonnet**, identifiant au choix d'Oscar posé par lui sur Railway : jeton d'abonnement (`claude setup-token`, `CLAUDE_CODE_OAUTH_TOKEN`) ou clé API (`ANTHROPIC_API_KEY`) ; un échec du jeton bascule une fois sur la clé si elle existe. Les docs Anthropic n'autorisent pas d'offrir une connexion claude.ai à des tiers sans accord : signalé à Oscar, son choix.
 - **Chat ouvert, tout le monde modifie** (choix d'Oscar) : toute écriture du chat passe par `applyChange` (origine `chat`, auteur = nom saisi), journalisée et annulable en un clic ; seule limite : ~30 messages/heure/appareil. Le jeton de l'abonnement, Oscar le pose lui-même sur Railway (jamais par Claude).
 - **Le nom s'écrit toujours avec sa particule : « de Canongettes de Canecaude »**, partout (titres, fiches, récits, interface, y compris Louis, cité sans particule par Chaix) ; au pluriel « les de Canongettes » (`#particule-de-canongettes`).
 - **Ce n'est pas une archive** : c'est le site de la famille. Jamais « archive » dans ce qu'on voit (titres, boutons, onglets, textes) ; les documents s'appellent « Documents ». Aucune liste brute en ouverture : le premier écran raconte (`#pas-une-archive`).
@@ -20,6 +20,7 @@ Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, ca
 
 - [research/famille-sources.md](research/famille-sources.md) — ce que le web public dit de la famille, sourcé.
 - [research/references-design.md](research/references-design.md) — références et bibliothèques.
+- [research/ecosse-sources.md](research/ecosse-sources.md) — avant la France : les Canongate d'Édimbourg (témoignage d'Oscar, recherche).
 
 ## Tâches = Beads
 Les tâches restantes vivent dans Beads (`bd ready`, `bd list`), pas dans un fichier de notes. Une tâche finie : `bd close <id>`.
