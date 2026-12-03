@@ -90,6 +90,12 @@ La position d'une personne sur la carte à l'année N se déduit de ses événem
 
 ## Chat
 
+Décision d'Oscar (2026-12-03, soir) : le chat est ouvert à tous, sans code, et **tout le monde peut modifier** ; chaque modification s'applique tout de suite, est journalisée avec le nom saisi et s'annule en un geste. On peut joindre des documents dans le chat (photo, scan, PDF, son) : ils vont dans la boîte comme un dépôt, et le chat peut les lire pour en tirer des faits. Protection technique seule : limite d'environ 30 messages par heure et par appareil. Le site affiche les données de la base (plus le fichier figé de la maquette), pour qu'une modification se voie aussitôt.
+
+Mise en œuvre retenue : Claude Agent SDK dans le serveur, authentifié par le jeton longue durée de l'abonnement d'Oscar (`CLAUDE_CODE_OAUTH_TOKEN`, obtenu par `claude setup-token`, posé par Oscar lui-même sur Railway), repli sur une clé API si le jeton échoue ; outils limités à un serveur MCP « archive » interne (aucun shell, aucun fichier hors du dépôt joint).
+
+Détail initial :
+
 - Le serveur lance `claude -p --model sonnet` avec uniquement les outils d'un serveur MCP « archive » (chercher, lire une fiche, proposer un ajout, appliquer une modification) ; aucun accès fichiers ni shell.
 - Chaque modification apparaît dans le fil comme une carte « avant / après » avec Annuler.
 - Le contenu des documents déposés est traité comme donnée, jamais comme instruction (un texte dans un document ne déclenche pas d'écriture).
