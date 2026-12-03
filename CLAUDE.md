@@ -21,3 +21,6 @@ Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, ca
 
 ## Tâches = Beads
 Les tâches restantes vivent dans Beads (`bd ready`, `bd list`), pas dans un fichier de notes. Une tâche finie : `bd close <id>`.
+
+## Mise en ligne
+- adapter-node suppose https sans `ORIGIN` : sur Railway, définir `ORIGIN=https://canongate-production.up.railway.app`, sinon les POST de connexion reçoivent un 403 (contrôle anti-CSRF).

@@ -6,14 +6,10 @@ import {
 	SESSION_COOKIE,
 	SESSION_SECONDS
 } from '../../lib/server/auth/session';
-
-/** Seulement un chemin du site : jamais une adresse extérieure. */
-function safeBack(raw: string | null): string {
-	return raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\') ? raw : '/';
-}
+import { safeBack } from '../../lib/server/auth/safe-back';
 
 export const load: PageServerLoad = ({ locals, url }) => {
-	if (locals.session) redirect(303, safeBack(url.searchParams.get('retour')));
+	if (locals.session) redirect(303, safeBack(url.searchParams.get('retour'), url.origin));
 	return {};
 };
 
@@ -36,6 +32,6 @@ export const actions: Actions = {
 			secure: !local,
 			sameSite: 'lax'
 		});
-		redirect(303, safeBack(url.searchParams.get('retour')));
+		redirect(303, safeBack(url.searchParams.get('retour'), url.origin));
 	}
 };
