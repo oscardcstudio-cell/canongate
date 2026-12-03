@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "canongate",
+  "project_id": "296c2276-f098-4797-9516-2b1a432213f0"
+}
