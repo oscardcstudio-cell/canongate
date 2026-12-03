@@ -2,6 +2,7 @@ import {
 	pgTable,
 	text,
 	boolean,
+	integer,
 	real,
 	jsonb,
 	serial,
@@ -150,7 +151,9 @@ export const changeLog = pgTable('change_log', {
 	rowId: text('row_id').notNull(),
 	before: jsonb('before'),
 	after: jsonb('after'),
-	undoneAt: timestamp('undone_at', { withTimezone: true })
+	undoneAt: timestamp('undone_at', { withTimezone: true }),
+	/** Renseigné sur une ligne d'annulation : id du changement annulé. */
+	undoOf: integer('undo_of')
 });
 
 export const users = pgTable('users', {

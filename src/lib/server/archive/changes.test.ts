@@ -143,6 +143,36 @@ describe('undoChange', () => {
 		expect(await given(db2)).toBe('Pierre');
 	});
 
+	it('un changement annulé ou une annulation ne dépasse pas les précédents', async () => {
+		const db = await seed();
+		const upd = (given: string) =>
+			applyChange(
+				db,
+				{ table: 'persons', rowId: 'pierre', op: 'update', values: { given } },
+				'oscar',
+				'form'
+			);
+		const c1 = await upd('Pierre-Jean');
+		const c2 = await upd('Jean');
+		expect(await undoChange(db, c1.logId, 'oscar')).toEqual({ ok: false, reason: 'superseded' });
+		expect(await undoChange(db, c2.logId, 'oscar')).toEqual({ ok: true });
+		expect(await undoChange(db, c1.logId, 'oscar')).toEqual({ ok: true });
+		expect(await given(db)).toBe('Pierre');
+	});
+
+	it('marque les lignes d’annulation par undo_of', async () => {
+		const db = await seed();
+		const c1 = await applyChange(
+			db,
+			{ table: 'persons', rowId: 'pierre', op: 'update', values: { given: 'Jean' } },
+			'oscar',
+			'form'
+		);
+		await undoChange(db, c1.logId, 'oscar');
+		const logs = await db.select().from(changeLog).orderBy(asc(changeLog.id));
+		expect(logs.map((l) => l.undoOf)).toEqual([null, null, c1.logId]);
+	});
+
 	it('permet d’annuler l’annulation (le journal de l’annulation compte comme changement récent)', async () => {
 		const db = await seed();
 		const first = await applyChange(

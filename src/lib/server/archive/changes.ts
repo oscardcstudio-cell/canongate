@@ -79,6 +79,7 @@ async function log(
 		rowId: string;
 		before: Row | null;
 		after: Row | null;
+		undoOf?: number;
 	}
 ) {
 	const [r] = await tx
@@ -89,7 +90,8 @@ async function log(
 			tableName: e.table,
 			rowId: e.rowId,
 			before: e.before,
-			after: e.after
+			after: e.after,
+			undoOf: e.undoOf ?? null
 		})
 		.returning({ id: changeLog.id });
 	return r.id;
@@ -146,7 +148,7 @@ export async function applyChange(
 
 /**
  * Annule un changement en restaurant son état « avant ». Refusé s'il est déjà
- * annulé, ou s'il existe sur la même ligne un changement plus récent non annulé.
+ * annulé, ou s'il existe sur la même ligne un changement plus récent ni annulé, ni lui-même une annulation.
  * L'annulation est elle-même journalisée (et donc annulable).
  */
 export async function undoChange(
@@ -167,7 +169,8 @@ export async function undoChange(
 					eq(changeLog.tableName, orig.tableName),
 					eq(changeLog.rowId, orig.rowId),
 					gt(changeLog.id, orig.id),
-					isNull(changeLog.undoneAt)
+					isNull(changeLog.undoneAt),
+					isNull(changeLog.undoOf)
 				)
 			)
 			.limit(1);
@@ -191,7 +194,8 @@ export async function undoChange(
 			table: orig.tableName,
 			rowId: orig.rowId,
 			before: current,
-			after: before
+			after: before,
+			undoOf: orig.id
 		});
 		await tx.update(changeLog).set({ undoneAt: new Date() }).where(eq(changeLog.id, logId));
 		return { ok: true } as const;
