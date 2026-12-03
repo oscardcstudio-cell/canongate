@@ -20,6 +20,8 @@ export type PlaceRef = { id: string; name: string };
 export type PersonRef = { id: string; name: string; years: string; status?: FactStatus };
 
 export type Moment = {
+	/** Identifiant de l'événement (`naissance-<id>`, `deces-<id>`) : sert à rattacher un dépôt. */
+	id: string;
 	date: string;
 	place: PlaceRef | null;
 	status: FactStatus;
@@ -93,6 +95,7 @@ async function vitalEvents(db: Db, ids: string[]) {
 	if (!ids.length) return [];
 	return db
 		.select({
+			id: events.id,
 			personId: eventPersons.personId,
 			kind: events.kind,
 			date: events.date,
@@ -189,7 +192,7 @@ export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null
 	const moment = (kind: string): Moment | null => {
 		const v = vitals.find((x) => x.personId === id && x.kind === kind);
 		if (!v?.date) return null;
-		return { date: dateText(v.date), place: placeRef(v.placeId), status: v.status };
+		return { id: v.id, date: dateText(v.date), place: placeRef(v.placeId), status: v.status };
 	};
 	const birth = moment('naissance');
 	const death = moment('deces');

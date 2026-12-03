@@ -22,6 +22,7 @@
 	<header class="cg-fiche-tete">
 		<p class="ui-label">Génération {romain(f.generation)}</p>
 		<h1 class="cg-display cg-display--fiche">{f.given}{#if f.surname}<span>{f.surname}</span>{/if}</h1>
+		<a class="ui-btn ui-btn--2" href="/deposer?lien=persons:{f.id}">Je sais quelque chose</a>
 	</header>
 
 	{#if !f.living}
@@ -36,6 +37,7 @@
 						{#if !c.m}{c.vide}{:else if c.m.place}<a href="/lieux/{c.m.place.id}">{c.m.place.name}</a>{:else}lieu inconnu{/if}
 						{#if c.m && c.m.status !== 'fait'}<StatusBadge status={c.m.status} />{/if}
 					</span>
+					{#if c.m}<a class="cg-corriger" href="/deposer?lien=events:{c.m.id}">C’est faux ou incomplet ?</a>{/if}
 				</div>
 			{/each}
 		</div>
@@ -60,6 +62,7 @@
 								<span class="cg-chrono-txt">
 									{#if c.kind === 'event'}<b>{c.label}</b>{:else}{c.label}{/if}
 									{#if c.place}{c.kind === 'event' ? ' · ' : ' '}<a href="/lieux/{c.place.id}">{c.place.name}</a>{/if}
+									<a class="cg-corriger" href={c.kind === 'event' ? `/deposer?lien=events:${c.key}` : `/deposer?lien=persons:${f.id}`}>C’est faux ou incomplet ?</a>
 								</span>
 								<StatusBadge status={c.status} compact />
 							</li>
@@ -76,7 +79,7 @@
 					</div>
 					<ul class="cg-inconnus">
 						{#each f.gaps as g (g)}
-							<li><span class="cg-voyant" data-statut="non_verifie" aria-hidden="true"></span><span>{g}</span></li>
+							<li><span class="cg-voyant" data-statut="non_verifie" aria-hidden="true"></span><span>{g}</span><a class="cg-corriger" href="/deposer?lien=persons:{f.id}">Je le sais</a></li>
 						{/each}
 					</ul>
 				</section>

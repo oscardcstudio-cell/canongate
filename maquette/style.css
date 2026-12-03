@@ -640,6 +640,7 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   .cg-ouvrir-chat-long { display: none; }
   .cg-ouvrir-chat-court { display: inline; }
   .cg-tete-actions .ui-btn { flex: none; padding: 0 var(--s3); }
+  .cg-marque-nom { position: absolute; width: var(--bw); height: var(--bw); overflow: hidden; clip-path: inset(50%); } /* le blason suffit, la place va à « Déposer » */
   .cg-theme { width: var(--hit); padding: 0; }
   .cg-theme-txt { position: absolute; width: var(--bw); height: var(--bw); overflow: hidden; clip-path: inset(50%); }
   .cg-tete { padding: 0 var(--gouttiere); }

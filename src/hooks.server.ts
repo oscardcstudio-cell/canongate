@@ -1,17 +1,43 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { isValidSession, SESSION_COOKIE } from './lib/server/auth/session';
+import { bearerValide } from './lib/server/depot/acces';
+import { estRouteTus, serveurTus } from './lib/server/depot/tus';
 
-/** Pages ouvertes sans session : la porte et la sonde de santé. */
-const PUBLIC = new Set(['/connexion', '/health']);
+/** Pages ouvertes même porte fermée : la porte, la sonde de santé, robots.txt. */
+const PUBLIC = new Set(['/connexion', '/health', '/robots.txt']);
+
+const nonAutorise = (extra?: HeadersInit) =>
+	Response.json({ erreur: 'non_autorise' }, { status: 401, headers: { 'x-robots-tag': 'noindex', ...extra } });
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const valid = isValidSession(event.cookies.get(SESSION_COOKIE), process.env.CANON_SESSION_SECRET);
+	const { pathname } = event.url;
+
+	// La boîte de réception d'Oscar : pas de cookie, un jeton.
+	if (pathname === '/api/inbox' || pathname.startsWith('/api/inbox/')) {
+		if (!bearerValide(event.request.headers.get('authorization'), process.env.CANON_ADMIN_TOKEN)) return nonAutorise();
+		const response = await resolve(event);
+		response.headers.set('x-robots-tag', 'noindex');
+		return response;
+	}
+
+	// Site ouvert (choix d'Oscar) : la porte ne se ferme que si CANON_ACCESS_CODE est défini.
+	const porte = !!process.env.CANON_ACCESS_CODE;
+	const valid = !porte || isValidSession(event.cookies.get(SESSION_COOKIE), process.env.CANON_SESSION_SECRET);
 	if (valid) event.locals.session = { role: 'lecteur' };
 
-	if (!valid && !PUBLIC.has(event.url.pathname)) {
-		const back = event.url.pathname + event.url.search;
+	if (!valid && !PUBLIC.has(pathname)) {
+		// Une API répond 401 ; une page renvoie à la porte.
+		if (pathname.startsWith('/api/')) return nonAutorise();
+		const back = pathname + event.url.search;
 		const to = back === '/' ? '/connexion' : `/connexion?retour=${encodeURIComponent(back)}`;
 		return new Response(null, { status: 303, headers: { location: to, 'x-robots-tag': 'noindex' } });
+	}
+
+	// Envois de fichiers (tus) : après le contrôle de session.
+	if (estRouteTus(pathname)) {
+		const response = await serveurTus().handleWeb(event.request);
+		response.headers.set('x-robots-tag', 'noindex');
+		return response;
 	}
 
 	const response = await resolve(event);

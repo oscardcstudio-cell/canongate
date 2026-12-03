@@ -16,6 +16,7 @@
 		{#if f.kind}<p class="ui-label">{f.kind}</p>{/if}
 		<h1 class="cg-display cg-display--fiche">{f.name}</h1>
 		{#if f.historicNames.length}<p class="cg-petit">Aussi : {f.historicNames.join(', ')}</p>{/if}
+		<a class="ui-btn ui-btn--2" href="/deposer?lien=places:{f.id}">Je sais quelque chose</a>
 	</header>
 
 	{#if f.period}

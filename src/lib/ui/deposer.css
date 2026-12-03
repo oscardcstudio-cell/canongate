@@ -1,0 +1,63 @@
+/* Bouton « Déposer » de l'en-tête et page /deposer. Rien en dur : tout vient des jetons. */
+
+.cg-deposer-btn {
+  position: fixed; top: calc((var(--hdr) - var(--hit)) / 2); right: max(var(--gouttiere), calc((100vw - var(--page-max)) / 2 + var(--gouttiere)));
+  z-index: calc(var(--z-tete) + 1); gap: var(--s2);
+}
+.cg-deposer-btn .cg-ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
+/* l'en-tête laisse la place au bouton, la marque passe sur deux lignes plutôt que de passer dessous */
+.ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l)); }
+.ui-tete .ui-marque { white-space: normal; line-height: var(--lh-tight); }
+@media (max-width: 640px) {
+  .cg-deposer-btn { padding: 0 var(--s4); }
+  .ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l) - var(--s4)); }
+}
+
+.cg-corriger {
+  display: inline-flex; align-items: center; min-height: var(--hit); font-size: var(--cg-t-petit);
+  color: var(--ink-muted); text-decoration-thickness: var(--bw); text-underline-offset: var(--s1);
+}
+.cg-chrono-txt .cg-corriger { display: flex; }
+.cg-fiche-chiffres .cg-corriger { margin-top: var(--s2); }
+.cg-inconnus .cg-corriger { white-space: nowrap; }
+
+/* page /deposer */
+.cg-deposer { max-width: calc(var(--cg-mesure) + var(--s8)); }
+.cg-deposer .cg-fiche-tete { padding-bottom: var(--s5); }
+.cg-depot-form { display: grid; gap: var(--s6); }
+.cg-depot-form .ui-champ > .ui-label { font-size: var(--t-body); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: var(--w-medium); }
+.cg-depot-form .ui-input { font-size: var(--cg-corps-depot); min-height: calc(var(--hit) + var(--s2)); }
+.cg-depot-form textarea.ui-input { min-height: calc(var(--hit) * 3); }
+.cg-depot-ctx {
+  display: grid; gap: var(--s1); padding: var(--s4); border: var(--bw) solid var(--ink); border-radius: var(--radius);
+  font-size: var(--t-body);
+}
+.cg-depot-ctx b { font-weight: var(--w-medium); }
+.cg-depot-ajouts { display: grid; gap: var(--s3); }
+.cg-depot-ajouts .ui-actions { gap: var(--s3); }
+.cg-depot-ajouts .ui-btn { flex: 1 1 14rem; min-height: calc(var(--hit) + var(--s2)); }
+.cg-depot-ajouts .ui-btn .cg-ico { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.cg-depot-ajouts [aria-pressed="true"] { background: var(--ink); color: var(--ink-on); }
+.cg-chrono-voix { font-variant-numeric: tabular-nums; }
+.cg-rec-point { display: inline-block; width: var(--cg-voyant); height: var(--cg-voyant); border-radius: var(--radius-round); background: currentColor; animation: cg-pouls var(--d-pouls) ease-in-out infinite alternate; }
+@keyframes cg-pouls { from { opacity: var(--o-skel); } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cg-rec-point { animation: none; } }
+
+.cg-fichiers { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.cg-fichier {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); align-items: center;
+  padding: var(--s3) var(--s4); border: var(--bw) solid var(--rule-strong); border-radius: var(--radius); font-size: var(--t-body);
+}
+.cg-fichier-nom { min-width: 0; overflow-wrap: anywhere; }
+.cg-fichier-nom small { display: block; color: var(--ink-muted); font-size: var(--t-meta); }
+.cg-fichier .ui-btn { min-height: var(--hit); padding: 0 var(--s4); }
+.cg-barre { grid-column: 1 / -1; height: var(--cg-barre-h); background: var(--rule); border-radius: var(--radius); overflow: hidden; }
+.cg-barre > span { display: block; height: 100%; width: var(--p, 0%); background: var(--ink); transition: width var(--d-fade) ease; }
+.cg-fichier[data-etat="ok"] .cg-barre > span { background: var(--ink); }
+.cg-fichier[data-etat="erreur"] { border-style: dotted; border-width: var(--bw-focus); border-color: var(--ink); }
+.cg-fichier-etat { grid-column: 1 / -1; font-size: var(--t-meta); color: var(--ink-muted); }
+
+.cg-depot-envoi { display: grid; gap: var(--s3); }
+.cg-depot-envoi .ui-btn { min-height: calc(var(--hit) + var(--s3)); font-size: var(--t-body); width: 100%; }
+.cg-depot-merci { display: grid; gap: var(--s4); justify-items: start; padding: var(--s6) 0; }
+.cg-depot-merci h2 { font: var(--w-light) var(--cg-t-fiche)/var(--lh-tight) var(--font); margin: 0; }

@@ -109,3 +109,12 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cg-carte-relief: .14; } }
   :root[data-theme="dark"] { --cg-carte-relief: .14; }
 }
+
+/* dépôt de la famille */
+@layer tokens {
+  :root {
+    --cg-deposer-l: 132px;     /* place gardée à droite de l'en-tête pour le bouton « Déposer » */
+    --cg-barre-h: 8px;         /* barre de progression d'un fichier */
+    --cg-corps-depot: 20px;    /* champs du dépôt : plus gros que le corps */
+  }
+}

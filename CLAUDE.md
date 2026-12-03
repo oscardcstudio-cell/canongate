@@ -22,5 +22,16 @@ Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, ca
 ## Tâches = Beads
 Les tâches restantes vivent dans Beads (`bd ready`, `bd list`), pas dans un fichier de notes. Une tâche finie : `bd close <id>`.
 
+## Traiter les dépôts
+Quand Oscar dit « traite les dépôts » :
+1. `node scripts/inbox.mjs pull` (jeton `CANON_ADMIN_TOKEN` dans l'environnement ou `.env.local`) ; les dépôts arrivent dans `data/private/inbox/<id>/` (`depot.json` + fichiers).
+2. Pour chaque nouveau dépôt, lire la note et les fichiers (transcrire l'audio, lire images et PDF).
+3. Proposer les faits avec la source « dépôt de <nom>, <date> », par un import qui passe par `applyChange` ; montrer à Oscar ce qui va changer.
+4. Une fois validé : `node scripts/inbox.mjs done <id>`.
+
+## Accès
+- Site ouvert sans code (choix d'Oscar) ; le code d'accès ne s'active que si `CANON_ACCESS_CODE` est défini. Les dépôts ne s'affichent jamais publiquement : ils vont dans la boîte, lue seulement par le CLI d'Oscar (`/api/inbox/**`, jeton `CANON_ADMIN_TOKEN`). Tout le site est `noindex` (en-tête + `robots.txt`).
+
 ## Mise en ligne
 - adapter-node suppose https sans `ORIGIN` : sur Railway, définir `ORIGIN=https://canongate-production.up.railway.app`, sinon les POST de connexion reçoivent un 403 (contrôle anti-CSRF).
+- Dépôts : `BODY_SIZE_LIMIT=Infinity` (adapter-node refuse sinon les morceaux de 8 Mo), `CANON_ADMIN_TOKEN`, et `CANON_INBOX_DIR` sur le volume persistant (défaut `data/private/inbox`).

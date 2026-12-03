@@ -1,0 +1,305 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import * as tus from 'tus-js-client';
+	import Tete from '#lib/ui/Tete.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	type Fichier = {
+		id: number;
+		nom: string;
+		taille: number;
+		type: string;
+		pct: number;
+		etat: 'envoi' | 'ok' | 'erreur';
+		uploadId?: string;
+	};
+
+	const CLE_NOM = 'canon_nom';
+	let nom = $state('');
+	let note = $state('');
+	let fichiers = $state<Fichier[]>([]);
+	let manque = $state<'nom' | 'vide' | null>(null);
+	let envoi = $state<'repos' | 'en_cours' | 'fini' | 'echec'>('repos');
+	let messageEchec = $state('');
+
+	// Les fichiers eux-mêmes et leurs envois restent hors de l'état réactif.
+	const bruts = new Map<number, Blob>();
+	const envois = new Map<number, tus.Upload>();
+	const fins = new Map<number, Promise<void>>();
+	let suite = 0;
+
+	onMount(() => {
+		try {
+			nom = localStorage.getItem(CLE_NOM) ?? '';
+		} catch {
+			/* stockage refusé : le champ reste vide */
+		}
+		// Retour du réseau : les envois en pause repartent seuls.
+		const reprendre = () => envois.forEach((u) => u.start());
+		window.addEventListener('online', reprendre);
+		return () => window.removeEventListener('online', reprendre);
+	});
+
+	const patch = (id: number, p: Partial<Fichier>) => {
+		fichiers = fichiers.map((f) => (f.id === id ? { ...f, ...p } : f));
+	};
+
+	function taille(o: number): string {
+		if (o < 1024 * 1024) return `${Math.max(1, Math.round(o / 1024))} Ko`;
+		if (o < 1024 ** 3) return `${(o / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`;
+		return `${(o / 1024 ** 3).toFixed(1).replace('.', ',')} Go`;
+	}
+
+	/** Un fichier est envoyé dès qu'il est choisi, par morceaux de 8 Mo, avec reprise automatique. */
+	function ajouter(blob: Blob, nomFichier: string) {
+		const id = ++suite;
+		const type = blob.type || 'application/octet-stream';
+		fichiers = [...fichiers, { id, nom: nomFichier, taille: blob.size, type, pct: 0, etat: 'envoi' }];
+		bruts.set(id, blob);
+		fins.set(
+			id,
+			new Promise<void>((resolve) => {
+				const u = new tus.Upload(blob, {
+					endpoint: '/api/depot/fichiers',
+					chunkSize: 8 * 1024 * 1024,
+					retryDelays: [0, 1000, 3000, 5000, 10000, 30000, 60000],
+					metadata: { filename: nomFichier, filetype: type },
+					onProgress: (fait, total) => patch(id, { pct: total ? Math.round((fait / total) * 100) : 100 }),
+					onSuccess: () => {
+						patch(id, { pct: 100, etat: 'ok', uploadId: u.url?.split('/').pop() });
+						resolve();
+					},
+					onError: () => {
+						patch(id, { etat: 'erreur' });
+						resolve();
+					}
+				});
+				envois.set(id, u);
+				u.start();
+			})
+		);
+	}
+
+	function choisis(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		for (const f of Array.from(input.files ?? [])) ajouter(f, f.name);
+		input.value = '';
+		manque = null;
+	}
+
+	function deposes(e: DragEvent) {
+		e.preventDefault();
+		for (const f of Array.from(e.dataTransfer?.files ?? [])) ajouter(f, f.name);
+	}
+
+	function retirer(id: number) {
+		envois.get(id)?.abort(true).catch(() => {});
+		envois.delete(id);
+		bruts.delete(id);
+		fins.delete(id);
+		fichiers = fichiers.filter((f) => f.id !== id);
+	}
+
+	function reessayer(id: number) {
+		patch(id, { etat: 'envoi' });
+		envois.get(id)?.start();
+	}
+
+	// --- D1 : raconter à voix haute -----------------------------------------------------------
+	let peutEnregistrer = $state(false);
+	let enregistre = $state(false);
+	let duree = $state(0);
+	let refus = $state('');
+	let enreg: MediaRecorder | undefined;
+	let flux: MediaStream | undefined;
+	let chrono: ReturnType<typeof setInterval> | undefined;
+
+	onMount(() => {
+		peutEnregistrer = !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+	});
+
+	const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+	async function voix() {
+		if (enregistre) {
+			enreg?.stop();
+			return;
+		}
+		refus = '';
+		try {
+			flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+		} catch {
+			refus = 'Le micro n’est pas autorisé. Vous pouvez écrire votre souvenir à la place.';
+			return;
+		}
+		const mime = ['audio/webm', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
+		const r = new MediaRecorder(flux, mime ? { mimeType: mime } : undefined);
+		const morceaux: Blob[] = [];
+		r.ondataavailable = (ev) => ev.data.size && morceaux.push(ev.data);
+		r.onstop = () => {
+			clearInterval(chrono);
+			flux?.getTracks().forEach((t) => t.stop());
+			enregistre = false;
+			const type = (r.mimeType || mime || 'audio/webm').split(';')[0];
+			const ext = type.includes('mp4') ? 'm4a' : 'webm';
+			const date = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', 'h');
+			if (morceaux.length) ajouter(new Blob(morceaux, { type }), `souvenir-raconte-${date}.${ext}`);
+			manque = null;
+		};
+		enreg = r;
+		duree = 0;
+		r.start(1000);
+		enregistre = true;
+		const debut = Date.now();
+		chrono = setInterval(() => (duree = Math.floor((Date.now() - debut) / 1000)), 250);
+	}
+
+	// --- envoi du dépôt -----------------------------------------------------------------------
+	const occupe = $derived(envoi === 'en_cours');
+
+	async function envoyer(e: Event) {
+		e.preventDefault();
+		if (enregistre) enreg?.stop();
+		const n = nom.trim();
+		if (!n) return void (manque = 'nom');
+		if (!note.trim() && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
+		manque = null;
+		envoi = 'en_cours';
+		try {
+			localStorage.setItem(CLE_NOM, n);
+		} catch {
+			/* sans stockage, on redemande le nom la prochaine fois */
+		}
+		// un enregistrement qu'on vient d'arrêter entre dans la liste au tour suivant
+		await new Promise((r) => setTimeout(r, 0));
+		await Promise.all(fins.values());
+		if (fichiers.some((f) => f.etat !== 'ok')) {
+			envoi = 'echec';
+			messageEchec = 'Un fichier n’est pas parti. Réessayez-le, ou retirez-le, puis appuyez de nouveau sur Envoyer.';
+			return;
+		}
+		try {
+			const r = await fetch('/api/depot', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					nom: n,
+					note,
+					fichiers: fichiers.map((f) => ({ uploadId: f.uploadId, nomFichier: f.nom, taille: f.taille, type: f.type })),
+					lien: data.lien ? { table: data.lien.table, id: data.lien.id } : undefined
+				})
+			});
+			if (!r.ok) throw new Error(String(r.status));
+			envoi = 'fini';
+		} catch {
+			envoi = 'echec';
+			messageEchec = 'Ça n’est pas arrivé. Vos fichiers sont gardés : appuyez de nouveau sur Envoyer.';
+		}
+	}
+
+	function recommencer() {
+		note = '';
+		fichiers = [];
+		bruts.clear();
+		envois.clear();
+		fins.clear();
+		envoi = 'repos';
+	}
+</script>
+
+<svelte:head><title>Déposer · de Canongettes de Canecaude</title></svelte:head>
+
+<Tete />
+<main class="ui-page cg-deposer cg-fiche">
+	{#if envoi === 'fini'}
+		<div class="cg-depot-merci" role="status">
+			<p class="ui-label">Déposer</p>
+			<h2>Merci, c’est bien arrivé</h2>
+			<p class="cg-lecture">Oscar le lira et le rangera dans l’archive. Rien n’est publié sans lui.</p>
+			<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>
+			<a class="cg-corriger" href="/">Retour à l’accueil</a>
+		</div>
+	{:else}
+		<header class="cg-fiche-tete">
+			<p class="ui-label">Déposer</p>
+			<h1 class="cg-display cg-display--fiche">Un souvenir, un document</h1>
+			<p class="cg-lecture">Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.</p>
+		</header>
+
+		<form class="cg-depot-form" onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
+			{#if data.lien}
+				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b></span></p>
+			{/if}
+
+			<div class="ui-champ" data-invalide={manque === 'nom' ? '' : undefined}>
+				<label class="ui-label" for="nom">Votre nom</label>
+				<input id="nom" class="ui-input" name="nom" autocomplete="name" bind:value={nom} aria-describedby="nom-aide" />
+				<span id="nom-aide" class="ui-aide" role={manque === 'nom' ? 'alert' : undefined}>
+					{manque === 'nom' ? 'Dites-nous qui vous êtes, pour qu’on sache de qui vient ce souvenir.' : 'Prénom et nom, comme vous voulez.'}
+				</span>
+			</div>
+
+			<div class="ui-champ">
+				<label class="ui-label" for="note">Ce que vous voulez nous dire</label>
+				<textarea id="note" class="ui-input" name="note" rows="5" bind:value={note} oninput={() => (manque = null)}></textarea>
+				<span class="ui-aide">Un souvenir, une date, un nom, même approximatif. Vous pouvez aussi n’envoyer que des fichiers.</span>
+			</div>
+
+			<div class="cg-depot-ajouts">
+				<p class="ui-label">Fichiers, photos, enregistrement</p>
+				<div class="ui-actions">
+					<label class="ui-btn ui-btn--2" for="fichiers">
+						<svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+						Ajouter des fichiers
+					</label>
+					<input class="ui-sr" id="fichiers" type="file" multiple onchange={choisis} />
+					<label class="ui-btn ui-btn--2" for="photo">
+						<svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11" /><circle cx="10" cy="10.5" r="3" /><path d="M7 5l1.5-2h3L13 5" /></svg>
+						Prendre une photo
+					</label>
+					<input class="ui-sr" id="photo" type="file" accept="image/*" capture="environment" onchange={choisis} />
+					{#if peutEnregistrer}
+						<button class="ui-btn ui-btn--2" type="button" onclick={voix} aria-pressed={enregistre}>
+							{#if enregistre}
+								<span class="cg-rec-point" aria-hidden="true"></span>
+								<span>Arrêter · <span class="cg-chrono-voix" data-testid="duree">{mmss(duree)}</span></span>
+							{:else}
+								<svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" /></svg>
+								Raconter à voix haute
+							{/if}
+						</button>
+					{/if}
+				</div>
+				{#if refus}<p class="ui-aide" role="alert">{refus}</p>{/if}
+			</div>
+
+			{#if fichiers.length}
+				<ul class="cg-fichiers" aria-label="Fichiers à envoyer">
+					{#each fichiers as f (f.id)}
+						<li class="cg-fichier" data-etat={f.etat}>
+							<span class="cg-fichier-nom">{f.nom}<small>{taille(f.taille)}</small></span>
+							<button class="ui-btn ui-btn--2" type="button" onclick={() => retirer(f.id)} aria-label="Retirer {f.nom}">Retirer</button>
+							<div class="cg-barre" role="progressbar" aria-label="Envoi de {f.nom}" aria-valuemin="0" aria-valuemax="100" aria-valuenow={f.pct} style="--p:{f.pct}%"><span></span></div>
+							<span class="cg-fichier-etat">
+								{#if f.etat === 'ok'}Envoyé
+								{:else if f.etat === 'erreur'}Pas parti. <button class="cg-corriger" type="button" onclick={() => reessayer(f.id)}>Réessayer</button>
+								{:else}Envoi en cours… {f.pct} %{/if}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+
+			<div class="cg-depot-envoi">
+				{#if manque === 'vide'}<p class="ui-aide" role="alert">Écrivez quelques mots ou ajoutez un fichier avant d’envoyer.</p>{/if}
+				{#if envoi === 'echec'}<p class="ui-aide" role="alert">{messageEchec}</p>{/if}
+				<button class="ui-btn" type="submit" disabled={occupe}>
+					{occupe ? 'Envoi en cours… ne fermez pas cette page' : 'Envoyer'}
+				</button>
+				{#if occupe}<p class="ui-aide">Vous pouvez changer d’application : l’envoi continue.</p>{/if}
+			</div>
+		</form>
+	{/if}
+</main>
