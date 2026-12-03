@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +10,18 @@ import { importDemo } from '../import/demo';
 import { changeLog, eventPersons, events, factSources, filiations, persons, places, residences, sources } from '../db/schema';
 import { undoChange } from '../archive/changes';
 import { creerOutilsArchive } from './outils';
+
+vi.mock('../archive/changes', async (orig) => {
+	const m = await orig<typeof import('../archive/changes')>();
+	return {
+		...m,
+		applyChange: (...a: Parameters<typeof m.applyChange>) => {
+			const g = globalThis as unknown as { __echecA?: number; __n?: number };
+			if (g.__echecA !== undefined && ++g.__n! >= g.__echecA) throw new Error('boom secret');
+			return m.applyChange(...a);
+		}
+	};
+});
 
 let db: Db;
 beforeEach(async () => {
@@ -48,7 +60,7 @@ describe('outils du chat', () => {
 		});
 		expect(r.isError).toBeFalsy();
 		const [p] = await db.select().from(persons).where(eq(persons.given, 'Marie'));
-		expect(p.id).toMatch(/^marie-dupont-[0-9a-f]{4}$/);
+		expect(p.id).toMatch(/^p-[a-z0-9]{10}$/);
 		expect(p.surname).toBe('Dupont');
 		const fil = await db.select().from(filiations).where(eq(filiations.childId, p.id));
 		expect(fil.map((f) => f.parentId)).toEqual(['andre']);
@@ -88,7 +100,7 @@ describe('outils du chat', () => {
 	it('modifier_personne sur id inconnu : erreur lisible, rien écrit', async () => {
 		const o = creerOutilsArchive(db, { auteur: 'Marie' });
 		const avant = await compte();
-		const r = await o.gestionnaires.modifier_personne({ id: 'personne-fantome', champs: { notes: 'x' } });
+		const r = await o.gestionnaires.modifier_personne({ id: 'personne-fantome', champs: { notes: 'x' }, source: 'témoignage de Marie' });
 		expect(r.isError).toBe(true);
 		expect(texte(r)).toMatch(/personne-fantome/);
 		expect(await compte()).toEqual(avant);
@@ -98,12 +110,13 @@ describe('outils du chat', () => {
 	it('modifier_personne met à jour et se laisse annuler', async () => {
 		const o = creerOutilsArchive(db, { auteur: 'Marie' });
 		const [avant] = await db.select().from(persons).where(eq(persons.id, 'andre'));
-		const r = await o.gestionnaires.modifier_personne({ id: 'andre', champs: { notes: 'Nouvelle note' } });
+		const r = await o.gestionnaires.modifier_personne({ id: 'andre', champs: { notes: 'Nouvelle note' }, source: 'témoignage de Marie' });
 		expect(r.isError).toBeFalsy();
 		const [apres] = await db.select().from(persons).where(eq(persons.id, 'andre'));
 		expect(apres.notes).toBe('Nouvelle note');
 		expect(o.modifications[0].resume).toMatch(/^Modifié : /);
-		await undoChange(db, o.modifications[0].logId, 'Marie');
+		const principal = o.modifications.find((m) => m.table === 'persons')!;
+		await undoChange(db, principal.logId, 'Marie');
 		const [retour] = await db.select().from(persons).where(eq(persons.id, 'andre'));
 		expect(retour).toEqual(avant);
 	});
@@ -170,7 +183,7 @@ describe('outils du chat', () => {
 		const r = [
 			await o.gestionnaires.lire_personne({ id: mauvais }),
 			await o.gestionnaires.lire_lieu({ id: mauvais }),
-			await o.gestionnaires.modifier_personne({ id: mauvais, champs: { notes: 'x' } }),
+			await o.gestionnaires.modifier_personne({ id: mauvais, champs: { notes: 'x' }, source: 'témoignage de Marie' }),
 			await o.gestionnaires.ajouter_personne({ prenom: 'Zoé', vivant: false, parents: [mauvais], source: 'témoignage de Marie' }),
 			await o.gestionnaires.ajouter_residence({ personne: mauvais, lieu: 'andre', statut: 'temoignage', source: 'témoignage de Marie' }),
 			await o.gestionnaires.ajouter_evenement({ type: 'evenement', titre: 'X', lieu: mauvais, personnes: ['andre'], statut: 'temoignage', source: 'témoignage de Marie' }),
@@ -188,6 +201,93 @@ describe('outils du chat', () => {
 		await o.gestionnaires.ajouter_personne({ prenom: 'Zoé" onmouseover="a', nom: 'Éléonore <b>', vivant: false, source: 'témoignage de Marie' });
 		await o.gestionnaires.ajouter_lieu({ nom: '"><script>', type: 'ville' });
 		for (const m of o.modifications.filter((x) => ['persons', 'places'].includes(x.table))) expect(m.rowId).toMatch(/^[a-z0-9_-]+$/);
+	});
+
+	it('id de personne opaque, aucun nom de vivant ne sort des outils ni des résumés', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const r = await o.gestionnaires.ajouter_personne({ prenom: 'Marie', nom: 'Dupont', vivant: true, naissance: '1980', parents: ['andre'], source: 'témoignage de Marie' });
+		const pid = o.modifications.find((m) => m.table === 'persons')!.rowId;
+		expect(pid).not.toMatch(/dupont|marie/);
+		await o.gestionnaires.ajouter_residence({ personne: pid, lieu: (await db.select().from(places))[0].id, source: 'témoignage de Marie' });
+		await o.gestionnaires.modifier_personne({ id: pid, champs: { notes: 'x' }, source: 'témoignage de Marie' });
+		const sortie = [
+			texte(r),
+			...o.modifications.map((m) => m.resume),
+			texte(await o.gestionnaires.lire_personne({ id: pid })),
+			texte(await o.gestionnaires.chercher_personnes({ q: 'Dupont' })),
+			texte(await o.gestionnaires.chercher_personnes({ q: 'Marie' }))
+		].join('\n');
+		expect(sortie).toContain('Marie');
+		expect(sortie).not.toMatch(/dupont/i);
+		expect(o.modifications.every((m) => typeof m.groupe === 'number')).toBe(true);
+	});
+
+	it('le chat ne passe jamais un vivant à décédé, mais peut faire l\'inverse', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Paul', vivant: true, source: 'témoignage de Marie' });
+		const pid = o.modifications.find((m) => m.table === 'persons')!.rowId;
+		const avant = await compte();
+		const r = await o.gestionnaires.modifier_personne({ id: pid, champs: { vivant: false }, source: 'témoignage de Marie' });
+		expect(r.isError).toBe(true);
+		expect(texte(r)).toBe('Seul Oscar peut marquer une personne comme décédée.');
+		expect(await compte()).toEqual(avant);
+		const ok = await o.gestionnaires.modifier_personne({ id: 'andre', champs: { vivant: true }, source: 'témoignage de Marie' });
+		expect(ok.isError).toBeFalsy();
+	});
+
+	it('doublons dédupliqués, un groupe par appel', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const r = await o.gestionnaires.ajouter_personne({ prenom: 'Zoé', vivant: false, parents: ['andre', 'andre'], source: 'témoignage de Marie' });
+		expect(r.isError).toBeFalsy();
+		await o.gestionnaires.ajouter_lieu({ nom: 'Arras' });
+		expect(await db.select().from(filiations).where(eq(filiations.parentId, 'andre'))).toHaveLength(
+			(canonData.persons.filter((p) => p.parents.includes('andre')).length) + 1
+		);
+		const groupes = new Set(o.modifications.map((m) => m.groupe));
+		expect(groupes.size).toBe(2);
+	});
+
+	it('échec en cours d\'appel : rien d\'écrit, rien dans modifications, message générique', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const avant = await compte();
+		const g = globalThis as unknown as { __echecA?: number; __n?: number };
+		g.__echecA = 4;
+		g.__n = 0;
+		try {
+			const r = await o.gestionnaires.ajouter_personne({ prenom: 'Zoé', vivant: false, naissance: '1900', parents: ['andre'], source: 'témoignage de Marie' });
+			expect(r.isError).toBe(true);
+			expect(texte(r)).toBe("L'écriture a échoué, rien n'a été modifié.");
+			expect(texte(r)).not.toMatch(/boom/);
+		} finally {
+			g.__echecA = undefined;
+		}
+		expect(await compte()).toEqual(avant);
+		expect(o.modifications).toEqual([]);
+	});
+
+	it('PGlite : transaction imbriquée = savepoint, le tout est annulé ensemble', async () => {
+		const { applyChange } = await import('../archive/changes');
+		const avant = await compte();
+		await expect(
+			db.transaction(async (tx) => {
+				await applyChange(tx as unknown as Db, { table: 'places', rowId: 'zz', op: 'insert', values: { id: 'zz', name: 'Zz' } }, 'a', 'chat');
+				throw new Error('stop');
+			})
+		).rejects.toThrow('stop');
+		expect(await compte()).toEqual(avant);
+	});
+
+	it('longueurs bornées', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const avant = await compte();
+		const r = await o.gestionnaires.ajouter_personne({ prenom: 'Zoé', nom: 'x'.repeat(301), vivant: false, source: 'témoignage de Marie' });
+		expect(r.isError).toBe(true);
+		expect(texte(r)).toMatch(/trop long/i);
+		const r2 = await o.gestionnaires.modifier_personne({ id: 'andre', champs: { notes: 'x'.repeat(1001) }, source: 'témoignage de Marie' });
+		expect(r2.isError).toBe(true);
+		const r3 = await o.gestionnaires.modifier_personne({ id: 'andre', champs: { notes: 'ok' }, source: '' });
+		expect(r3.isError).toBe(true);
+		expect(await compte()).toEqual(avant);
 	});
 
 	it('lire_personne d\'un vivant ne renvoie que le prénom', async () => {
