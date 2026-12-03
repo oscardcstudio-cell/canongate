@@ -160,6 +160,26 @@ describe('undoChange', () => {
 		expect(await given(db)).toBe('Pierre');
 	});
 
+	it('une annulation annulée remet le changement d’origine en vigueur', async () => {
+		const db = await seed();
+		const upd = (given: string) =>
+			applyChange(
+				db,
+				{ table: 'persons', rowId: 'pierre', op: 'update', values: { given } },
+				'oscar',
+				'form'
+			);
+		const c1 = await upd('Pierre-Jean');
+		const c2 = await upd('Jean');
+		await undoChange(db, c2.logId, 'oscar');
+		const logs = await db.select().from(changeLog).orderBy(asc(changeLog.id));
+		const u2 = logs[logs.length - 1];
+		expect(await undoChange(db, u2.id, 'oscar')).toEqual({ ok: true });
+		expect(await given(db)).toBe('Jean');
+		expect(await undoChange(db, c1.logId, 'oscar')).toEqual({ ok: false, reason: 'superseded' });
+		expect(await given(db)).toBe('Jean');
+	});
+
 	it('marque les lignes d’annulation par undo_of', async () => {
 		const db = await seed();
 		const c1 = await applyChange(

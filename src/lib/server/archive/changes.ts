@@ -198,6 +198,9 @@ export async function undoChange(
 			undoOf: orig.id
 		});
 		await tx.update(changeLog).set({ undoneAt: new Date() }).where(eq(changeLog.id, logId));
+		// Annuler une annulation (refaire) remet le changement d'origine en vigueur.
+		if (orig.undoOf !== null)
+			await tx.update(changeLog).set({ undoneAt: null }).where(eq(changeLog.id, orig.undoOf));
 		return { ok: true } as const;
 	});
 }
