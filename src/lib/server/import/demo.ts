@@ -1,5 +1,7 @@
+import { desc } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { applyChange, type Change } from '../archive/changes';
+import { applyChange, TABLES, type Change } from '../archive/changes';
+import { changeLog } from '../db/schema';
 import type { FactStatus } from '../db/schema';
 import type { FuzzyDate } from '../../domain/fuzzy-date';
 import type { ImportReport } from './report';
@@ -52,19 +54,22 @@ export type CanonData = {
 const AUTHOR = 'import-demo';
 const year = (n: number): FuzzyDate => ({ kind: 'exact', from: String(n) });
 
-/** Remplit la base avec le jeu de démo historique sourcé. Tout passe par applyChange. */
-export async function importDemo(db: Db, data: CanonData): Promise<ImportReport> {
+type Planned = { table: Change['table']; rowId: string; values: Record<string, unknown> };
+
+/** Lignes de faits dérivées de data.js, dans l'ordre d'écriture (les clés étrangères d'abord). */
+function derive(data: CanonData): { rows: Planned[]; report: ImportReport } {
 	const report: ImportReport = { persons: 0, places: 0, events: 0, warnings: [] };
-	const write = (table: Change['table'], rowId: string, values: Record<string, unknown>) =>
-		applyChange(db, { table, rowId, op: 'insert', values }, AUTHOR, 'import');
+	const rows: Planned[] = [];
+	const add = (table: Change['table'], rowId: string, values: Record<string, unknown>) =>
+		void rows.push({ table, rowId, values });
 	const factSources: [string, string, string[] | undefined][] = [];
 
 	for (const [id, s] of Object.entries(data.sources))
-		await write('sources', id, { label: s.label, url: s.url, kind: s.url ? 'web' : 'reference' });
+		add('sources', id, { label: s.label, url: s.url, kind: s.url ? 'web' : 'reference' });
 
 	for (const p of data.persons) {
 		const notes = [p.fonction, p.note].filter(Boolean).join('\n');
-		await write('persons', p.id, {
+		add('persons', p.id, {
 			given: p.prenom,
 			surname: p.nom,
 			sex: p.sexe === 'M' || p.sexe === 'F' ? p.sexe : '',
@@ -76,7 +81,7 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 	}
 
 	for (const p of data.places) {
-		await write('places', p.id, {
+		add('places', p.id, {
 			name: p.nom,
 			historicNames: p.nomsHistoriques ?? [],
 			lat: p.lat ?? null,
@@ -90,7 +95,7 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 	const pairs = new Set<string>();
 	for (const p of data.persons) {
 		for (const parent of p.parents)
-			await write('filiations', `${parent}|${p.id}`, {
+			add('filiations', `${parent}|${p.id}`, {
 				parentId: parent,
 				childId: p.id,
 				kind: 'naturelle',
@@ -100,12 +105,12 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 			const [a, b] = [p.id, other].sort();
 			if (pairs.has(`${a}|${b}`)) continue;
 			pairs.add(`${a}|${b}`);
-			await write('unions', `union-${a}-${b}`, { aId: a, bId: b, kind: 'mariage', date: null });
+			add('unions', `union-${a}-${b}`, { aId: a, bId: b, kind: 'mariage', date: null });
 		}
 	}
 
 	for (const e of data.events) {
-		await write('events', e.id, {
+		add('events', e.id, {
 			kind: 'evenement',
 			date: year(e.annee),
 			placeId: e.lieu ?? null,
@@ -114,7 +119,7 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 		});
 		report.events++;
 		for (const personId of e.personnes)
-			await write('event_persons', `${e.id}|${personId}|participant`, {
+			add('event_persons', `${e.id}|${personId}|participant`, {
 				eventId: e.id,
 				personId,
 				role: 'participant'
@@ -130,7 +135,7 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 			const when = b?.date ?? (b?.annee !== undefined ? String(b.annee) : undefined);
 			if (!b || !when) continue;
 			const id = `${kind}-${p.id}`;
-			await write('events', id, {
+			add('events', id, {
 				kind,
 				date: { kind: 'exact', from: when } satisfies FuzzyDate,
 				placeId: b.lieu ?? null,
@@ -138,16 +143,12 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 				status: b.statut ?? 'fait'
 			});
 			report.events++;
-			await write('event_persons', `${id}|${p.id}|sujet`, {
-				eventId: id,
-				personId: p.id,
-				role: 'sujet'
-			});
+			add('event_persons', `${id}|${p.id}|sujet`, { eventId: id, personId: p.id, role: 'sujet' });
 		}
 
 	let n = 0;
 	for (const r of data.residences)
-		await write('residences', `res-${++n}`, {
+		add('residences', `res-${++n}`, {
 			personId: r.personne,
 			placeId: r.lieu,
 			from: year(r.de),
@@ -157,11 +158,92 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 
 	for (const [table, id, ids] of factSources)
 		for (const sourceId of new Set(ids ?? []))
-			await write('fact_sources', `${table}|${id}|${sourceId}`, {
-				factTable: table,
-				factId: id,
-				sourceId
-			});
+			add('fact_sources', `${table}|${id}|${sourceId}`, { factTable: table, factId: id, sourceId });
 
+	return { rows, report };
+}
+
+/** Remplit la base avec le jeu de démo historique sourcé. Tout passe par applyChange. */
+export async function importDemo(db: Db, data: CanonData): Promise<ImportReport> {
+	const { rows, report } = derive(data);
+	for (const r of rows)
+		await applyChange(db, { table: r.table, rowId: r.rowId, op: 'insert', values: r.values }, AUTHOR, 'import');
 	return report;
+}
+
+const SYNC_AUTHOR = 'démo';
+
+/** Valeur comparable : undefined = null, réels au pas du `real`, clés d'objet triées (jsonb les réordonne). */
+const norm = (v: unknown): string =>
+	JSON.stringify(v ?? null, (_, x) =>
+		typeof x === 'number'
+			? Math.fround(x)
+			: x && typeof x === 'object' && !Array.isArray(x)
+				? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b)))
+				: x
+	);
+
+/**
+ * Aligne la base sur data.js à chaque démarrage, sans rien écraser de ce que des humains ont écrit.
+ * Ligne absente : insérée (sauf si un humain l'a supprimée). Ligne présente et différente : mise à jour
+ * seulement si sa dernière écriture au journal est un import ; sinon ignorée. Ne supprime jamais.
+ * Une seule transaction ; idempotent.
+ */
+export async function syncDemo(
+	db: Db,
+	data: CanonData
+): Promise<{ ajoutes: number; misAJour: number; ignores: number }> {
+	const { rows } = derive(data);
+	return db.transaction(async (tx) => {
+		const t = tx as unknown as Db;
+		const out = { ajoutes: 0, misAJour: 0, ignores: 0 };
+
+		const lastLog = new Map<string, { origin: string; undoOf: number | null }>();
+		for (const l of await t
+			.selectDistinctOn([changeLog.tableName, changeLog.rowId], {
+				table: changeLog.tableName,
+				rowId: changeLog.rowId,
+				origin: changeLog.origin,
+				undoOf: changeLog.undoOf
+			})
+			.from(changeLog)
+			.orderBy(changeLog.tableName, changeLog.rowId, desc(changeLog.id)))
+			lastLog.set(`${l.table}|${l.rowId}`, l);
+		/** Dernière écriture faite par l'import lui-même (pas une annulation). */
+		const byImport = (table: string, rowId: string) => {
+			const l = lastLog.get(`${table}|${rowId}`);
+			return !l || (l.origin === 'import' && l.undoOf === null);
+		};
+
+		const existing = new Map<string, Record<string, unknown>>();
+		for (const name of new Set(rows.map((r) => r.table))) {
+			const { table, pk } = TABLES[name];
+			for (const row of (await t.select().from(table as never)) as Record<string, unknown>[])
+				existing.set(`${name}|${pk.map((k) => String(row[k])).join('|')}`, row);
+		}
+
+		for (const r of rows) {
+			const current = existing.get(`${r.table}|${r.rowId}`);
+			if (!current) {
+				if (!byImport(r.table, r.rowId)) {
+					out.ignores++;
+					continue;
+				}
+				await applyChange(t, { table: r.table, rowId: r.rowId, op: 'insert', values: r.values }, SYNC_AUTHOR, 'import');
+				out.ajoutes++;
+				continue;
+			}
+			const diff = Object.fromEntries(
+				Object.entries(r.values).filter(([k, v]) => norm(v) !== norm(current[k]))
+			);
+			if (Object.keys(diff).length === 0) continue;
+			if (!byImport(r.table, r.rowId)) {
+				out.ignores++;
+				continue;
+			}
+			await applyChange(t, { table: r.table, rowId: r.rowId, op: 'update', values: diff }, SYNC_AUTHOR, 'import');
+			out.misAJour++;
+		}
+		return out;
+	});
 }
