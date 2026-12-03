@@ -6,7 +6,7 @@
 
 **Architecture:** Une seule application SvelteKit (adaptateur node) déployée sur Railway avec Postgres. Le domaine (dates floues, positions à une année, visibilité des vivants, journal) vit dans `src/lib/domain/` en fonctions pures testées ; l'accès base dans `src/lib/server/db/` via Drizzle. Les tests de base tournent sur PGlite (Postgres en mémoire), sans serveur.
 
-**Tech Stack:** Node 22, SvelteKit 2 / Svelte 5, TypeScript strict, Drizzle ORM + drizzle-kit, Postgres 16 (Railway), PGlite pour les tests, Vitest, Playwright, `read-gedcom` pour l'import.
+**Tech Stack:** Node 24 (image Docker `node:24-slim`), SvelteKit 3 / Svelte 5 (config kit dans `vite.config.ts`, pas de `svelte.config.js`), TypeScript strict, Drizzle ORM + drizzle-kit, Postgres 16 (Railway), PGlite pour les tests, Vitest, Playwright, `read-gedcom` pour l'import.
 
 **Spec:** [docs/superpowers/specs/2026-12-03-canongate-design.md](../specs/2026-12-03-canongate-design.md)
 
