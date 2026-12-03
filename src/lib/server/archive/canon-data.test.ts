@@ -17,10 +17,10 @@ beforeAll(async () => {
 });
 
 describe('exportCanonData : base démo', () => {
-	it('13 personnes, 8 lieux, mêmes identifiants et statuts que data.js', async () => {
+	it('18 personnes, 10 lieux, mêmes identifiants et statuts que data.js', async () => {
 		const out = await exportCanonData(db, lecteur);
-		expect(out.persons).toHaveLength(13);
-		expect(out.places).toHaveLength(8);
+		expect(out.persons).toHaveLength(18);
+		expect(out.places).toHaveLength(10);
 		expect(out.persons.map((p) => p.id).sort()).toEqual(statique.persons.map((p: any) => p.id).sort());
 		expect(out.places.map((p) => p.id).sort()).toEqual(statique.places.map((p: any) => p.id).sort());
 		for (const p of statique.persons) {
@@ -28,7 +28,7 @@ describe('exportCanonData : base démo', () => {
 			expect(o.statut, p.id).toBe(p.statut);
 			expect(o.parents, p.id).toEqual(p.parents);
 			expect([...o.conjoints].sort(), p.id).toEqual([...p.conjoints].sort());
-			expect(o.sources, p.id).toEqual(p.sources ?? []);
+			expect(o.sources, p.id).toEqual(p.vivant ? [] : (p.sources ?? []));   // un vivant sort sans sources (masquage)
 			expect(o.generation, p.id).toBe(p.generation);
 			expect(o.parentStatut, p.id).toBe(p.parentStatut);
 			expect(o.fonction, p.id).toBe(p.fonction);
@@ -106,7 +106,7 @@ describe('exportCanonData : données de la base jamais fiables', () => {
 		await applyChange(xdb, { table: 'filiations', rowId: `henri|${mal}`, op: 'insert', values: { parentId: 'henri', childId: mal, kind: 'naturelle', status: 'fait' } }, 'T', 'chat');
 		await applyChange(xdb, { table: 'residences', rowId: 'res-mal', op: 'insert', values: { personId: mal, placeId: 'beauvais', from: { kind: 'exact', from: '1800' }, to: { kind: 'exact', from: '1810' }, status: 'fait' } }, 'T', 'chat');
 		const out = await exportCanonData(xdb, lecteur);
-		expect(out.persons).toHaveLength(13);
+		expect(out.persons).toHaveLength(18);
 		expect(JSON.stringify(out)).not.toContain('onmouseover');
 		expect(out.residences).toHaveLength(statique.residences.length);
 		expect(out.persons.find((p) => p.id === 'henri')!.parents).toEqual(['andre', 'reine']);
