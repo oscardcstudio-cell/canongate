@@ -48,12 +48,12 @@ Un moment devient récit s'il remplit au moins deux critères : un choix ou une 
 ## Non-objectifs
 
 - Pas un réseau social familial (pas de fil, pas de likes).
-- Pas d'ouverture au public : tout le site est derrière invitation.
+- Pas de code ni de compte pour consulter ou déposer : le site est ouvert (décision d'Oscar, 2026-12-03), tenu hors des moteurs de recherche ; les dépôts ne s'affichent jamais publiquement, ils vont dans la boîte lue par le CLI d'Oscar.
 - Pas de recherche généalogique automatique sur le web en continu.
 
 ## Anti-objectifs (échec même si ça marche)
 
-- Une personne vivante exposée publiquement (repo, page ouverte, capture).
+- Une personne vivante exposée au-delà de ce que la famille a choisi de montrer (repo, capture, moteur de recherche).
 - Un fait inventé ou déduit présenté comme sûr.
 - Le père qui n'ose pas toucher au site, ou qui casse quelque chose sans pouvoir revenir en arrière.
 - Un site joli mais vide parce que déposer est pénible.
