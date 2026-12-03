@@ -5,29 +5,45 @@
 window.CANON_RECITS = {
   accueil: {
     titre: "de Canongettes de Canecaude",
-    sousTitre: "Archive vivante de la famille",
-    intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
+    sousTitre: "L’histoire vivante de la famille",
+    intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Un témoignage de famille parle d’Édimbourg, et le XXe siècle mène jusqu’à Paris, chez Havas. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
   },
 
   recits: [
     {
       id: "legende-ecosse",
       numero: 1,
-      titre: "Une origine d’Écosse, dite légende",
+      titre: "« On s’appelait Canongate à Édimbourg »",
       periode: "avant 1618",
-      accroche: "Une tradition de famille place les origines en Écosse. Aucun document ne l’appuie : voici ce qu’on raconte, et ce qu’on sait.",
-      pourquoi: "Un mythe d’origine se raconte comme un mythe, à côté des faits qui, eux, ont une source.",
+      accroche: "Oscar rapporte une phrase qu’on dit dans la famille : elle s’appelait Canongate, à Édimbourg. Aucun acte ne le prouve encore.",
+      pourquoi: "Une mémoire de famille se raconte comme telle, à côté de ce que les documents permettent de vérifier.",
       sections: [
         {
-          texte: "Dans la famille, on dit qu’elle vient d’Écosse. Le dictionnaire de Chaix d’Est-Ange rapporte cette tradition sans la moindre preuve, et nous n’avons trouvé aucun document qui la confirme. Rien ne dit quand les ancêtres auraient quitté l’Écosse, ni pourquoi. L’Écosse reste donc ici une légende de famille : elle compte, mais elle n’est pas un fait.",
+          texte: "« On s’appelait Canongate à Édimbourg. » Oscar rapporte cette phrase le 3 décembre 2026, comme un témoignage de famille. Canongate est d’abord un lieu : la route des chanoines, sur le Royal Mile, au pied de l’abbaye de Holyrood fondée en 1128. Vers 1143, une charte de l’abbaye y autorise un bourg à part, qui n’entre dans Édimbourg qu’en 1856.",
+          annee: 1128,
+          camera: { lat: 55.9515, lng: -3.1799, zoom: 14 },
+          personnes: [],
+          lieux: ["ecosse"],
+          source: "temoignage_oscar"
+        },
+        {
+          texte: "Le dictionnaire de Chaix d’Est-Ange, publié vers 1910, rapporte que la famille serait originaire d’Écosse. Il ne donne ni date, ni lieu, ni nom écossais, et il n’apporte aucune preuve. La phrase d’Oscar nomme ce que Chaix laisse dans le flou : une ville et un nom. Les deux disent pourtant la même chose, et ni l’un ni l’autre ne s’appuie, pour l’instant, sur un acte.",
           annee: 1618,
-          camera: { lat: 56.49, lng: -4.2, zoom: 5 },
-          personnes: ["louis"],
+          camera: { lat: 56.0, lng: -3.2, zoom: 8 },
+          personnes: [],
           lieux: ["ecosse"],
           source: "chaix"
         },
         {
-          texte: "Le premier ancêtre que Chaix nomme est Louis de Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. Nous ignorons d’où il vient, quand il est né et qui était son épouse. Entre la légende d’Écosse et ce Louis de 1618, aucune trace ne fait le pont.",
+          texte: "Aucun acte ne prouve pour l’instant ce nom, ni un départ d’Écosse. Dans ce que nous avons pu consulter, Canongate apparaît toujours comme un lieu, jamais comme le nom d’une personne, mais nous n’avons pas pu ouvrir les registres du bourg : cette absence ne prouve rien. Rien non plus ne relie un Canongate d’Édimbourg à l’Aude. Ces registres diraient peut-être si quelqu’un portait ce nom avant 1618.",
+          annee: 1618,
+          camera: { lat: 55.9515, lng: -3.1799, zoom: 12 },
+          personnes: [],
+          lieux: ["ecosse"],
+          source: "temoignage_oscar"
+        },
+        {
+          texte: "Le premier ancêtre que Chaix nomme est Louis de Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. Nous ignorons d’où il vient, quand il est né et qui était son épouse. Entre Édimbourg et ce Louis de 1618, aucun document ne fait le pont.",
           annee: 1618,
           camera: { lat: 43.37, lng: 2.28, zoom: 11 },
           personnes: ["louis"],
@@ -181,7 +197,7 @@ window.CANON_RECITS = {
       id: "henri-maire",
       numero: 6,
       titre: "Henri, maire d’Allonne",
-      periode: "1813 – 1854",
+      periode: "1813 – 1872",
       accroche: "Un Henri de Canecaude est maire d’Allonne de 1813 à 1848, sous trois régimes. Est-ce le fils d’André ?",
       pourquoi: "Ce moment montre la famille installée dans la vie locale de l’Oise, sous trois régimes, si le maire est bien Henri.",
       sections: [
@@ -202,12 +218,55 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "Après Henri, les noms se perdent. Chaix cite des alliances, Dubois d’Ernemont en 1860 et de Beaucorps en 1899, et note que la famille « a fourni des officiers ». Les personnes elles-mêmes manquent encore ici : c’est le grand trou entre 1854 et aujourd’hui.",
-          annee: 1860,
+          texte: "Après Henri, les noms se perdent un temps. Chaix cite des alliances, Dubois d’Ernemont en 1860, Aronio de Romblay en 1883 et de Beaucorps en 1899, mais pas les personnes. Un arbre en ligne, sur Geneanet, donne ensuite Joseph, né à Bongenoult en 1872 : cette date n’est pas vérifiée. Qui relie Henri à Joseph, nous l’ignorons encore.",
+          annee: 1872,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 11 },
-          personnes: ["gen8"],
+          personnes: ["gen8", "joseph"],
           lieux: ["bongenoult"],
-          source: "chaix"
+          source: "geneanet_wikifrat"
+        }
+      ]
+    },
+
+    {
+      id: "andre-havas",
+      numero: 7,
+      titre: "André, de Bongenoult à Havas Voyages",
+      periode: "1917 – 1995",
+      accroche: "André naît en 1917 à Bongenoult, entre chez Havas en 1944 et dirige Havas Voyages. Le métier l’appelle « Monsieur 15 % ».",
+      pourquoi: "La famille passe de la terre au voyage en une génération : le fils du château de l’Oise dirige un puissant réseau d’agences de voyages.",
+      sections: [
+        {
+          texte: "Selon un arbre en ligne, André de Canongettes de Canecaude naît le 12 mai 1917 au château de Bongenoult, fils de Joseph. Joseph y est né en 1872 et y meurt en 1935, d’après la même source. Ces dates viennent de Geneanet, dont la page n’a pu être lue qu’en extrait : elles restent à vérifier à l’état civil.",
+          annee: 1917,
+          camera: { lat: 49.4044, lng: 2.1128, zoom: 12 },
+          personnes: ["andre2", "joseph"],
+          lieux: ["bongenoult"],
+          source: "geneanet_wikifrat"
+        },
+        {
+          texte: "Le 4 mars 1941, toujours selon Geneanet, André épouse Marie-Ange Fruchaud à Versailles. En 1944, il entre à l’agence Havas, à Paris. Entre ces deux dates, la guerre est là, et nous ne savons rien de ce qu’il fait : mobilisation, captivité ou autre chose, aucun document ne le dit. Seule la famille peut répondre.",
+          annee: 1944,
+          camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
+          personnes: ["andre2", "marieange"],
+          lieux: ["paris", "versailles"],
+          source: "geneanet_wikifrat"
+        },
+        {
+          texte: "Au congrès du SNAV de 1972, en Grèce, TourMaG présente André comme le président du réseau Havas Voyages, face à Selectour, premier réseau volontaire d’agences, né en 1970. TourMaG rapporte qu’il a déclaré devant la profession : « un concurrent comme Selectour correspond à un besoin ». On peut y lire un patron sûr de lui qui reconnaît un rival, mais c’est une lecture, pas un fait.",
+          annee: 1972,
+          camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
+          personnes: ["andre2"],
+          lieux: ["paris"],
+          source: "tourmag_selectour"
+        },
+        {
+          texte: "Dans le métier, on l’appelle « Monsieur 15 % » : selon des propos rapportés par TourMaG, le réseau Havas touche 15 % de commission des fournisseurs, quand les agences indépendantes restent à 10 %. Oscar dit « PDG », TourMaG écrit « président du réseau Havas Voyages », et Geneanet donne « président du directoire d’Havas Tourisme » de 1976 à 1979. Le titre exact reste à confirmer.",
+          annee: 1976,
+          camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
+          personnes: ["andre2"],
+          lieux: ["paris"],
+          source: "tourmag_selectour"
         }
       ]
     }
@@ -223,18 +282,25 @@ window.CANON_RECITS = {
     louisjacob: "Louis-Jacob de Canongettes de Cumiés est un fils de Gabriel-Melchior. Ancien garde du corps du Roi, il est présent en 1789 aux assemblées de la noblesse de Carcassonne. Ses dates et sa descendance restent inconnues.",
     andre: "André de Canongettes de Canecaude naît en 1730 au château de Villardonnel, fils de Gabriel-Melchior. Capitaine de cavalerie et chevalier de Saint-Louis, il épouse Reine Langlois à Beauvais le 24 mars 1772, puis s’installe à Bongenoult. Il serait mort à Beauvais le 22 février 1801 : cette date n’est pas vérifiée, et l’acte reste à trouver.",
     reine: "Reine Langlois épouse André de Canongettes de Canecaude à Beauvais, le 24 mars 1772. Le mariage a lieu à Beauvais, ce qui laisse penser qu’elle en est originaire : c’est une hypothèse. Ses dates et ses parents restent inconnus.",
-    henri: "Henri de Canongettes de Canecaude, fils d’André, est propriétaire de Bongenoult. Il meurt en 1854 selon Chaix. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848 : ce maire est très probablement lui, mais c’est une déduction à confirmer à l’état civil."
+    henri: "Henri de Canongettes de Canecaude, fils d’André, est propriétaire de Bongenoult. Il meurt en 1854 selon Chaix. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848 : ce maire est très probablement lui, mais c’est une déduction à confirmer à l’état civil.",
+    joseph: "Joseph de Canongettes de Canecaude naît le 30 avril 1872 au château de Bongenoult et y meurt en 1935, selon un arbre en ligne : ces dates ne sont pas vérifiées. Le même arbre lui donne pour épouse Marie-Thérèse du Passage. Ses parents restent inconnus, et c’est le maillon qui manque entre Henri et lui.",
+    jacques: "Jacques de Canongettes de Canecaude naît en 1914 et meurt en 1998, selon un arbre en ligne qui le dit chevalier de la Légion d’honneur. Ni les dates ni la décoration ne sont vérifiées. Il serait le fils de Joseph et le frère aîné d’André, d’après le même arbre.",
+    andre2: "André de Canongettes de Canecaude (1917-1995) naît à Bongenoult et fait carrière chez Havas, où TourMaG le présente comme président du réseau Havas Voyages. Dans le métier, on le surnomme « Monsieur 15 % ». Ses dates viennent d’un arbre en ligne et ne sont pas vérifiées, et ce qu’il fait entre 1939 et 1944 reste inconnu.",
+    marieange: "Marie-Ange Fruchaud naît en 1919 et meurt en 2013, selon un arbre en ligne ; ces dates ne sont pas vérifiées. Elle épouse André à Versailles, le 4 mars 1941. Nous ne savons rien de sa famille et nous n’avons pas de photo d’elle.",
+    bernard: "Bernard de Canongettes de Canecaude naît en 1922 et meurt en 2003, selon un arbre en ligne qui le donne pour fils de Joseph. Ces dates ne sont pas vérifiées. Son parcours reste inconnu : un souvenir ou une photo peut le combler."
   },
 
   lieux: {
-    ecosse: "L’Écosse est le pays d’origine que raconte une tradition de famille. Chaix la rapporte sans preuve, et nous n’avons trouvé aucun document qui l’appuie. Ce point sur la carte marque donc une légende, pas un fait.",
+    ecosse: "Le Canongate est le bourg des chanoines, à Édimbourg, au pied de l’abbaye de Holyrood, fondée en 1128. Dans la famille, on dit qu’on s’y appelait Canongate avant de venir en France, et Chaix rapporte une tradition d’origine écossaise. Aucun acte trouvé ne le prouve pour l’instant : ce point marque un témoignage, pas un fait.",
     cuxac: "Cuxac est le bourg où Louis est bailli en 1618 et où Pierre habite avant 1643. Chaix ne précise pas la commune : Cuxac est probablement Cuxac-Cabardès, dans l’Aude, mais c’est une déduction. Les coordonnées de la carte restent approximatives.",
     canecaude: "Canecaude est une ancienne paroisse, aujourd’hui comprise dans la commune de Villardonnel (Aude). La famille y possède des terres en 1618, y achète une métairie en 1643 puis la seigneurie en 1676, et elle en prend le nom. Un acte de 1218 citerait déjà le lieu, mais cette date, lue sur une transcription numérisée, reste à vérifier.",
     villardonnel: "Le château de Villardonnel est la résidence des seigneurs de Canecaude et de Villardonnel au XVIIIe siècle. André y naît en 1730 et Gabriel-Melchior y meurt en 1763. La famille le vend aux Mahul en 1785.",
     grotte: "La grotte de Canecaude est un site archéologique occupé de la préhistoire au Moyen Âge, fouillé dès 1966. Selon l’étymologie locale, son nom vient de « cauna cauda », la grotte chaude, et il a donné son nom au lieu. Elle n’a aucun lien historique avec la famille.",
     carcassonne: "Carcassonne accueille en 1789 les assemblées de la noblesse où Louis-Jacob se présente. Il y est cité comme ancien garde du corps du Roi. La famille compte alors des représentants ici et à Beauvais.",
     beauvais: "Beauvais (Oise) est la ville où André épouse Reine Langlois, le 24 mars 1772. André y figure en 1789 aux assemblées de la noblesse, et il y serait mort en 1801, selon une source non vérifiée. La ville marque l’arrivée de la famille dans le Beauvaisis.",
-    bongenoult: "Bongenoult est un hameau d’Allonne, près de Beauvais, où se trouve le « château de Bongenoult » de la branche de l’Oise. La famille s’y installe après 1772, et Henri y est propriétaire jusqu’à sa mort en 1854. Chaix écrit, au début du XXe siècle, que la descendance le garde encore ; on ne sait pas si le château existe aujourd’hui."
+    bongenoult: "Bongenoult est un hameau d’Allonne, près de Beauvais, où se trouve le « château de Bongenoult » de la branche de l’Oise. La famille s’y installe après 1772, et Henri y est propriétaire jusqu’à sa mort en 1854. Chaix écrit, au début du XXe siècle, que la descendance le garde encore ; on ne sait pas si le château existe aujourd’hui. Selon un arbre en ligne, Joseph y naît en 1872 et y meurt en 1935, et André y naît en 1917.",
+    paris: "Paris est la ville où André entre chez Havas en 1944, selon un arbre en ligne. TourMaG le montre à la tête du réseau Havas Voyages à l’époque du congrès de 1972. Le point de la carte reste approximatif : il marque la ville, pas une adresse.",
+    versailles: "Versailles est la ville où André épouse Marie-Ange Fruchaud, le 4 mars 1941, selon un arbre en ligne. Nous n’avons pas lu l’acte : la date et le lieu restent à vérifier. Nous ne savons pas ce qui lie le couple à la ville."
   },
 
   lacunes: [
@@ -247,16 +313,24 @@ window.CANON_RECITS = {
       appel: "Nous ne savons pas si le château de Bongenoult existe encore, ni où il se trouvait dans le hameau. Quelqu’un y est peut-être passé, ou garde une photo ancienne. Une photo, un nom de rue ou le souvenir d’un trajet suffit."
     },
     {
-      titre: "Les générations entre 1854 et 1950",
-      appel: "Entre la mort d’Henri en 1854 et les années 1950, les noms manquent. Chaix cite des alliances, Dubois d’Ernemont en 1860 et de Beaucorps en 1899, mais pas les personnes. Chaque détail aide : un acte de mariage, un faire-part, un arbre griffonné, le prénom d’un grand-père."
+      titre: "Qui relie Henri à Joseph",
+      appel: "Henri meurt en 1854, et Joseph naît en 1872 à Bongenoult, selon un arbre en ligne. Entre les deux, les personnes manquent : Chaix cite seulement des alliances, Dubois d’Ernemont en 1860, Aronio de Romblay en 1883. Un acte de mariage, un faire-part, un arbre griffonné ou le prénom d’un arrière-grand-père suffit à commencer."
+    },
+    {
+      titre: "Ce que fait André entre 1939 et 1944",
+      appel: "André se marie à Versailles en 1941 et entre chez Havas en 1944, mais nous ne savons rien de la guerre qui sépare ces dates. Mobilisation, captivité, retour à Bongenoult : quelqu’un l’a peut-être entendu raconter, ou garde une lettre ou une photo de ces années. Un souvenir vague compte déjà."
+    },
+    {
+      titre: "Une photo d’André",
+      appel: "Nous n’avons aucune photo d’André, ni jeune ni à la tête d’Havas Voyages. Quelqu’un en garde peut-être une dans un album, une brochure d’agence ou un faire-part. Même abîmée, même sans date, elle donne un visage à l’homme dont nous parlons."
     },
     {
       titre: "L’acte de mariage de 1772",
-      appel: "Chaix donne la date, le 24 mars 1772, mais l’acte lui-même n’est pas déposé. Il dort peut-être dans les registres de Beauvais, aux archives de l’Oise, ou dans un papier de famille. Il peut aussi livrer un indice sur le départ vers le nord, dont la raison reste inconnue."
+      appel: "Chaix donne la date, le 24 mars 1772, mais l’acte lui-même n’est pas déposé. Il dort peut-être dans les registres de Beauvais, ou dans un papier de famille. Il peut aussi livrer un indice sur le départ vers le nord, dont la raison reste inconnue."
     },
     {
-      titre: "La légende écossaise",
-      appel: "Chaix écrit que la famille serait originaire d’Écosse, et personne n’a de document. Quelqu’un a peut-être entendu l’histoire racontée à table. Qui la racontait, et avec quels détails ? Un souvenir enregistré, même vague, vaut mieux qu’un oubli."
+      titre: "Le nom Canongate",
+      appel: "Oscar rapporte que la famille s’appelait Canongate à Édimbourg, et aucun acte ne le dit. Quelqu’un a peut-être entendu l’histoire racontée à table, avec un détail de plus : un nom, une date, une rue. Qui la racontait, et que disait-elle d’autre ? Un souvenir enregistré, même vague, vaut mieux qu’un oubli."
     },
     {
       titre: "La vente de Villardonnel en 1785",

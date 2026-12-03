@@ -11,7 +11,9 @@ window.CANON_DATA = {
     geneanet: { label: "Geneanet (résumé de recherche, page non ouverte)", url: null },
     man8rove: { label: "man8rove (résumé de recherche, page non ouverte)", url: "https://man8rove.com/fr/profile/iaoaabmoa-andre-canongettes-de-canecaude" },
     megalithic: { label: "Megalithic Portal, Grotte de Canecaude", url: "https://www.megalithic.co.uk/article.php?sid=44517" },
-    tourmag_havas: { label: "TourMaG, « Havas Voyages, le parcours tortueux d'une marque emblématique »", url: "https://www.tourmag.com/I-Havas-Voyages-le-parcours-tortueux-d-une-marque-emblematique_a75856.html" },
+    tourmag_demonchy: { label: "TourMaG, « Philippe Demonchy : itinéraire d'un professionnel gâté… mais talentueux ! », 12 juin 2012", url: "https://www.tourmag.com/Philippe-Demonchy-itineraire-d-un-professionnel-gate-mais-talentueux-_a52353_2.html" },
+    tourmag_havas: { label: "TourMaG, « Havas Voyages, le parcours tortueux d'une marque emblématique », 15 septembre 2015 (contexte, ne cite pas André)", url: "https://www.tourmag.com/I-Havas-Voyages-le-parcours-tortueux-d-une-marque-emblematique_a75856.html" },
+    wiki_canongate: { label: "Wikipédia, Canongate", url: "https://fr.wikipedia.org/wiki/Canongate" },
     tourmag_selectour: { label: "TourMaG, « Selectour devient en 1970 le premier réseau volontaire d'agences de voyages »", url: "https://www.tourmag.com/I-Selectour-devient-en-1970-le-premier-reseau-volontaire-d-agences-de-voyages_a78588.html" },
     geneanet_wikifrat: { label: "Geneanet, arbre « wikifrat » (page bloquée aux robots, lue en extrait)", url: "https://gw.geneanet.org/wikifrat?lang=fr&n=de+canongettes+de+canecaude&p=andre" },
     haberbusch_r101: { label: "Haberbusch, « La chute du géant R-101 », Histoire et Patrimoine des Gendarmes, 2013", url: "https://www.force-publique.net/wp-content/uploads/2023/10/7-RHPG8-La-chute-du-geant-R-101-le-5-octobre-1930-HABERBUSCH.pdf" },
@@ -101,7 +103,7 @@ window.CANON_DATA = {
       naissance: { annee: 1917, date: "1917-05-12", lieu: "bongenoult", statut: "non_verifie" },
       deces: { annee: 1995, date: "1995-02-10", statut: "non_verifie" },
       fonction: "Président du réseau Havas Voyages ; dit « Monsieur 15 % »",
-      parents: ["joseph"], conjoints: ["marieange"], statut: "fait", sources: ["tourmag_havas", "tourmag_selectour", "geneanet_wikifrat"],
+      parents: ["joseph"], conjoints: ["marieange"], statut: "fait", sources: ["tourmag_demonchy", "tourmag_selectour", "geneanet_wikifrat"],
       inconnus: ["Ce qu'il fait pendant la guerre, de 1939 à 1944", "Son titre exact chez Havas", "Une photo de lui"] },
 
     { id: "marieange", prenom: "Marie-Ange", nom: "Fruchaud", sexe: "F", generation: 10,
@@ -124,7 +126,7 @@ window.CANON_DATA = {
 
   places: [
     { id: "ecosse", nom: "Canongate, Édimbourg", nomsHistoriques: ["Burgh of Canongate"], lat: 55.951519, lng: -3.179885, type: "ville", statut: "temoignage",
-      periode: "avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Selon la famille, on s'y appelait Canongate avant de venir en France ; Chaix rapporte une tradition d'origine écossaise. Aucun acte trouvé pour l'instant.", sources: ["temoignage_oscar", "chaix"] },
+      periode: "avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Selon la famille, on s'y appelait Canongate avant de venir en France ; Chaix rapporte une tradition d'origine écossaise. Aucun acte trouvé pour l'instant.", sources: ["temoignage_oscar", "chaix", "wiki_canongate"] },
     { id: "cuxac", nom: "Cuxac", nomsHistoriques: ["Cuxac-Cabardès ?"], lat: 43.37, lng: 2.28, type: "bourg", statut: "deduction",
       periode: "avant 1643", role: "Bailliage de Louis, domicile de Pierre.", sources: ["chaix"] },
     { id: "canecaude", nom: "Canecaude", nomsHistoriques: ["Canecaude (paroisse, mentionnée en 1218)"], lat: 43.322, lng: 2.328, type: "seigneurie", statut: "fait",
@@ -140,7 +142,7 @@ window.CANON_DATA = {
     { id: "bongenoult", nom: "Bongenoult (Allonne)", lat: 49.4044, lng: 2.1128, type: "domaine", statut: "fait",
       periode: "1772 – 1935 au moins", role: "Château et terre de la branche picarde ; Henri y meurt en 1854.", sources: ["chaix", "wiki_allonne"] },
     { id: "paris", nom: "Paris", lat: 48.8698, lng: 2.3311, type: "ville", statut: "non_verifie",
-      periode: "1944 – 1995", role: "André y fait carrière chez Havas, de l'agence aux voyages.", sources: ["geneanet_wikifrat", "tourmag_havas"] },
+      periode: "1944 – 1995", role: "André y fait carrière chez Havas, de l'agence aux voyages.", sources: ["geneanet_wikifrat", "tourmag_demonchy"] },
     { id: "versailles", nom: "Versailles", lat: 48.8049, lng: 2.1204, type: "ville", statut: "non_verifie",
       periode: "1941", role: "Mariage d'André et de Marie-Ange Fruchaud, le 4 mars 1941, selon un arbre en ligne.", sources: ["geneanet_wikifrat"] }
   ],
@@ -221,8 +223,8 @@ window.CANON_DATA = {
     { id: "d3", titre: "Liste des maires d'Allonne", type: "registre", annee: 1848, personnes: ["henri"], lieux: ["bongenoult"], depose_par: "Oscar", statut: "valide", source: "wiki_allonne", url: "https://fr.wikipedia.org/wiki/Allonne_(Oise)" },
     { id: "d4", titre: "Photo du château de Bongenoult", type: "photo", annee: null, personnes: [], lieux: ["bongenoult"], depose_par: "à déposer", statut: "manquant" },
     { id: "d5", titre: "Armoiries : d'argent à trois pals de gueules", type: "blason", annee: null, personnes: [], lieux: [], depose_par: "Oscar", statut: "valide", source: "chaix" },
-    { id: "d7", titre: "TourMaG : Havas Voyages, le parcours d'une marque", type: "article", annee: 2016, personnes: ["andre2"], lieux: ["paris"], depose_par: "Oscar", statut: "valide", source: "tourmag_havas", url: "https://www.tourmag.com/I-Havas-Voyages-le-parcours-tortueux-d-une-marque-emblematique_a75856.html" },
-    { id: "d8", titre: "TourMaG : Selectour, premier réseau volontaire (1970)", type: "article", annee: 2012, personnes: ["andre2"], lieux: ["paris"], depose_par: "Oscar", statut: "valide", source: "tourmag_selectour", url: "https://www.tourmag.com/I-Selectour-devient-en-1970-le-premier-reseau-volontaire-d-agences-de-voyages_a78588.html" },
+    { id: "d7", titre: "TourMaG : portrait de Philippe Demonchy, où apparaît André (2012)", type: "article", annee: 2012, personnes: ["andre2"], lieux: ["paris"], depose_par: "Oscar", statut: "valide", source: "tourmag_demonchy", url: "https://www.tourmag.com/Philippe-Demonchy-itineraire-d-un-professionnel-gate-mais-talentueux-_a52353_2.html" },
+    { id: "d8", titre: "TourMaG : Selectour, premier réseau volontaire (1970)", type: "article", annee: 2016, personnes: ["andre2"], lieux: ["paris"], depose_par: "Oscar", statut: "valide", source: "tourmag_selectour", url: "https://www.tourmag.com/I-Selectour-devient-en-1970-le-premier-reseau-volontaire-d-agences-de-voyages_a78588.html" },
     { id: "d9", titre: "Photo d'André de Canecaude", type: "photo", annee: null, personnes: ["andre2"], lieux: [], depose_par: "à déposer", statut: "manquant" }
   ],
 
