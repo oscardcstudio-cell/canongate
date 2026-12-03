@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readGedcom } from 'read-gedcom';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
@@ -57,12 +58,32 @@ function parseName(raw: string): { given: string; surname: string } {
 	return { given: `${m[1]} ${m[3]}`.trim(), surname: m[2].trim() };
 }
 
+/** Empreinte du fichier : 8 hex de sha256 sur le bloc HEAD et le premier INDI (une réexportation compte comme une nouvelle source). */
+function fingerprint(text: string): string {
+	const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+	const head: string[] = [];
+	let seenIndi = false;
+	for (const line of lines) {
+		const isRecord = line.startsWith('0 ');
+		if (seenIndi && isRecord) break;
+		if (isRecord && /^0 @[^@]+@ INDI\b/.test(line)) seenIndi = true;
+		head.push(line.trimEnd());
+	}
+	return createHash('sha256').update(head.join('\n')).digest('hex').slice(0, 8);
+}
+
 const first = (a: (string | null | undefined)[]) => a.find((x): x is string => !!x) ?? null;
 
 type Ev = { tag: 'BIRT' | 'DEAT' | 'MARR'; date: string | null; place: string | null } | null;
 
 /** Importe un fichier GEDCOM (5.5.1 ou 7) : individus, naissance, décès, familles, mariages. */
 export async function importGedcom(db: Db, text: string, author: string): Promise<ImportReport> {
+	// Une seule transaction : un fichier à moitié importé n'existe pas (les applyChange imbriqués deviennent des savepoints).
+	return db.transaction((tx) => importInto(tx as unknown as Db, text, author));
+}
+
+async function importInto(db: Db, text: string, author: string): Promise<ImportReport> {
+	const fp = fingerprint(text);
 	const report: ImportReport = { persons: 0, places: 0, events: 0, warnings: [] };
 	const write = (table: Change['table'], rowId: string, values: Record<string, unknown>) =>
 		applyChange(db, { table, rowId, op: 'insert', values }, author, 'import');
@@ -97,7 +118,8 @@ export async function importGedcom(db: Db, text: string, author: string): Promis
 		kind: string,
 		title: string,
 		ev: NonNullable<Ev>,
-		who: string[]
+		who: string[],
+		role: string
 	) => {
 		let date: FuzzyDate | null = null;
 		if (ev.date) {
@@ -113,10 +135,10 @@ export async function importGedcom(db: Db, text: string, author: string): Promis
 		});
 		report.events++;
 		for (const pid of who)
-			await write('event_persons', `${id}|${pid}|participant`, {
+			await write('event_persons', `${id}|${pid}|${role}`, {
 				eventId: id,
 				personId: pid,
-				role: 'participant'
+				role
 			});
 	};
 
@@ -131,7 +153,7 @@ export async function importGedcom(db: Db, text: string, author: string): Promis
 	for (const indi of g.getIndividualRecord().arraySelect()) {
 		const ext = first(indi.pointer());
 		if (!ext) continue;
-		const id = `ged-${slug(ext)}`;
+		const id = `ged-${fp}-${slug(ext)}`;
 		personId.set(ext, id);
 		if (await exists(persons, id)) {
 			report.warnings.push(`${ext} déjà importé : ignoré.`);
@@ -149,18 +171,18 @@ export async function importGedcom(db: Db, text: string, author: string): Promis
 			surname,
 			sex: sex === 'M' || sex === 'F' ? sex : '',
 			living,
-			externalId: ext
+			externalId: `${fp}:${ext}`
 		});
 		fresh.add(ext);
 		report.persons++;
 		const label = `${given} ${surname}`.trim();
 		labels.set(id, label);
-		if (birth) await writeEvent(`${id}-birt`, 'naissance', `Naissance de ${label}`, birth, [id]);
-		if (death) await writeEvent(`${id}-deat`, 'deces', `Décès de ${label}`, death, [id]);
+		if (birth) await writeEvent(`${id}-birt`, 'naissance', `Naissance de ${label}`, birth, [id], 'sujet');
+		if (death) await writeEvent(`${id}-deat`, 'deces', `Décès de ${label}`, death, [id], 'sujet');
 	}
 
 	for (const fam of g.getFamilyRecord().arraySelect()) {
-		const famId = `ged-${slug(first(fam.pointer()) ?? '')}`;
+		const famId = `ged-${fp}-${slug(first(fam.pointer()) ?? '')}`;
 		const husb = first(fam.getHusband().value());
 		const wife = first(fam.getWife().value());
 		const parents = [husb, wife].filter((x): x is string => !!x && personId.has(x));
@@ -200,7 +222,7 @@ export async function importGedcom(db: Db, text: string, author: string): Promis
 					await writeEvent(`${famId}-marr`, 'mariage', `Mariage de ${labels.get(personId.get(husb)!) ?? husb} et ${labels.get(personId.get(wife)!) ?? wife}`, marr, [
 						personId.get(husb)!,
 						personId.get(wife)!
-					]);
+					], 'epoux');
 			}
 		}
 	}

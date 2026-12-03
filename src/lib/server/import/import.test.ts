@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createTestDb } from '../db/test-db';
 import type { Db } from '../db/client';
-import { changeLog, events, filiations, persons, places, unions } from '../db/schema';
+import { changeLog, eventPersons, events, filiations, persons, places, unions } from '../db/schema';
 import { canonData } from '../../../../tests/fixtures/canon-data';
 import { importDemo } from './demo';
 import { importGedcom, gedcomDateToFuzzy } from './gedcom';
@@ -45,9 +45,16 @@ describe('importGedcom', () => {
 		const r = await importGedcom(db, mini, 'oscar');
 		expect(r.persons).toBe(3);
 		const pierres = await db.select().from(persons).where(eq(persons.given, 'Pierre'));
-		expect(pierres.map((p) => p.externalId).sort()).toEqual(['@I1@', '@I3@']);
+		expect(pierres.map((p) => p.externalId!.split(':')[1]).sort()).toEqual(['@I1@', '@I3@']);
 		const fil = await db.select().from(filiations);
-		expect(fil.map((f) => `${f.parentId}>${f.childId}`)).toContain('ged-i1>ged-i3');
+		expect(fil.map((f) => `${f.parentId}>${f.childId}`)).toHaveLength(2);
+		const ids = (await db.select().from(persons)).map((p) => p.id);
+		expect(ids.every((i) => /^ged-[0-9a-f]{8}-i\d$/.test(i))).toBe(true);
+		const roles = await db.select().from(eventPersons);
+		const roleOf = (e: string) => roles.filter((r) => r.eventId.endsWith(e)).map((r) => r.role);
+		expect(roleOf('-i1-birt')).toEqual(['sujet']);
+		expect(roleOf('-i3-deat')).toEqual(['sujet']);
+		expect(roleOf('-marr')).toEqual(['epoux', 'epoux']);
 		expect((await db.select().from(unions))[0].date).toEqual({ kind: 'exact', from: '1775-03-12' });
 		expect((await db.select().from(places)).length).toBe(1);
 	});
@@ -62,8 +69,41 @@ describe('importGedcom', () => {
 		expect(gedcomDateToFuzzy('n’importe quoi')).toBeNull();
 		await importGedcom(db, mini, 'oscar');
 		const ev = await db.select().from(events);
-		expect(ev.find((e) => e.id === 'ged-i1-birt')!.date).toEqual({ kind: 'about', from: '1750' });
-		expect(ev.find((e) => e.id === 'ged-i3-deat')!.date).toEqual({ kind: 'between', from: '1802', to: '1805' });
+		expect(ev.find((e) => e.id.endsWith('-i1-birt'))!.date).toEqual({ kind: 'about', from: '1750' });
+		expect(ev.find((e) => e.id.endsWith('-i3-deat'))!.date).toEqual({ kind: 'between', from: '1802', to: '1805' });
+	});
+
+	it('deux fichiers différents numérotés @I1@ restent séparés, sans liens croisés', async () => {
+		const other = `0 HEAD
+1 SOUR AUTRE
+1 GEDC
+2 VERS 5.5.1
+0 @I1@ INDI
+1 NAME Jeanne /Roux/
+1 SEX F
+1 BIRT
+2 DATE 1801
+0 @I2@ INDI
+1 NAME Paul /Roux/
+1 SEX M
+0 @F1@ FAM
+1 WIFE @I1@
+1 CHIL @I2@
+0 TRLR
+`;
+		await importGedcom(db, mini, 'oscar');
+		const r = await importGedcom(db, other, 'oscar');
+		expect(r.persons).toBe(2);
+		expect(r.warnings).toEqual([]);
+		expect(await db.select().from(persons)).toHaveLength(5);
+		const fil = await db.select().from(filiations);
+		expect(fil).toHaveLength(3);
+		const rouxIds = (await db.select().from(persons)).filter((p) => p.surname === 'Roux').map((p) => p.id);
+		const cross = fil.filter((f) => rouxIds.includes(f.parentId) !== rouxIds.includes(f.childId));
+		expect(cross).toEqual([]);
+		const again = await importGedcom(db, mini, 'oscar');
+		expect(again.persons).toBe(0);
+		expect(await db.select().from(persons)).toHaveLength(5);
 	});
 
 	it('un second import n’ajoute rien et prévient une fois par personne', async () => {
