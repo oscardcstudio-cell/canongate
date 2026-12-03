@@ -42,6 +42,11 @@
 
 <div class="cg-bulle" id="bulle" role="dialog" aria-modal="false" hidden></div>
 
+<script>
+/* La base d'abord : la requête part tout de suite, pendant que les scripts se chargent. Sans serveur (maquette seule), data.js reste. */
+window.CANON_PRET = fetch('/api/donnees', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+window.CANON_PRET.catch(function () {});
+</script>
 <script src="data.js"></script>
 <script src="recits.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>

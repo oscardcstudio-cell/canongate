@@ -1,0 +1,252 @@
+import type { Db } from '../db/client';
+import {
+	eventPersons,
+	events,
+	factSources,
+	filiations,
+	persons,
+	places,
+	residences,
+	sources,
+	unions,
+	type FactStatus
+} from '../db/schema';
+import type { FuzzyDate } from '../../domain/fuzzy-date';
+import { generations } from '../../domain/fiche';
+import { estMasquee, type Viewer } from '../../domain/visibility';
+import { loadCanonData } from '../import/load-canon-data';
+
+type Moment = { annee: number; date?: string; lieu?: string; statut: FactStatus };
+
+/** Forme de `window.CANON_DATA` (maquette/data.js), telle que la lit la maquette. */
+export type CanonData = {
+	sources: Record<string, { label: string; url: string | null }>;
+	persons: {
+		id: string;
+		prenom: string;
+		nom: string;
+		sexe: string;
+		generation?: number;
+		vivant?: boolean;
+		placeholder?: boolean;
+		fonction?: string;
+		note?: string;
+		actif?: { annee: number };
+		parents: string[];
+		parentStatut?: FactStatus;
+		conjoints: string[];
+		statut: FactStatus;
+		sources: string[];
+		naissance: Moment | null;
+		deces: Moment | null;
+		inconnus: string[];
+	}[];
+	places: {
+		id: string;
+		nom: string;
+		nomsHistoriques?: string[];
+		lat?: number;
+		lng?: number;
+		type: string;
+		statut: FactStatus;
+		periode?: string;
+		role?: string;
+		sources: string[];
+	}[];
+	residences: { personne: string; lieu: string; de: number; a: number; statut: FactStatus }[];
+	events: {
+		id: string;
+		annee: number;
+		titre: string;
+		lieu?: string;
+		personnes: string[];
+		statut: FactStatus;
+		source?: string;
+	}[];
+	monde: unknown[];
+	documents: unknown[];
+	blason: unknown;
+};
+
+/* data.js complet : mêmes champs que la sortie, mais tout est optionnel. */
+type Statique = Partial<{
+	[K in keyof CanonData]: CanonData[K] extends (infer U)[] ? Partial<U>[] : CanonData[K];
+}> & { persons?: Record<string, any>[]; places?: Record<string, any>[] };
+
+const annee = (d: FuzzyDate | null | undefined): number | null => (d ? Number(d.from.slice(0, 4)) : null);
+
+/** Index d'un identifiant dans la liste de data.js, pour garder l'ordre d'origine (les nouveaux passent après). */
+const rangDans = (ids: string[]) => {
+	const m = new Map(ids.map((id, i) => [id, i]));
+	return (id: string) => m.get(id) ?? Infinity;
+};
+const parRang = (rang: (id: string) => number) => (a: string, b: string) => rang(a) - rang(b) || a.localeCompare(b);
+
+/**
+ * La base, au format de `window.CANON_DATA` : la maquette affiche ce qui est en base.
+ * Ce que la base ne stocke pas (monde, blason, documents d'exemple, `inconnus`, `actif`, repères de lieu,
+ * statut global d'une personne) vient de `maquette/data.js`, rattaché par identifiant ; la base l'emporte sur le reste.
+ * Un vivant que le visiteur ne voit pas en entier sort en prénom seul : sans nom, notes, dates, résidences ni événements.
+ */
+export async function exportCanonData(
+	db: Db,
+	viewer: Viewer,
+	statique: Statique = loadCanonData() as unknown as Statique
+): Promise<CanonData> {
+	const [ps, fil, uns, pls, evs, evp, res, fs, srcs] = await Promise.all([
+		db.select().from(persons),
+		db.select().from(filiations),
+		db.select().from(unions),
+		db.select().from(places),
+		db.select().from(events),
+		db.select().from(eventPersons),
+		db.select().from(residences),
+		db.select().from(factSources),
+		db.select().from(sources)
+	]);
+
+	const sPers = new Map((statique.persons ?? []).map((p) => [p.id as string, p]));
+	const sLieux = new Map((statique.places ?? []).map((p) => [p.id as string, p]));
+	const gen = generations(
+		ps.map((p) => p.id),
+		fil,
+		uns
+	);
+	const masquee = new Map(ps.map((p) => [p.id, estMasquee(p, viewer)]));
+
+	const sourcesDe = (table: string, id: string, ordre: string[] = []) =>
+		fs
+			.filter((f) => f.factTable === table && f.factId === id)
+			.map((f) => f.sourceId)
+			.sort(parRang(rangDans(ordre)));
+
+	const vital = (personId: string, kind: string): Moment | null => {
+		const ev = evs.find(
+			(e) => e.kind === kind && evp.some((x) => x.eventId === e.id && x.personId === personId && x.role === 'sujet')
+		);
+		if (!ev?.date) return null;
+		const m: Moment = { annee: annee(ev.date)!, statut: ev.status };
+		if (ev.date.from.length > 4) m.date = ev.date.from;
+		if (ev.placeId) m.lieu = ev.placeId;
+		return m;
+	};
+
+	const rangP = rangDans((statique.persons ?? []).map((p) => p.id as string));
+	const outPersons: CanonData['persons'] = ps
+		.map((p) => {
+			const s = sPers.get(p.id) ?? {};
+			const cache = masquee.get(p.id)!;
+			const parentsRows = fil.filter((f) => f.childId === p.id);
+			const parents = parentsRows.map((f) => f.parentId).sort(parRang(rangDans(s.parents ?? [])));
+			const conjoints = uns
+				.filter((u) => u.aId === p.id || u.bId === p.id)
+				.map((u) => (u.aId === p.id ? u.bId : u.aId))
+				.sort(parRang(rangDans(s.conjoints ?? [])));
+			const hors = parentsRows.find((f) => f.status !== 'fait');
+			const o: CanonData['persons'][number] = {
+				id: p.id,
+				prenom: p.given,
+				nom: cache ? '' : p.surname,
+				sexe: p.sex || s.sexe || '?',
+				parents,
+				conjoints,
+				statut: s.statut ?? 'fait',
+				sources: cache ? [] : sourcesDe('persons', p.id, s.sources),
+				naissance: cache ? null : vital(p.id, 'naissance'),
+				deces: cache ? null : vital(p.id, 'deces'),
+				inconnus: s.inconnus ?? []
+			};
+			if (gen.has(p.id)) o.generation = gen.get(p.id);
+			if (p.living) o.vivant = true;
+			if (s.placeholder) o.placeholder = true;
+			if (hors) o.parentStatut = hors.status;
+			if (!cache) {
+				if (s.actif) o.actif = s.actif;
+				// Inverse de l'import : notes = fonction puis note, séparées par un saut de ligne.
+				const [premier, ...reste] = p.notes.split('\n').filter(Boolean);
+				if (premier !== undefined) {
+					const noteSeule = reste.length === 0 && s.fonction === undefined && s.note !== undefined;
+					if (noteSeule) o.note = premier;
+					else {
+						o.fonction = premier;
+						if (reste.length) o.note = reste.join('\n');
+					}
+				}
+			}
+			return o;
+		})
+		.sort((a, b) => rangP(a.id) - rangP(b.id) || (a.generation ?? 0) - (b.generation ?? 0) || a.id.localeCompare(b.id));
+
+	const rangL = rangDans((statique.places ?? []).map((p) => p.id as string));
+	const outPlaces: CanonData['places'] = pls
+		.map((l) => {
+			const s = sLieux.get(l.id) ?? {};
+			const o: CanonData['places'][number] = {
+				id: l.id,
+				nom: l.name,
+				type: l.kind,
+				statut: s.statut ?? 'non_verifie',
+				sources: sourcesDe('places', l.id, s.sources)
+			};
+			if (l.historicNames.length) o.nomsHistoriques = l.historicNames;
+			if (l.lat !== null) o.lat = l.lat;
+			if (l.lng !== null) o.lng = l.lng;
+			if (s.periode) o.periode = s.periode;
+			if (s.role) o.role = s.role;
+			return o;
+		})
+		.sort((a, b) => rangL(a.id) - rangL(b.id) || a.nom.localeCompare(b.nom, 'fr'));
+
+	const rangE = rangDans((statique.events ?? []).map((e) => e.id as string));
+	const outEvents: CanonData['events'] = evs
+		.filter((e) => e.kind === 'evenement' && e.date)
+		.map((e) => {
+			const personnes = evp.filter((x) => x.eventId === e.id).map((x) => x.personId);
+			return { e, personnes };
+		})
+		// Un événement qui touche un vivant masqué disparaît : titre, date et lieu le nommeraient.
+		.filter(({ personnes }) => !personnes.some((id) => masquee.get(id)))
+		.map(({ e, personnes }) => {
+			const o: CanonData['events'][number] = {
+				id: e.id,
+				annee: annee(e.date)!,
+				titre: e.title,
+				personnes: personnes.sort(parRang(rangDans(((statique.events ?? []).find((x) => x.id === e.id)?.personnes as string[]) ?? []))),
+				statut: e.status
+			};
+			if (e.placeId) o.lieu = e.placeId;
+			const source = sourcesDe('events', e.id)[0];
+			if (source) o.source = source;
+			return o;
+		})
+		.sort((a, b) => rangE(a.id) - rangE(b.id) || a.annee - b.annee || a.id.localeCompare(b.id));
+
+	const outResidences: CanonData['residences'] = res
+		.filter((r) => !masquee.get(r.personId) && r.from)
+		.map((r) => {
+			const de = annee(r.from)!;
+			return {
+				personne: r.personId,
+				lieu: r.placeId,
+				de,
+				a: annee(r.to) ?? Math.max(de, new Date().getFullYear()),
+				statut: r.status
+			};
+		})
+		.sort((a, b) => a.de - b.de || a.personne.localeCompare(b.personne));
+
+	return {
+		sources: Object.fromEntries(
+			[...srcs]
+				.sort((a, b) => a.id.localeCompare(b.id))
+				.map((s) => [s.id, { label: s.label, url: s.url }])
+		),
+		persons: outPersons,
+		places: outPlaces,
+		residences: outResidences,
+		events: outEvents,
+		monde: statique.monde ?? [],
+		documents: statique.documents ?? [],
+		blason: statique.blason ?? { actuel: '', primitif: '', devise: null }
+	};
+}

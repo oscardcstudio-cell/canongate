@@ -56,6 +56,22 @@
   CG.on = function (evt, fn) { (abonnes[evt] = abonnes[evt] || []).push(fn); return function () { abonnes[evt] = abonnes[evt].filter(function (f) { return f !== fn; }); }; };
   CG.emit = function (evt, data) { (abonnes[evt] || []).slice().forEach(function (f) { f(data); }); };
 
+  /* ---------- données vivantes ---------- */
+  /* La base remplace data.js sur place (tous les modules lisent CG.D) ; data.js reste si le serveur ne répond pas.
+     La première demande est celle que index.html a lancée avant les scripts. */
+  var CLES = ['sources', 'persons', 'places', 'residences', 'events', 'monde', 'documents', 'blason'];
+  CG.rechargerDonnees = function () {
+    var demande = window.CANON_PRET;
+    window.CANON_PRET = null;
+    if (!demande) demande = fetch('/api/donnees', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return demande.then(function (nouv) {
+      if (!nouv || !Array.isArray(nouv.persons)) throw new Error('données vides');
+      CLES.forEach(function (k) { if (nouv[k] !== undefined) D[k] = nouv[k]; });
+      CG.emit('donnees');
+      return true;
+    });
+  };
+
   /* ---------- thème ---------- */
   CG.theme = function () {
     var t = document.documentElement.getAttribute('data-theme');

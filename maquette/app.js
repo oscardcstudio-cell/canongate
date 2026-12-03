@@ -6,7 +6,7 @@
   var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents' };
   var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents' };
   var main = document.getElementById('vue');
-  var courante = null, nomCourant = null;
+  var courante = null, nomCourant = null, demarre = false;
 
   function lire() {
     var h = (location.hash || '').replace(/^#\/?/, '');
@@ -57,6 +57,7 @@
 
   /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
+    if (!demarre) return;
     if (['lieu', 'personne', 'accueil'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
 
@@ -82,5 +83,14 @@
   if (q === 'light' || q === 'dark') document.documentElement.setAttribute('data-theme', q);
   etiquette();
 
-  afficher();
+  /* Premier rendu : les données de la base si elles arrivent en moins de 2 s, sinon data.js tout de suite,
+     puis le rendu se refait à l'arrivée (la carte se met à jour seule, via « donnees »). */
+  function demarrer() { if (demarre) return; demarre = true; afficher(); }
+  var minuteur = setTimeout(demarrer, 2000);
+  CG.rechargerDonnees().then(function () { return true; }, function () { return false; }).then(function (arrivee) {
+    clearTimeout(minuteur);
+    if (!demarre) { demarrer(); return; }
+    /* arrivée tardive : lieu, personne et accueil se redessinent déjà sur « donnees » */
+    if (arrivee && ['lieu', 'personne', 'accueil', 'carte'].indexOf(nomCourant) < 0) afficher({ garder: true });
+  });
 })();
