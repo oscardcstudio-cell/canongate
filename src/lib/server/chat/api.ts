@@ -2,18 +2,25 @@ import type { Db } from '../db/client';
 import { idDepotValide, lireDepot } from '../depot/store';
 import { annulerGroupe } from './annuler';
 import { controleurChat, MESSAGE_DEJA_EN_COURS, MESSAGE_OCCUPE, type creerControleur } from './concurrence';
-import { limiteAnnulation, limiteChat, MESSAGE_LIMITE, type creerLimiteur } from './limite';
+import { limiteAnnulation, limiteAnnulationIp, limiteChat, limiteChatIp, MESSAGE_LIMITE, type creerLimiteur } from './limite';
+import { plafondChat, type creerPlafond } from './plafond';
 import { chatBranche, NON_BRANCHE, repondre, type Deps } from './moteur';
 import { cleIp, egalConstant, jetonValide } from './securite';
 
 type Limiteur = ReturnType<typeof creerLimiteur>;
 type Controleur = ReturnType<typeof creerControleur>;
+type Plafond = ReturnType<typeof creerPlafond>;
 const json = (corps: unknown, status: number) => Response.json(corps, { status, headers: { 'cache-control': 'no-store' } });
 const sse = (e: { type: string }) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`;
 
 export const MESSAGE_MAX = 4000;
 export const CORPS_MAX = 16 * 1024;
 export const DUREE_MAX_MS = 120_000;
+export const PING_MS = 15_000;
+
+/** Cookie d'appareil : 32 caractères hexadécimaux tirés au hasard. */
+export const COOKIE_APPAREIL = 'canon_appareil';
+export const appareilValide = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v);
 const TROP_LONG = { erreur: 'corps_trop_gros', message: 'La demande est trop volumineuse.' };
 
 /** Lit le corps JSON d'une requête : refus au-delà de `max` octets (annoncés ou réellement lus), avant tout JSON.parse. */
@@ -79,7 +86,13 @@ export async function traiterChat(opts: {
 	corps: unknown;
 	ip: string;
 	db: Db;
+	/** Appareil (cookie `canon_appareil`) ; sans lui, l'adresse tient lieu d'appareil. */
+	appareil?: string;
 	limiteur?: Limiteur;
+	/** Plafond plus large, par adresse. */
+	limiteurIp?: Limiteur;
+	plafond?: Plafond;
+	pingMs?: number;
 	controleur?: Controleur;
 	deps?: Partial<Deps>;
 	signal?: AbortSignal;
@@ -97,13 +110,19 @@ export async function traiterChat(opts: {
 	const env = opts.deps?.env ?? process.env;
 	if (!chatBranche(env)) return json({ erreur: 'non_branche', message: NON_BRANCHE }, 503);
 
-	const cle = cleIp(opts.ip);
-	const prise = (opts.controleur ?? controleurChat).acquerir(cle, conversation);
+	const plafond = opts.plafond ?? plafondChat;
+	const refus = plafond.verifier(env);
+	if (refus) return json({ erreur: refus.erreur, message: refus.message }, refus.status);
+
+	const adresse = cleIp(opts.ip);
+	const cle = opts.appareil ?? adresse;
+	const prise = (opts.controleur ?? controleurChat).acquerir(cle, conversation, adresse);
 	if (!prise.ok) return prise.raison === 'occupe' ? json({ erreur: 'occupe', message: MESSAGE_OCCUPE }, 503) : json({ erreur: 'deja_en_cours', message: MESSAGE_DEJA_EN_COURS }, 429);
-	if (!(opts.limiteur ?? limiteChat).essayer(cle)) {
+	if (!(opts.limiteurIp ?? limiteChatIp).essayer(adresse) || !(opts.limiteur ?? limiteChat).essayer(cle)) {
 		prise.liberer();
 		return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	}
+	plafond.compter();
 
 	// Le signal existe avant toute attente : un client parti pendant la lecture du dépôt arrête tout.
 	const delai = AbortSignal.timeout(opts.dureeMaxMs ?? DUREE_MAX_MS);
@@ -132,13 +151,22 @@ export async function traiterChat(opts: {
 	};
 	const flux = new ReadableStream<Uint8Array>({
 		async start(ctrl) {
+			// Commentaire SSE périodique : les proxys ne coupent pas un flux silencieux pendant une longue réflexion.
+			const battement = setInterval(() => {
+				try {
+					ctrl.enqueue(encodeur.encode(': ping\n\n'));
+				} catch {
+					/* client parti */
+				}
+			}, opts.pingMs ?? PING_MS);
 			try {
 				for (const note of depots.notes) envoyer(ctrl, { type: 'note', message: note });
-				for await (const e of repondre({ message, nom, conversation, depotIds: depots.ids }, { db: opts.db, ...opts.deps, signal })) envoyer(ctrl, e);
+				for await (const e of repondre({ message, nom, conversation, depotIds: depots.ids }, { db: opts.db, surCout: (usd) => plafond.ajouterCout(usd), surEssai: () => plafond.compter(), ...opts.deps, signal })) envoyer(ctrl, e);
 				if (delai.aborted && !opts.signal?.aborted && !arret.signal.aborted) envoyer(ctrl, { type: 'erreur', message: 'La réponse a pris trop de temps, réessayez avec une question plus courte.' });
 			} catch {
 				envoyer(ctrl, { type: 'erreur', message: 'Le chat ne répond pas pour le moment, réessayez dans un moment.' });
 			} finally {
+				clearInterval(battement);
 				prise.liberer();
 				try {
 					ctrl.close();
@@ -158,14 +186,15 @@ export async function traiterChat(opts: {
 }
 
 /** Corps de `POST /api/journal/annuler` : `{ logIds, jeton, nom? }`, le jeton venant de l'événement `modification`. */
-export async function traiterAnnulation(corps: unknown, db: Db, opts: { ip?: string; limiteur?: Limiteur; secret?: string } = {}): Promise<Response> {
+export async function traiterAnnulation(corps: unknown, db: Db, opts: { ip?: string; appareil?: string; limiteur?: Limiteur; limiteurIp?: Limiteur; secret?: string } = {}): Promise<Response> {
 	const secret = opts.secret ?? process.env.CANON_SESSION_SECRET;
 	if (!secret) return json({ erreur: 'non_branche', message: "L'annulation n'est pas encore branchée." }, 503);
 	const c = (corps ?? {}) as Record<string, unknown>;
 	const ids = c.logIds;
 	if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50 || !ids.every((x) => Number.isSafeInteger(x) && (x as number) > 0))
 		return json({ erreur: 'corps_invalide' }, 400);
-	if (!(opts.limiteur ?? limiteAnnulation).essayer(cleIp(opts.ip ?? 'inconnue'))) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
+	const adresse = cleIp(opts.ip ?? 'inconnue');
+	if (!(opts.limiteurIp ?? limiteAnnulationIp).essayer(adresse) || !(opts.limiteur ?? limiteAnnulation).essayer(opts.appareil ?? adresse)) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	if (!jetonValide(ids as number[], c.jeton, secret)) return json({ erreur: 'jeton_invalide', message: "Cette annulation n'est pas valable." }, 403);
 	const nom = typeof c.nom === 'string' && c.nom.trim() ? c.nom.trim().slice(0, 80) : 'Anonyme';
 	return json(await annulerGroupe(db, ids as number[], nom), 200);

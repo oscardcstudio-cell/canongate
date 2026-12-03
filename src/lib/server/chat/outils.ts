@@ -6,10 +6,10 @@ import type { Db } from '../db/client';
 import { persons, places } from '../db/schema';
 import type { FactStatus } from '../db/schema';
 import { applyChange, type Change } from '../archive/changes';
-import { searchPersons } from '../archive/search';
+import { normalizeName, searchPersons } from '../archive/search';
 import { loadPerson, loadPlace } from '../archive/fiches';
 import { fichiersExposes } from './fichiers-depot';
-import { formatFuzzyDate, parseFuzzyDate, type FuzzyDate } from '../../domain/fuzzy-date';
+import { formatFuzzyDate, parseFuzzyDate, yearRange, type FuzzyDate } from '../../domain/fuzzy-date';
 import { presentPerson, titreEvenementVisible } from '../../domain/visibility';
 
 export type Modification = {
@@ -96,6 +96,18 @@ const statutDe = (s: string | undefined): FactStatus => {
 	return v as FactStatus;
 };
 
+/** Le libellé d'une source est public : de l'auteur saisi, seul le prénom y figure. */
+export function libelleSource(texte: string, auteur: string): string {
+	const [prenom, ...reste] = auteur.trim().split(/\s+/);
+	let t = texte;
+	for (const mot of reste) {
+		if (!mot || mot.toLowerCase() === (prenom ?? '').toLowerCase()) continue;
+		const echappe = mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		t = t.replace(new RegExp(`(^|[^\\p{L}])${echappe}(?![\\p{L}])`, 'giu'), '$1').replace(/ {2,}/g, ' ').replace(/\s+,/g, ',').trim();
+	}
+	return t;
+}
+
 const sourceRequise = (s: string | undefined): string => {
 	const t = borne('la source', s, 300);
 	if (!t) refuser('La source est obligatoire (par exemple « témoignage de <nom>, <date> » ou « document <nom> »).');
@@ -177,7 +189,8 @@ export function creerOutilsArchive(db: Db, opts: { auteur: string; depotIds?: st
 			local.push({ logId, resume, table: change.table, rowId: change.rowId, groupe, ...(secondaire ? { secondaire: true as const } : {}), ...diff });
 		}
 		/** Source de l'appel, créée à la première écriture de fait seulement. */
-		function sourceDeLAppel(texte: string) {
+		function sourceDeLAppel(brut: string) {
+			const texte = libelleSource(brut, auteur);
 			let id: string | null = null;
 			return async (factTable: string, factId: string) => {
 				if (!id) {
@@ -247,7 +260,16 @@ export function creerOutilsArchive(db: Db, opts: { auteur: string; depotIds?: st
 
 	const gestionnaires = {
 		chercher_personnes: lecture(async (a: Args<'chercher_personnes'>) => {
-			const rows = (await searchPersons(db, borne('la recherche', a.q, 300))).slice(0, 20);
+			const q = borne('la recherche', a.q, 300);
+			const mots = normalizeName(q).split(' ').filter(Boolean);
+			// Un vivant ne se trouve que par son prénom : chercher un nom de famille ne doit pas confirmer qu'il existe.
+			const rows = (await searchPersons(db, q))
+				.filter((p) => {
+					if (!p.living) return true;
+					const prenom = normalizeName(p.given);
+					return mots.every((m) => prenom.includes(m));
+				})
+				.slice(0, 20);
 			if (rows.length === 0) return 'Aucune personne trouvée.';
 			return json(rows.map((p) => ({ id: p.id, nom: nomVisible(p), vivant: p.living })));
 		}),
@@ -300,13 +322,15 @@ export function creerOutilsArchive(db: Db, opts: { auteur: string; depotIds?: st
 			for (const p of parents) await c.personneExiste('parent', p);
 
 			const id = idPersonne();
+			// Né il y a moins de 100 ans et sans décès connu : vivant, quoi qu'ait dit le modèle.
+			const vivant = a.vivant || (!!naissance && !deces && yearRange(naissance)[1] > new Date().getFullYear() - 100);
 			const complet = `${prenom} ${nom}`.trim();
-			const visible = nomVisible({ given: prenom, surname: nom, living: a.vivant });
+			const visible = nomVisible({ given: prenom, surname: nom, living: vivant });
 			const lier = c.sourceDeLAppel(source);
 			const ne = a.sexe === 'F' ? 'née' : a.sexe === 'M' ? 'né' : 'né(e)';
 			const resume = `Ajouté : ${visible}${naissance ? ` (${ne} ${formatFuzzyDate(naissance)})` : ''}`;
 			await c.ecrire(
-				{ table: 'persons', rowId: id, op: 'insert', values: { id, given: prenom, surname: nom, sex: a.sexe ?? '', living: a.vivant, notes: note } },
+				{ table: 'persons', rowId: id, op: 'insert', values: { id, given: prenom, surname: nom, sex: a.sexe ?? '', living: vivant, notes: note } },
 				resume,
 				false,
 				{
@@ -315,13 +339,13 @@ export function creerOutilsArchive(db: Db, opts: { auteur: string; depotIds?: st
 							prenom,
 							nom: nom || undefined,
 							sexe: a.sexe,
-							vivant: a.vivant,
+							vivant,
 							naissance: naissance ? formatFuzzyDate(naissance) : undefined,
 							deces: deces ? formatFuzzyDate(deces) : undefined,
 							parents: parents.length ? parents : undefined,
 							notes: note || undefined
 						},
-						a.vivant
+						vivant
 					)
 				}
 			);

@@ -18,4 +18,14 @@ describe('contrôleur de concurrence', () => {
 		expect(c.actifs).toBe(2);
 		expect(c.acquerir('ip1', 'c1').ok).toBe(true);
 	});
+	it('trois au plus par adresse, appareils différents', () => {
+		const c = creerControleur(10, 3);
+		const prises = ['a', 'b', 'c'].map((d) => c.acquerir(d, undefined, '1.1.1.1'));
+		expect(prises.every((p) => p.ok)).toBe(true);
+		expect(c.acquerir('d', undefined, '1.1.1.1')).toEqual({ ok: false, raison: 'occupe' });
+		expect(c.acquerir('d', undefined, '2.2.2.2').ok).toBe(true);
+		const p = prises[0]!;
+		if (p.ok) p.liberer();
+		expect(c.acquerir('e', undefined, '1.1.1.1').ok).toBe(true);
+	});
 });

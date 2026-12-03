@@ -6,6 +6,7 @@ import { createTestDb } from '../db/test-db';
 import type { Db } from '../db/client';
 import { canonData } from '../../../../tests/fixtures/canon-data';
 import { importDemo } from '../import/demo';
+import { eq } from 'drizzle-orm';
 import { persons } from '../db/schema';
 import { jetonGroupe } from './securite';
 import { creerCanUseTool, dansLeDossier, gardePreToolUse, repondre, type Evenement, type QueryFn } from './moteur';
@@ -68,7 +69,9 @@ describe('moteur du chat', () => {
 			yield ok;
 		};
 		await collecter(repondre({ message: 'x' }, { db, query, env: { ...ENV_JETON, ANTHROPIC_API_KEY: 'cle', HOME: '/h', AUTRE: 'x' } }));
-		expect(opts).toMatchObject({ model: 'sonnet', settingSources: [], strictMcpConfig: true, maxTurns: 12, maxBudgetUsd: 0.5, tools: [], allowedTools: ['mcp__archive__*', 'mcp__depot__*'] });
+		expect(opts).toMatchObject({ model: 'sonnet', settingSources: [], strictMcpConfig: true, maxTurns: 12, maxBudgetUsd: 0.5, tools: [] });
+		expect(opts.allowedTools).toBeUndefined();
+		expect(opts.env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC).toBe('1');
 		expect(opts.hooks.PreToolUse[0].hooks).toHaveLength(1);
 		expect(opts.env.CLAUDE_CODE_OAUTH_TOKEN).toBe('jeton');
 		expect(opts.env.PATH).toBe('/bin');
@@ -203,5 +206,35 @@ describe('garde de chemin', () => {
 		}
 		if (lien) expect(await dansLeDossier(depot, join(depot, 'lien.txt'))).toBe(false);
 		await rm(racine, { recursive: true, force: true });
+	});
+
+	it('interrompu après une écriture : la carte de la modification sort quand même', async () => {
+		const arret = new AbortController();
+		const query: QueryFn = async function* ({ options }) {
+			yield { type: 'system', subtype: 'init', session_id: 's1' };
+			const outil = (options as any).mcpServers.archive.instance._registeredTools.ajouter_personne;
+			await outil.handler({ prenom: 'Zoé', vivant: false, source: 'témoignage de Marie' }, {});
+			arret.abort();
+			throw new Error('aborted');
+		};
+		const ev = await collecter(repondre({ message: 'x', nom: 'Marie' }, { db, query, env: ENV_JETON, signal: arret.signal, secret: 's' }));
+		expect(ev.map((e) => e.type)).toEqual(['modification']);
+		expect(await db.select().from(persons).where(eq(persons.given, 'Zoé'))).toHaveLength(1);
+	});
+
+	it('le coût de chaque exécution remonte au plafond ; une bascule sur la clé compte une réponse de plus', async () => {
+		const couts: number[] = [];
+		let essais = 0;
+		const query: QueryFn = async function* ({ options }) {
+			if (options!.env!.CLAUDE_CODE_OAUTH_TOKEN) {
+				yield { type: 'assistant', session_id: 'sx', error: 'authentication_failed', message: { content: [] } };
+				yield { type: 'result', subtype: 'success', is_error: true, result: 'Invalid token', total_cost_usd: 0.01, session_id: 'sx' };
+				return;
+			}
+			yield { ...ok, total_cost_usd: 0.25 };
+		};
+		await collecter(repondre({ message: 'x' }, { db, query, env: { ...ENV_JETON, ANTHROPIC_API_KEY: 'cle' }, surCout: (u) => couts.push(u), surEssai: () => essais++ }));
+		expect(couts).toEqual([0.01, 0.25]);
+		expect(essais).toBe(1);
 	});
 });

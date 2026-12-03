@@ -36,6 +36,10 @@ export type Deps = {
 	/** Secret de signature des jetons d'annulation ; défaut `CANON_SESSION_SECRET`. */
 	secret?: string;
 	signal?: AbortSignal;
+	/** Appelé avec le coût (`total_cost_usd`) de chaque exécution terminée, pour le plafond du jour. */
+	surCout?: (usd: number) => void;
+	/** Appelé quand une seconde exécution démarre (bascule sur la clé API) : elle compte comme une réponse de plus. */
+	surEssai?: () => void;
 };
 
 export const NON_BRANCHE = "Le chat n'est pas encore branché.";
@@ -122,6 +126,7 @@ export function creerOptions(opts: {
 	env.CLAUDE_CONFIG_DIR = d.config;
 	env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
 	env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1';
+	env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = '1';
 	const abort = new AbortController();
 	// Déjà interrompu à la construction : l'écouteur ne se déclencherait jamais.
 	if (opts.signal?.aborted) abort.abort();
@@ -139,7 +144,6 @@ export function creerOptions(opts: {
 		mcpServers: { archive: opts.outils.serveur, ...(opts.depotIds?.length ? { depot: creerServeurDepot(opts.depotIds) } : {}) },
 		// Aucun outil natif : les fichiers du dépôt se lisent par l'outil `lire_fichier`, côté serveur.
 		tools: [],
-		allowedTools: [`${PREFIXE_OUTILS}*`, `${PREFIXE_DEPOT}*`],
 		disallowedTools: ['Bash', 'Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task', 'Agent', 'Glob', 'Grep'],
 		canUseTool: creerCanUseTool(),
 		hooks: { PreToolUse: [{ hooks: [gardePreToolUse] }] },
@@ -188,7 +192,7 @@ export function creerFauxQuery(outils: ReturnType<typeof creerOutilsArchive>, au
 				prenom: m[1]!,
 				nom: m[2],
 				vivant: false,
-				source: `témoignage de ${auteur}, ${new Date().toISOString().slice(0, 10)}`
+				source: `témoignage de ${auteur.split(/\s+/)[0]}, ${new Date().toISOString().slice(0, 10)}`
 			};
 			yield { type: 'assistant', session_id: session, message: { content: [{ type: 'tool_use', id: 'faux-1', name: `${PREFIXE_OUTILS}ajouter_personne`, input: args }] } };
 			const r = await outils.gestionnaires.ajouter_personne(args);
@@ -229,6 +233,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 	const suivant = () => groupeSuivant++;
 
 	for (let i = 0; i < essais.length; i++) {
+		if (i > 0) deps.surEssai?.();
 		const outils = creerOutilsArchive(deps.db, { auteur, depotIds });
 		const q: QueryFn = faux ? creerFauxQuery(outils, auteur) : (deps.query ?? (queryReel as unknown as QueryFn));
 		const options = creerOptions({
@@ -254,6 +259,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 		try {
 			for await (const msg of q({ prompt: entree.message, options })) {
 				if (typeof msg?.session_id === 'string') session = msg.session_id;
+				if (msg?.type === 'result' && typeof msg.total_cost_usd === 'number') deps.surCout?.(msg.total_cost_usd);
 				if (echec) continue;
 				if (msg.type === 'stream_event') {
 					const ev = msg.event;
@@ -293,7 +299,11 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 				}
 			}
 		} catch (e) {
-			if (deps.signal?.aborted) return;
+			if (deps.signal?.aborted) {
+				// Interrompu : les écritures déjà faites gardent leur carte (et donc leur « Annuler »).
+				for (const m of drainer()) yield m;
+				return;
+			}
 			const texte = e instanceof Error ? e.message : String(e);
 			journaliser('exception du moteur', texte);
 			if (!TEXTE_ECHEC.test(texte) || emis > 0) {

@@ -23,7 +23,10 @@ export function creerLimiteur(opts: { max?: number; fenetreMs?: number; maintena
 	};
 }
 
+/** Messages : 30 par heure et par appareil (cookie), puis un plafond plus large par adresse (100) pour les appareils qui changent. */
 export const limiteChat = creerLimiteur();
-/** Annulations : compteur à part (60 par heure et par adresse), sans toucher aux 30 messages du chat. */
+export const limiteChatIp = creerLimiteur({ max: 100 });
+/** Annulations : compteurs à part (60 par heure et par appareil, 200 par adresse), sans toucher aux messages du chat. */
 export const limiteAnnulation = creerLimiteur({ max: 60 });
+export const limiteAnnulationIp = creerLimiteur({ max: 200 });
 export const MESSAGE_LIMITE = 'Beaucoup de messages en peu de temps, réessayez dans un moment.';

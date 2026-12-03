@@ -58,7 +58,9 @@ describe('exportCanonData : base démo', () => {
 		expect(out.residences).toHaveLength(statique.residences.length);
 		for (const r of statique.residences)
 			expect(out.residences).toContainEqual({ personne: r.personne, lieu: r.lieu, de: r.de, a: r.a, statut: r.statut ?? 'fait' });
-		expect(out.sources).toEqual(statique.sources);
+		// Une source que plus aucun fait visible ne cite (ici le contexte Havas) ne sort pas.
+		const { tourmag_havas: _contexte, ...citees } = statique.sources;
+		expect(out.sources).toEqual(citees);
 	});
 
 	it('monde, blason et documents repris de data.js (pas en base)', async () => {
@@ -116,6 +118,7 @@ describe('exportCanonData : données de la base jamais fiables', () => {
 		const xdb = await createTestDb();
 		await importDemo(xdb, canonData);
 		await applyChange(xdb, { table: 'sources', rowId: 'mal', op: 'insert', values: { label: 'Piège', url: 'javascript:alert(1)', kind: 'web' } }, 'T', 'chat');
+		await applyChange(xdb, { table: 'fact_sources', rowId: 'places|beauvais|mal', op: 'insert', values: { factTable: 'places', factId: 'beauvais', sourceId: 'mal' } }, 'T', 'chat');
 		await applyChange(xdb, { table: 'events', rowId: 'e1737', op: 'update', values: { status: 'certain' } }, 'T', 'chat');
 		await applyChange(xdb, { table: 'events', rowId: 'e1763', op: 'update', values: { status: 'temoignage' } }, 'T', 'chat');
 		const out = await exportCanonData(xdb, lecteur);
@@ -123,5 +126,24 @@ describe('exportCanonData : données de la base jamais fiables', () => {
 		expect(out.sources.chaix.url).toMatch(/^https:/);
 		expect(out.events.find((e) => e.id === 'e1737')!.statut).toBe('non_verifie');
 		expect(out.events.find((e) => e.id === 'e1763')!.statut).toBe('temoignage');
+	});
+});
+
+describe('exportCanonData : les sources suivent les faits visibles', () => {
+	it('une source qui ne sert qu’à un vivant masqué ou à rien ne sort pas ; celle d’un fait visible sort', async () => {
+		const sdb = await createTestDb();
+		await importDemo(sdb, canonData);
+		const ins = (rowId: string, label: string) => applyChange(sdb, { table: 'sources', rowId, op: 'insert', values: { label, url: null, kind: 'temoignage' } }, 'T', 'chat');
+		await ins('src-vivant', 'témoignage de Zoé, 2026-12-03');
+		await ins('src-orpheline', 'témoignage de Léa, 2026-12-03');
+		await ins('src-visible', 'témoignage de Paul, 2026-12-03');
+		await applyChange(sdb, { table: 'fact_sources', rowId: 'persons|oscar|src-vivant', op: 'insert', values: { factTable: 'persons', factId: 'oscar', sourceId: 'src-vivant' } }, 'T', 'chat');
+		await applyChange(sdb, { table: 'fact_sources', rowId: 'persons|henri|src-visible', op: 'insert', values: { factTable: 'persons', factId: 'henri', sourceId: 'src-visible' } }, 'T', 'chat');
+		const out = await exportCanonData(sdb, lecteur);
+		expect(Object.keys(out.sources)).toContain('src-visible');
+		expect(Object.keys(out.sources)).not.toContain('src-vivant');
+		expect(Object.keys(out.sources)).not.toContain('src-orpheline');
+		const full = await exportCanonData(sdb, { role: 'admin' });
+		expect(Object.keys(full.sources)).toContain('src-vivant');
 	});
 });

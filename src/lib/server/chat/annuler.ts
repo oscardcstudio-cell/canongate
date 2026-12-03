@@ -37,7 +37,11 @@ export async function annulerGroupe(db: Db, logIds: number[], auteur: string): P
 				let r;
 				try {
 					r = await undoChange(t, id, auteur);
-				} catch {
+				} catch (e) {
+					// 23503 : une clé étrangère retient la ligne (d'autres changements s'appuient dessus).
+					const err = e as { code?: string; cause?: { code?: string }; message?: string };
+					if (err?.code === '23503' || err?.cause?.code === '23503' || /foreign key/i.test(`${err?.message ?? ''} ${(err?.cause as { message?: string } | undefined)?.message ?? ''}`))
+						throw new Echec('dependances', "D'autres changements en dépendent.");
 					throw new Echec('introuvable');
 				}
 				if (!r.ok) throw new Echec(r.reason);

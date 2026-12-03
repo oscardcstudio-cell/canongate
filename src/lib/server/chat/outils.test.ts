@@ -439,3 +439,34 @@ describe('avant / après des modifications', () => {
 		expect(m.apres).toEqual({ vivant: 'oui' });
 	});
 });
+
+describe('durcissement (vague finale)', () => {
+	it('chercher_personnes : un vivant ne se trouve pas par son nom de famille', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Paul', nom: 'Zorglub', vivant: true, source: 'témoignage de Marie' });
+		const par = async (q: string) => texte(await o.gestionnaires.chercher_personnes({ q }));
+		expect(await par('Zorglub')).toMatch(/Aucune personne/);
+		expect(await par('Paul Zorglub')).toMatch(/Aucune personne/);
+		expect(await par('Paul')).toMatch(/Paul/);
+		expect(await par('Paul')).not.toMatch(/Zorglub/);
+	});
+	it('une source « témoignage » ne garde que le prénom de l’auteur saisi', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie Dupont' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Léon', vivant: false, source: 'témoignage de Marie Dupont, 3 décembre 2026' });
+		const labels = (await db.select().from(sources)).map((s) => s.label);
+		expect(labels).toContain('témoignage de Marie, 3 décembre 2026');
+		expect(labels.join('|')).not.toMatch(/Dupont/);
+	});
+	it('né il y a moins de 100 ans, sans décès : forcé vivant, même si le modèle dit défunt', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Récent', nom: 'Secret', vivant: false, naissance: String(new Date().getFullYear() - 40), source: 'témoignage de Marie' });
+		const [p] = await db.select().from(persons).where(eq(persons.given, 'Récent'));
+		expect(p!.living).toBe(true);
+		await o.gestionnaires.ajouter_personne({ prenom: 'Ancien', vivant: false, naissance: '1850', source: 'témoignage de Marie' });
+		const [q] = await db.select().from(persons).where(eq(persons.given, 'Ancien'));
+		expect(q!.living).toBe(false);
+		await o.gestionnaires.ajouter_personne({ prenom: 'Mort', vivant: false, naissance: String(new Date().getFullYear() - 60), deces: String(new Date().getFullYear() - 10), source: 'témoignage de Marie' });
+		const [r] = await db.select().from(persons).where(eq(persons.given, 'Mort'));
+		expect(r!.living).toBe(false);
+	});
+});

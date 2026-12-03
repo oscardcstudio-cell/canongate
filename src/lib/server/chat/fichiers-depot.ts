@@ -7,7 +7,8 @@ import { dansLeDossier } from './garde';
 
 const IMAGES: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' };
 const TEXTES = new Set(['.txt', '.md', '.markdown', '.csv']);
-const IMAGE_MAX = 5 * 1024 * 1024;
+/** 3,7 Mo bruts : en base64 (+33 %) l'image reste sous la limite de 5 Mo de l'API. */
+export const IMAGE_MAX = Math.floor(3.7 * 1024 * 1024);
 const TEXTE_MAX = 200 * 1024;
 const PDF_MAX = 5 * 1024 * 1024;
 
@@ -32,7 +33,7 @@ export async function lireFichierDepot(depotId: string, nom: string): Promise<Re
 	const { size } = await stat(chemin);
 
 	if (IMAGES[ext]) {
-		if (size > IMAGE_MAX) return texte(`L'image « ${nom} » est trop lourde pour être lue ici (5 Mo au plus) ; Oscar la traitera.`);
+		if (size > IMAGE_MAX) return texte('Photo bien reçue ; Oscar la lira.');
 		return { content: [{ type: 'image', data: (await readFile(chemin)).toString('base64'), mimeType: IMAGES[ext]! }] };
 	}
 	if (TEXTES.has(ext)) {

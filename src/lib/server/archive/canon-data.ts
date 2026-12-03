@@ -256,9 +256,18 @@ export async function exportCanonData(
 		})
 		.sort((a, b) => a.de - b.de || a.personne.localeCompare(b.personne));
 
+	// Une source ne sort que si un fait visible la cite : le libellé d'une source déposée par le chat peut nommer son auteur.
+	const citees = new Set<string>();
+	for (const p of outPersons) for (const id of p.sources) citees.add(id);
+	for (const l of outPlaces) for (const id of l.sources) citees.add(id);
+	for (const e of outEvents) for (const id of sourcesDe('events', e.id)) citees.add(id);
+	for (const r of res.filter((r) => !masquee.get(r.personId) && r.from)) for (const id of sourcesDe('residences', r.id)) citees.add(id);
+	for (const d of (statique.documents ?? []) as { source?: unknown }[]) if (typeof d?.source === 'string') citees.add(d.source);
+
 	return {
 		sources: Object.fromEntries(
 			[...srcs]
+				.filter((s) => citees.has(s.id))
 				.sort((a, b) => a.id.localeCompare(b.id))
 				.map((s) => [s.id, { label: s.label, url: urlSure(s.url) }])
 		),

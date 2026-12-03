@@ -7,6 +7,7 @@
   'use strict';
   var CG = window.CG;
   var CLE_NOM = 'canon_nom';
+  var CLE_JOURNAL = 'canon_journal'; /* sessionStorage : les cartes et leurs jetons survivent à une navigation ou un rechargement */
   var MORCEAU = 8 * 1024 * 1024;
   var DEPOTS_MAX = 3;
 
@@ -113,6 +114,31 @@
     rep.ligneOutils.textContent = t;
   }
 
+  /* ---------- journal gardé pour la session ---------- */
+  function sauverJournal() {
+    try {
+      var liste = etat.journal.map(function (e) {
+        return { evt: e.evt, quand: e.quand, quandAnnule: e.quandAnnule, etat: e.etat === 'attente' ? 'ok' : e.etat };
+      });
+      sessionStorage.setItem(CLE_JOURNAL, JSON.stringify(liste.slice(0, 100)));
+    } catch (x) { /* stockage refusé */ }
+  }
+  var restaure = false;
+  function restaurerJournal() {
+    if (restaure) return;
+    restaure = true;
+    var liste = [];
+    try { liste = JSON.parse(sessionStorage.getItem(CLE_JOURNAL) || '[]'); } catch (x) { liste = []; }
+    liste = (Array.isArray(liste) ? liste : []).filter(function (r) { return r && r.evt && Array.isArray(r.evt.logIds) && r.evt.jeton; });
+    if (!liste.length) return;
+    var m = bloc('site', '<p class="cg-msg-texte">Vos changements de cette session, toujours annulables :</p><div class="cg-msg-corps"></div>', 'cg-msg--note');
+    var rep = { corps: m.querySelector('.cg-msg-corps') };
+    liste.slice().reverse().forEach(function (r) {
+      var entree = carteModif(rep, r.evt, r);
+      if (r.etat === 'inactif') poserEtat(entree, 'inactif', 'Annulé à ' + (r.quandAnnule || r.quand) + ' : la fiche est revenue comme avant.');
+    });
+  }
+
   /* ---------- carte d'une modification ---------- */
   var CHAMPS = { prenom: 'prénom', nom: 'nom', sexe: 'sexe', vivant: 'vivant', notes: 'notes', variantes_nom: 'autres orthographes' };
   function lignesResume(resume) {
@@ -149,7 +175,7 @@
   }
 
   var ETATS = { ok: 'Enregistré', attente: 'Annulation…', inactif: 'Annulé', bloque: 'Pas annulé' };
-  function carteModif(rep, e) {
+  function carteModif(rep, e, ancien) {
     var id = 'modif-' + (++etat.suite);
     var lignes = lignesResume(e.resume);
     var c = document.createElement('div');
@@ -165,12 +191,14 @@
       '<p class="cg-modif-fin" role="status"></p>' +
       '<div class="cg-modif-actions"><button type="button" class="ui-btn ui-btn--2" data-annuler>' + ico('<path d="M7.5 5.5L4 9l3.5 3.5"/><path d="M4 9h8a4 4 0 0 1 0 8H9"/>') + '<span>Annuler</span></button></div>';
     rep.corps.appendChild(c);
-    var entree = { id: id, carte: c, logIds: e.logIds, jeton: e.jeton, titre: lignes.map(function (l) { return l.verbe + ' : ' + l.quoi; }).join(' ; '), quand: heure(), etat: 'ok' };
+    var entree = { id: id, carte: c, evt: e, logIds: e.logIds, jeton: e.jeton, titre: lignes.map(function (l) { return l.verbe + ' : ' + l.quoi; }).join(' ; '), quand: ancien ? ancien.quand : heure(), etat: 'ok' };
+    if (ancien) { c.querySelector('.cg-modif-heure').textContent = ancien.quand; entree.quandAnnule = ancien.quandAnnule; }
     etat.journal.unshift(entree);
     c.querySelector('[data-annuler]').addEventListener('click', function () { annuler(entree); });
     rendreJournal();
-    auBas();
-    rechargerBientot();
+    sauverJournal();
+    if (!ancien) { auBas(); rechargerBientot(); }
+    return entree;
   }
 
   function poserEtat(entree, etatCarte, fin) {
@@ -184,13 +212,15 @@
     if (etatCarte === 'inactif') { if (actions) actions.remove(); }
     else if (b) b.disabled = etatCarte === 'attente';
     rendreJournal();
+    sauverJournal();
   }
 
   var RAISONS = {
     already_undone: 'C’était déjà annulé.',
     superseded: 'Quelqu’un a changé cette fiche depuis : ce changement ne s’annule plus d’ici.',
     introuvable: 'Ce changement est introuvable.',
-    non_annulable: 'Ce changement ne peut pas être annulé ici.'
+    non_annulable: 'Ce changement ne peut pas être annulé ici.',
+    dependances: 'D’autres changements en dépendent.'
   };
   function annuler(entree) {
     if (entree.etat === 'attente' || entree.etat === 'inactif') return;
@@ -332,7 +362,7 @@
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        cle: c, nom: nom() || 'Anonyme', note: 'Joint au chat',
+        cle: c, nom: nom() || 'Anonyme', note: (el.texte.value || '').trim().slice(0, 4000) || 'Joint au chat',
         fichiers: prets.map(function (f) { return { uploadId: f.uploadId, nomFichier: f.nom, taille: f.taille, type: f.type }; })
       })
     }).then(function (r) {
@@ -456,15 +486,48 @@
     p.setAttribute('role', 'alert');
     p.innerHTML = '<span class="ui-voyant" aria-hidden="true"></span><div><p>' + html + '</p>' +
       (opts.reessayer ? '<div class="ui-actions"><button type="button" class="ui-btn ui-btn--2" data-reessayer>' + ico('<path d="M15.5 8A6 6 0 1 0 16 12"/><path d="M16 3.5V8h-4.5"/>') + '<span>Réessayer</span></button></div>' : '') +
-      (opts.deposer ? '<div class="ui-actions"><a class="ui-btn ui-btn--2" href="/deposer">' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Déposer</span></a></div>' : '') +
+      (opts.deposer ? '<div class="ui-actions">' +
+        (opts.note ? '<button type="button" class="ui-btn ui-btn--2" data-note-depot>' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Envoyer comme dépôt</span></button>' : '') +
+        '<a class="ui-btn ui-btn--2" href="/deposer">' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Déposer</span></a></div>' : '') +
       '</div>';
     rep.el.appendChild(p);
     rep.el.classList.add('est-probleme');
+    var bn = p.querySelector('[data-note-depot]');
+    if (bn) bn.addEventListener('click', function () { deposerNote(p, bn, opts.note); });
     if (opts.reessayer) p.querySelector('[data-reessayer]').addEventListener('click', function () {
       p.querySelector('.ui-actions').remove();
       envoyer(opts.reessayer.message, { depots: opts.reessayer.depots, relance: true });
     });
     auBas(true);
+  }
+
+  /* le texte tapé part comme dépôt (nom + note) : Oscar le lit, rien n'est perdu */
+  function deposerNote(zone, bouton, texteNote) {
+    bouton.disabled = true;
+    memoriserNom();
+    fetch('/api/depot', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ cle: cle(), nom: nom() || 'Anonyme', note: texteNote, fichiers: [] })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(String(r.status));
+      if (el.texte.value.trim() === texteNote.trim()) { el.texte.value = ''; ajusterTexte(); }
+      var a = zone.querySelector('.ui-actions');
+      if (a) a.remove();
+      var ok = document.createElement('p');
+      ok.setAttribute('role', 'status');
+      ok.textContent = 'Bien reçu : Oscar le lira.';
+      zone.querySelector('div').appendChild(ok);
+    }).catch(function () {
+      bouton.disabled = false;
+      var a = zone.querySelector('.ui-actions');
+      if (a && !a.querySelector('.cg-echec')) {
+        var t = document.createElement('small');
+        t.className = 'cg-echec';
+        t.textContent = 'Le dépôt n’est pas parti. Réessayez.';
+        a.appendChild(t);
+      }
+    });
   }
 
   function lireFlux(r, rep, demande) {
@@ -565,8 +628,14 @@
         var type = r.headers.get('content-type') || '';
         if (r.ok && type.indexOf('text/event-stream') >= 0 && r.body) return lireFlux(r, rep, demande);
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (r.status === 503 && j.erreur === 'non_branche')
-            probleme(rep, 'Le chat n’est pas encore branché. ' + (depots.length ? 'Vos documents sont bien arrivés : Oscar les lira. ' : '') + 'En attendant, vous pouvez déposer un souvenir ou un document, Oscar le range.', { deposer: true });
+          if (r.status === 503 && (j.erreur === 'non_branche' || j.erreur === 'pause' || j.erreur === 'plafond')) {
+            /* rien ne se perd : le texte revient dans le champ, et il peut partir comme dépôt */
+            var brut = texte || '';
+            if (monBloc && brut) { monBloc.remove(); el.texte.value = brut; ajusterTexte(); }
+            var dit = j.erreur === 'non_branche' ? 'Le chat n’est pas encore branché. ' : CG.esc(j.message || 'Le chat est en pause.') + ' ';
+            probleme(rep, dit + (depots.length ? 'Vos documents sont bien arrivés : Oscar les lira. ' : '') + 'En attendant, vous pouvez déposer ce que vous savez, Oscar le range.',
+              { deposer: true, note: brut || null });
+          }
           else if (r.status === 429 && j.erreur === 'limite')
             probleme(rep, CG.esc(j.message || 'Beaucoup de messages en peu de temps, réessayez dans un moment.'), { reessayer: demande });
           else if (r.status === 401)
@@ -663,6 +732,7 @@
   var dehors = [];
   function ouvrir() {
     accueillir();
+    restaurerJournal();
     if (etat.ouvert) { el.texte.focus(); return; }
     etat.ouvert = true;
     if (!el.nom.value) { try { el.nom.value = localStorage.getItem(CLE_NOM) || ''; } catch (e) { /* stockage refusé */ } }

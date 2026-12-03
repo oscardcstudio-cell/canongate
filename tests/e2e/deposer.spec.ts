@@ -37,6 +37,25 @@ test.describe('boîte de réception : accès', () => {
 test.describe('dépôt de la famille', () => {
 	test.beforeEach(async ({ context }) => connecter(context));
 
+	test('aucun débordement horizontal de 320 à 1440 px', async ({ page }) => {
+		for (const largeur of [320, 360, 768, 1440]) {
+			await page.setViewportSize({ width: largeur, height: 800 });
+			await page.goto('/deposer?sujet=' + encodeURIComponent('Une très longue question ouverte sur la devise de la famille et son origine'));
+			await page.locator('#fichiers').setInputFiles({ name: 'une-photo-au-nom-vraiment-tres-long-du-mariage-de-1952.png', mimeType: 'image/png', buffer: PNG });
+			const voix = page.getByRole('button', { name: /Raconter/ });
+			if (await voix.count()) await voix.click();
+			const trop = await page.evaluate(() => {
+				const w = document.documentElement.clientWidth;
+				const fautifs = [...document.querySelectorAll('body *')]
+					.filter((n) => !n.closest('.cg-rail ol') && n.getBoundingClientRect().right > w + 0.5)
+					.slice(0, 5)
+					.map((n) => `${n.tagName.toLowerCase()}.${n.className}`);
+				return { defile: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - w, fautifs };
+			});
+			expect(trop, `largeur ${largeur}`).toEqual({ defile: 0, fautifs: [] });
+		}
+	});
+
 	test('le bouton « Déposer » est dans l’en-tête des fiches personne et lieu', async ({ page }) => {
 		for (const chemin of ['/personnes/andre', '/lieux/bongenoult']) {
 			await page.goto(chemin);

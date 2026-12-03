@@ -13,6 +13,7 @@ import { creerOutilsArchive } from './outils';
 import { creerLimiteur, limiteAnnulation, limiteChat } from './limite';
 import { cleIp } from './securite';
 import { creerControleur } from './concurrence';
+import { creerPlafond } from './plafond';
 import { jetonGroupe } from './securite';
 import type { QueryFn } from './moteur';
 import { CORPS_MAX, lireCorps, traiterAnnulation, traiterChat } from './api';
@@ -334,5 +335,95 @@ describe('POST /api/journal/annuler', () => {
 	it('corps invalide → 400', async () => {
 		expect((await annuler({ logIds: [] })).status).toBe(400);
 		expect((await annuler({ logIds: ['a'] })).status).toBe(400);
+	});
+});
+
+describe('plafond, appareil et battement', () => {
+	const A1 = 'a'.repeat(32);
+	const A2 = 'b'.repeat(32);
+	it('plafond du jour : 503 en français, et CANON_CHAT_OFF=1 : « en pause »', async () => {
+		const plafond = creerPlafond();
+		plafond.ajouterCout(5);
+		const r = await chat({ message: 'x' }, { plafond, ip: '10.0.0.1' });
+		expect(r.status).toBe(503);
+		expect((await r.json()).message).toBe("Le chat a beaucoup servi aujourd'hui, il reprend demain.");
+		const off = await chat({ message: 'x' }, { ip: '10.0.0.2', deps: { env: { ...faux, CANON_CHAT_OFF: '1' } as NodeJS.ProcessEnv } });
+		expect(off.status).toBe(503);
+		expect((await off.json()).message).toBe('Le chat est en pause.');
+	});
+	it('une réponse compte pour le plafond de réponses', async () => {
+		const plafond = creerPlafond();
+		const env = { ...faux, CANON_CHAT_MAX_JOUR: '2' } as NodeJS.ProcessEnv;
+		for (let i = 0; i < 2; i++) await (await chat({ message: 'salut' }, { plafond, ip: '10.0.1.1', appareil: A1, limiteur: creerLimiteur(), deps: { env } })).text();
+		expect((await chat({ message: 'salut' }, { plafond, ip: '10.0.1.1', appareil: A1, deps: { env } })).status).toBe(503);
+	});
+	it('le coût du SDK s’ajoute au plafond', async () => {
+		const plafond = creerPlafond();
+		const query: QueryFn = async function* () {
+			yield { type: 'result', subtype: 'success', is_error: false, result: '', total_cost_usd: 5.5, session_id: 's' };
+		};
+		const env = { CLAUDE_CODE_OAUTH_TOKEN: 'j', PATH: '/bin' } as NodeJS.ProcessEnv;
+		await (await chat({ message: 'x' }, { plafond, ip: '10.0.2.1', deps: { env, query } })).text();
+		expect(plafond.etat.usd).toBe(5.5);
+		expect((await chat({ message: 'x' }, { plafond, ip: '10.0.2.1', deps: { env, query } })).status).toBe(503);
+	});
+	it('la limite se compte par appareil : deux appareils derrière la même adresse ne se gênent pas', async () => {
+		const limiteur = creerLimiteur({ max: 2 });
+		const limiteurIp = creerLimiteur({ max: 100 });
+		const go = (appareil: string) => chat({ message: 'salut' }, { ip: '10.0.3.1', appareil, limiteur, limiteurIp });
+		for (let i = 0; i < 2; i++) await (await go(A1)).text();
+		expect((await go(A1)).status).toBe(429);
+		const r = await go(A2);
+		expect(r.status).toBe(200);
+		await r.text();
+	});
+	it('plafond large par adresse : 100 par heure, tous appareils confondus', async () => {
+		const limiteurIp = creerLimiteur({ max: 2 });
+		const go = (appareil: string) => chat({ message: 'salut' }, { ip: '10.0.4.1', appareil, limiteurIp, limiteur: creerLimiteur() });
+		await (await go(A1)).text();
+		await (await go(A2)).text();
+		expect((await go('c'.repeat(32))).status).toBe(429);
+	});
+	it('une réponse à la fois par appareil, même depuis des adresses différentes', async () => {
+		const controleur = creerControleur(6, 3);
+		const lent: QueryFn = async function* () {
+			await new Promise((r) => setTimeout(r, 200));
+			yield { type: 'result', subtype: 'success', is_error: false, result: '', session_id: 's' };
+		};
+		const env = { CLAUDE_CODE_OAUTH_TOKEN: 'j', PATH: '/bin' } as NodeJS.ProcessEnv;
+		const go = (ip: string, appareil: string) => chat({ message: 'x' }, { ip, appareil, controleur, limiteur: creerLimiteur(), deps: { env, query: lent } });
+		const a = await go('10.0.5.1', A1);
+		expect((await go('10.0.5.2', A1)).status).toBe(429);
+		const b = await go('10.0.5.3', A2);
+		expect(b.status).toBe(200);
+		await Promise.all([a.text(), b.text()]);
+	});
+	it('annulations : 60 par heure et par appareil', async () => {
+		const limiteur = creerLimiteur({ max: 2 });
+		const g = { logIds: [1], jeton: 'x' };
+		const go = (appareil: string) => traiterAnnulation(g, db, { secret: S, ip: '10.0.6.1', appareil, limiteur, limiteurIp: creerLimiteur() });
+		expect((await go(A1)).status).toBe(403);
+		expect((await go(A1)).status).toBe(403);
+		expect((await go(A1)).status).toBe(429);
+		expect((await go(A2)).status).toBe(403);
+	});
+	it('commentaire SSE « : ping » pendant une longue attente', async () => {
+		const lent: QueryFn = async function* () {
+			await new Promise((r) => setTimeout(r, 120));
+			yield { type: 'result', subtype: 'success', is_error: false, result: '', session_id: 's' };
+		};
+		const env = { CLAUDE_CODE_OAUTH_TOKEN: 'j', PATH: '/bin' } as NodeJS.ProcessEnv;
+		const r = await chat({ message: 'x' }, { ip: '10.0.7.1', pingMs: 30, limiteur: creerLimiteur(), deps: { env, query: lent } });
+		expect(await r.text()).toContain(': ping\n\n');
+	});
+	it('annulation bloquée par une clé étrangère : « D’autres changements en dépendent. »', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_lieu({ nom: 'Lieu-test', type: 'ville', source: 'témoignage de Marie' } as never);
+		const lieu = o.modifications.find((m) => m.table === 'places')!;
+		// Une résidence « du formulaire » s'appuie sur le lieu : l'annuler casse la clé étrangère.
+		await applyChange(db, { table: 'residences', rowId: 'res-fk', op: 'insert', values: { id: 'res-fk', personId: 'andre', placeId: lieu.rowId, from: null, to: null, status: 'fait' } }, 'Lea', 'form');
+		const ids = o.modifications.filter((m) => m.groupe === lieu.groupe).map((m) => m.logId);
+		const r = await (await traiterAnnulation({ logIds: ids, jeton: jetonGroupe(ids, S) }, db, { secret: S, ip: '10.0.8.1', limiteur: creerLimiteur(), limiteurIp: creerLimiteur() })).json();
+		expect(r).toEqual({ ok: false, raison: 'dependances', message: "D'autres changements en dépendent." });
 	});
 });

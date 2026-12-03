@@ -11,7 +11,7 @@
 /* page /deposer */
 .cg-deposer { max-width: calc(var(--cg-mesure) + var(--s8)); }
 .cg-deposer .cg-fiche-tete { padding-bottom: var(--s5); }
-.cg-depot-form { display: grid; gap: var(--s6); }
+.cg-depot-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
 .cg-depot-form .ui-champ > .ui-label { font-size: var(--t-body); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: var(--w-medium); }
 .cg-depot-form .ui-input { font-size: var(--cg-corps-depot); min-height: calc(var(--hit) + var(--s2)); }
 .cg-depot-form textarea.ui-input { min-height: calc(var(--hit) * 3); }
@@ -22,7 +22,7 @@
 .cg-depot-ctx b { font-weight: var(--w-medium); }
 .cg-depot-ajouts { display: grid; gap: var(--s3); }
 .cg-depot-ajouts .ui-actions { gap: var(--s3); }
-.cg-depot-ajouts .ui-btn { flex: 1 1 14rem; min-height: calc(var(--hit) + var(--s2)); }
+.cg-depot-ajouts .ui-btn { flex: 1 1 14rem; min-width: 0; white-space: normal; text-align: center; min-height: calc(var(--hit) + var(--s2)); }
 .cg-depot-ajouts .ui-btn .cg-ico { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .cg-depot-ajouts [aria-pressed="true"] { background: var(--ink); color: var(--ink-on); }
 .cg-chrono-voix { font-variant-numeric: tabular-nums; }
