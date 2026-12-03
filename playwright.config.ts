@@ -9,8 +9,8 @@ const commun = {
 	CANON_SESSION_SECRET: 'test-secret',
 	CANON_ADMIN_TOKEN: 'e2e-jeton-oscar',
 	CANON_INBOX_DIR: 'data/private/e2e-inbox',
-	// dépôts de n'importe quelle taille
-	BODY_SIZE_LIMIT: 'Infinity'
+	// comme en ligne : adapter-node laisse passer les morceaux tus de 8 Mo
+	BODY_SIZE_LIMIT: '16M'
 };
 
 export default defineConfig({

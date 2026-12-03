@@ -42,8 +42,9 @@ async function openPostgres(url: string): Promise<Db> {
 	await migrate(db as never, {
 		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
 	});
+	// En une transaction : un arrêt en plein import ne laisse pas une base à moitié remplie (qui ne serait plus « vide »).
 	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
-		await importDemo(db, loadCanonData());
+		await db.transaction(async (tx) => void (await importDemo(tx as unknown as Db, loadCanonData())));
 	return db;
 }
 
@@ -62,8 +63,9 @@ async function openLocal(): Promise<Db> {
 	await migrate(db as never, {
 		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
 	});
+	// En une transaction : un arrêt en plein import ne laisse pas une base à moitié remplie (qui ne serait plus « vide »).
 	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
-		await importDemo(db, loadCanonData());
+		await db.transaction(async (tx) => void (await importDemo(tx as unknown as Db, loadCanonData())));
 	return db;
 }
 

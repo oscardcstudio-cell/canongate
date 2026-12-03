@@ -14,6 +14,7 @@ import {
 } from '../db/schema';
 import { formatFuzzyDate, sortKey, yearRange, type FuzzyDate } from '../../domain/fuzzy-date';
 import { generations, knowledgeGaps } from '../../domain/fiche';
+import { presentPerson, type Viewer } from '../../domain/visibility';
 
 export type Source = { id: string; label: string; url: string | null };
 export type PlaceRef = { id: string; name: string };
@@ -67,7 +68,6 @@ export type PlaceFiche = {
 
 export type IndexEntry = { id: string; name: string; generation?: number };
 
-const fullName = (p: { given: string; surname: string }) => `${p.given} ${p.surname}`.trim();
 const dateText = (d: FuzzyDate | null | undefined) => (d ? formatFuzzyDate(d) : '');
 
 async function sourcesOf(db: Db, table: string, id: string): Promise<Source[]> {
@@ -113,7 +113,7 @@ async function vitalEvents(db: Db, ids: string[]) {
 		);
 }
 
-export async function listIndex(db: Db): Promise<{ persons: IndexEntry[]; places: IndexEntry[] }> {
+export async function listIndex(db: Db, viewer: Viewer = null): Promise<{ persons: IndexEntry[]; places: IndexEntry[] }> {
 	const [ps, fs, us, pl] = await Promise.all([
 		db.select().from(persons),
 		db.select().from(filiations),
@@ -127,7 +127,7 @@ export async function listIndex(db: Db): Promise<{ persons: IndexEntry[]; places
 	);
 	return {
 		persons: ps
-			.map((p) => ({ id: p.id, name: fullName(p), generation: gen.get(p.id) }))
+			.map((p) => ({ id: p.id, name: presentPerson(p, viewer).name, generation: gen.get(p.id) }))
 			.sort(
 				(a, b) => a.generation! - b.generation! || a.name.localeCompare(b.name, 'fr')
 			),
@@ -135,7 +135,7 @@ export async function listIndex(db: Db): Promise<{ persons: IndexEntry[]; places
 	};
 }
 
-export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null> {
+export async function loadPerson(db: Db, id: string, viewer: Viewer = null): Promise<PersonFiche | null> {
 	const [me] = await db.select().from(persons).where(eq(persons.id, id));
 	if (!me) return null;
 
@@ -179,7 +179,8 @@ export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null
 	};
 	const ref = (pid: string, status?: FactStatus): PersonRef => {
 		const p = byId.get(pid)!;
-		return { id: pid, name: fullName(p), years: p.living ? 'vivant' : lifeOf(pid), status };
+		const m = presentPerson(p, viewer);
+		return { id: pid, name: m.name, years: p.living ? 'vivant' : lifeOf(pid), status };
 	};
 	const feminine = (pid: string) => byId.get(pid)?.sex === 'F';
 	const family: PersonFiche['family'] = [
@@ -188,6 +189,27 @@ export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null
 		...siblingIds.map((s) => ({ relation: feminine(s) ? 'Sœur' : 'Frère', person: ref(s) })),
 		...childrenIds.map((f) => ({ relation: 'Enfant', person: ref(f.childId, f.status) }))
 	];
+
+	const moi = presentPerson(me, viewer);
+	if (moi.masquee) {
+		// Un vivant sur le site ouvert : le prénom et la place dans la famille, rien d'autre.
+		return {
+			id,
+			name: moi.name,
+			given: me.given,
+			surname: '',
+			living: true,
+			generation: gen.get(id) ?? 1,
+			notes: '',
+			birth: null,
+			death: null,
+			chrono: [],
+			family,
+			places: [],
+			sources: [],
+			gaps: []
+		};
+	}
 
 	const moment = (kind: string): Moment | null => {
 		const v = vitals.find((x) => x.personId === id && x.kind === kind);
@@ -235,9 +257,9 @@ export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null
 
 	return {
 		id,
-		name: fullName(me),
+		name: moi.name,
 		given: me.given,
-		surname: me.surname,
+		surname: moi.surname,
 		living: me.living,
 		generation: gen.get(id) ?? 1,
 		notes: me.notes,
@@ -259,23 +281,31 @@ export async function loadPerson(db: Db, id: string): Promise<PersonFiche | null
 	};
 }
 
-export async function loadPlace(db: Db, id: string): Promise<PlaceFiche | null> {
+export async function loadPlace(db: Db, id: string, viewer: Viewer = null): Promise<PlaceFiche | null> {
 	const [pl] = await db.select().from(places).where(eq(places.id, id));
 	if (!pl) return null;
 
-	const res = await db.select().from(residences).where(eq(residences.placeId, id));
-	const evs = await db.select().from(events).where(and(eq(events.placeId, id), eq(events.kind, 'evenement')));
-	const evPeople = evs.length
-		? await db.select().from(eventPersons).where(inArray(eventPersons.eventId, evs.map((e) => e.id)))
+	const resAll = await db.select().from(residences).where(eq(residences.placeId, id));
+	const evsAll = await db.select().from(events).where(and(eq(events.placeId, id), eq(events.kind, 'evenement')));
+	const evPeopleAll = evsAll.length
+		? await db.select().from(eventPersons).where(inArray(eventPersons.eventId, evsAll.map((e) => e.id)))
 		: [];
-	const ids = [...new Set([...res.map((r) => r.personId), ...evPeople.map((e) => e.personId)])];
+	const ids = [...new Set([...resAll.map((r) => r.personId), ...evPeopleAll.map((e) => e.personId)])];
 	const people = ids.length ? await db.select().from(persons).where(inArray(persons.id, ids)) : [];
+	// Un vivant n'a ni résidence ni événement publics : ils disparaissent de la fiche du lieu.
+	const masquee = (pid: string) => {
+		const p = people.find((x) => x.id === pid);
+		return !p || presentPerson(p, viewer).masquee;
+	};
+	const res = resAll.filter((r) => !masquee(r.personId));
+	const evs = evsAll.filter((e) => !evPeopleAll.some((x) => x.eventId === e.id && masquee(x.personId)));
+	const evPeople = evPeopleAll.filter((x) => evs.some((e) => e.id === x.eventId));
 	const vitals = await vitalEvents(db, ids);
 	const ref = (pid: string): PersonRef => {
 		const p = people.find((x) => x.id === pid)!;
 		const b = vitals.find((v) => v.personId === pid && v.kind === 'naissance')?.date ?? undefined;
 		const d = vitals.find((v) => v.personId === pid && v.kind === 'deces')?.date ?? undefined;
-		return { id: pid, name: fullName(p), years: p.living ? 'vivant' : lifeYears(b, d) };
+		return { id: pid, name: presentPerson(p, viewer).name, years: p.living ? 'vivant' : lifeYears(b, d) };
 	};
 
 	const span = res.flatMap((r) => [r.from, r.to].filter((x): x is FuzzyDate => !!x).map(yearRange)).flat();

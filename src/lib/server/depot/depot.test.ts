@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as tus from 'tus-js-client';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSessionValue } from '../auth/session';
 import { bearerValide } from './acces';
 import { cheminFichier, creerDepot, listerDepots, lireDepot, marquer, nomSur } from './store';
@@ -106,6 +106,12 @@ describe('boîte de réception', () => {
 		expect(nomSur('..')).toBe('fichier');
 		expect(nomSur('')).toBe('fichier');
 		expect(nomSur('Mariage 1952...pdf')).toBe('Mariage 1952.pdf');
+	});
+
+	it('nomSur : noms réservés de Windows préfixés, avec ou sans extension, quelle que soit la casse', () => {
+		for (const brut of ['CON', 'prn', 'Aux.txt', 'NUL.tar.gz', 'com1', 'COM9.jpg', 'lpt3', 'LPT9.pdf'])
+			expect(nomSur(brut), brut).toBe(`_${brut}`);
+		for (const ok of ['console.txt', 'COM0', 'com10', 'lpt', 'ma con.txt']) expect(nomSur(ok), ok).toBe(ok);
 	});
 
 	it('un nom à points multiples est stocké, listé et servi', async () => {
@@ -251,5 +257,76 @@ describe('envoi tus repris après une coupure', () => {
 		const hash = createHash('sha256');
 		for await (const morceau of createReadStream(await cheminFichier(d.id, 'gros.bin'))) hash.update(morceau);
 		expect(hash.digest('hex')).toBe(empreinte);
+	});
+});
+
+describe('tus : pas d’hébergeur anonyme', () => {
+	async function viaHook(chemin: string, method: string) {
+		const { handle } = await import('../../../hooks.server');
+		delete process.env.CANON_ACCESS_CODE;
+		return handle({
+			event: { url: new URL(`http://localhost${chemin}`), request: new Request(`http://localhost${chemin}`, { method }), cookies: { get: () => undefined }, locals: {} } as never,
+			resolve: async () => new Response('ok')
+		});
+	}
+
+	it('GET et DELETE sur /api/depot/fichiers/** : 405, quelle que soit l’écriture', async () => {
+		for (const chemin of ['/api/depot/fichiers/abcdef0123456789', '/api/depot/fichiers', '/api/depot/Fichiers/abc', '/api/depot/%66ichiers/abc'])
+			for (const m of ['GET', 'DELETE']) expect((await viaHook(chemin, m)).status, `${m} ${chemin}`).toBe(405);
+		expect((await viaHook('/api/depot/fichiers/abcdef0123456789', 'HEAD')).status).not.toBe(405);
+	});
+
+	it('refuse un envoi qui laisserait moins de 500 Mo libres (413 et message français)', async () => {
+		const { volume, PLACE_RESERVEE, MESSAGE_PLEIN } = await import('./tus');
+		const spy = vi.spyOn(volume, 'libre').mockResolvedValue(PLACE_RESERVEE + 10 * 1024 * 1024);
+		const creer = (taille: number) =>
+			serveurTus().handleWeb(
+				new Request('http://localhost/api/depot/fichiers', {
+					method: 'POST',
+					headers: { 'tus-resumable': '1.0.0', 'upload-length': String(taille), 'upload-metadata': `filename ${btoa('a.bin')}` }
+				})
+			);
+		const trop = await creer(11 * 1024 * 1024);
+		expect(trop.status).toBe(413);
+		expect(await trop.text()).toBe(MESSAGE_PLEIN);
+		expect((await creer(9 * 1024 * 1024)).status).toBe(201);
+		spy.mockRestore();
+	});
+});
+
+describe('dépôt idempotent', () => {
+	it('même clé deux fois (avec fichiers déjà déplacés) : un seul dépôt, même id', async () => {
+		const f = await faussementEnvoye(Buffer.from('photo'));
+		const requete = { cle: 'cle-aleatoire-0001', nom: 'Marie', note: 'x', fichiers: [{ uploadId: f, nomFichier: 'a.jpg', taille: 5, type: '' }] };
+		const a = await creerDepot(requete);
+		const b = await creerDepot(requete);
+		expect(b.id).toBe(a.id);
+		expect(await listerDepots()).toHaveLength(1);
+	});
+
+	it('dépôt sans fichier, deux appels simultanés : un seul dépôt', async () => {
+		const requete = { cle: 'cle-aleatoire-0002', nom: 'Marie', note: 'seulement une note', fichiers: [] };
+		const [a, b] = await Promise.all([creerDepot(requete), creerDepot(requete)]);
+		expect(b.id).toBe(a.id);
+		expect(await listerDepots()).toHaveLength(1);
+	});
+
+	it('POST /api/depot : deux fois la même clé, deux 201 avec le même id ; une autre clé crée un autre dépôt', async () => {
+		const { POST } = await import('../../../routes/api/depot/+server');
+		const poster = async (cle: string) => {
+			const r = await POST({ locals: { session: { role: 'lecteur' } }, request: new Request('http://localhost/api/depot', { method: 'POST', body: JSON.stringify({ cle, nom: 'Marie', note: 'bonjour' }) }) } as never);
+			return { status: r.status, id: ((await r.json()) as { id: string }).id };
+		};
+		const un = await poster('cle-aleatoire-0003');
+		const deux = await poster('cle-aleatoire-0003');
+		expect([un.status, deux.status]).toEqual([201, 201]);
+		expect(deux.id).toBe(un.id);
+		expect(await listerDepots()).toHaveLength(1);
+		expect((await poster('cle-aleatoire-0004')).id).not.toBe(un.id);
+		expect(await listerDepots()).toHaveLength(2);
+	});
+
+	it('une clé mal formée est refusée', async () => {
+		await expect(creerDepot({ cle: '../x', nom: 'A', note: 'x', fichiers: [] })).rejects.toThrow('cle_invalide');
 	});
 });

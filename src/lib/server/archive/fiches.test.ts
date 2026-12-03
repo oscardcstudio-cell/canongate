@@ -3,6 +3,8 @@ import { createTestDb } from '../db/test-db';
 import type { Db } from '../db/client';
 import { canonData } from '../../../../tests/fixtures/canon-data';
 import { importDemo } from '../import/demo';
+import { eventPersons, events, filiations, persons, places, residences } from '../db/schema';
+import { presentPerson } from '../../domain/visibility';
 import { listIndex, loadPerson, loadPlace } from './fiches';
 
 let db: Db;
@@ -36,5 +38,73 @@ describe('fiches', () => {
 		const i = await listIndex(db);
 		expect(i.persons[0].id).toBe('louis');
 		expect(i.places.length).toBe(8);
+	});
+});
+
+describe('vivants sur le site ouvert : prénom seul', () => {
+	let vdb: Db;
+	beforeAll(async () => {
+		vdb = await createTestDb();
+		await vdb.insert(places).values({ id: 'maison', name: 'Rue des Tilleuls', kind: 'maison' });
+		await vdb.insert(persons).values([
+			{ id: 'pere', given: 'Henri', surname: 'Ancien', living: false },
+			{ id: 'zoe', given: 'Zoé', surname: 'Secretnom', living: true, notes: 'Habite chez sa tante' }
+		]);
+		await vdb.insert(filiations).values({ parentId: 'pere', childId: 'zoe', kind: 'biologique', status: 'fait' });
+		await vdb.insert(residences).values({
+			id: 'r1',
+			personId: 'zoe',
+			placeId: 'maison',
+			from: { kind: 'exact', from: '2010' },
+			to: null,
+			status: 'fait'
+		});
+		await vdb.insert(events).values({
+			id: 'e1',
+			kind: 'evenement',
+			title: 'Fête des Secretnom',
+			placeId: 'maison',
+			status: 'fait'
+		});
+		await vdb.insert(eventPersons).values({ eventId: 'e1', personId: 'zoe', role: 'sujet' });
+	});
+
+	it('/personnes/<id> : prénom, ni nom, ni dates, ni résidences, ni lieux', async () => {
+		const f = (await loadPerson(vdb, 'zoe', null))!;
+		expect(f.name).toBe('Zoé');
+		expect(f.surname).toBe('');
+		expect(f.chrono).toEqual([]);
+		expect(f.places).toEqual([]);
+		expect(f.notes).toBe('');
+		const brut = JSON.stringify(f);
+		for (const interdit of ['Secretnom', 'Tilleuls', '2010', 'tante']) expect(brut).not.toContain(interdit);
+	});
+
+	it('la fiche d’un parent montre l’enfant vivant par son prénom', async () => {
+		const p = (await loadPerson(vdb, 'pere', null))!;
+		const e = p.family.find((x) => x.person.id === 'zoe')!;
+		expect(e.person.name).toBe('Zoé');
+		expect(e.person.years).toBe('vivant');
+		expect(JSON.stringify(p)).not.toContain('Secretnom');
+	});
+
+	it('la fiche d’un lieu cache résidents et événements des vivants', async () => {
+		const l = (await loadPlace(vdb, 'maison', null))!;
+		expect(l.residents).toEqual([]);
+		expect(l.events).toEqual([]);
+		expect(JSON.stringify(l)).not.toContain('Secretnom');
+	});
+
+	it('l’index n’affiche que le prénom', async () => {
+		const i = await listIndex(vdb, null);
+		expect(i.persons.find((p) => p.id === 'zoe')!.name).toBe('Zoé');
+	});
+
+	it('un éditeur ou un admin voit tout', async () => {
+		const f = (await loadPerson(vdb, 'zoe', { role: 'editeur' }))!;
+		expect(f.name).toBe('Zoé Secretnom');
+		expect(f.chrono.length).toBe(2);
+		expect((await loadPlace(vdb, 'maison', { role: 'admin' }))!.residents.length).toBe(1);
+		expect(presentPerson({ given: 'Zoé', surname: 'S', living: true }, { role: 'lecteur' }).name).toBe('Zoé');
 	});
 });

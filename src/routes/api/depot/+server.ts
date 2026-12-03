@@ -13,6 +13,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	}
 	try {
 		const depot = await creerDepot({
+			cle: corps?.cle === undefined ? undefined : String(corps.cle),
 			nom: String(corps?.nom ?? ''),
 			note: String(corps?.note ?? ''),
 			fichiers: Array.isArray(corps?.fichiers)

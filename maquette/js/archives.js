@@ -49,7 +49,7 @@
       var qui = (d.personnes || []).map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var ou = (d.lieux || []).map(function (id) { return CG.lienLieu(CG.lieu(id)); }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var action = d.statut === 'manquant'
-        ? '<a class="ui-btn ui-btn--2" href="/deposer?doc=' + encodeURIComponent(d.titre) + '">Je l’ai</a>'
+        ? '<a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet(d.titre) + '">Je l’ai</a>'
         : (d.statut === 'a_valider' ? '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>' : '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>');
       return '<tr data-etat="' + etat + '" data-doc="' + d.id + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
         '<td class="titre" data-label="Document"><span class="cg-doc">' +

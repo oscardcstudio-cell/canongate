@@ -10,6 +10,8 @@ export type Depot = {
 	note: string;
 	fichiers: DepotFichier[];
 	lien?: DepotLien;
+	/** Clé aléatoire choisie par le navigateur : renvoyer le même dépôt ne le crée qu'une fois. */
+	cle?: string;
 	recuLe: string;
 	statut: 'nouveau' | 'telecharge' | 'traite';
 };
@@ -23,6 +25,7 @@ export class DepotError extends Error {
 
 const ID_DEPOT = /^\d{8}-\d{6}-[0-9a-f]{6}$/;
 const ID_UPLOAD = /^[A-Za-z0-9_-]{8,64}$/;
+const CLE_DEPOT = /^[A-Za-z0-9-]{8,64}$/;
 const ID_LIEN = /^[\p{L}\p{N}_-]{1,100}$/u;
 const TABLES = ['persons', 'places', 'events'] as const;
 const STATUTS = ['nouveau', 'telecharge', 'traite'] as const;
@@ -42,6 +45,8 @@ function nouvelId(): string {
 	return `${date}-${heure}-${randomBytes(3).toString('hex')}`;
 }
 
+const RESERVES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+
 /** Nom de fichier sûr : ni séparateur, ni `..`, ni caractère interdit sous Windows. */
 export function nomSur(brut: string): string {
 	let n = basename(brut.replace(/\\/g, '/'));
@@ -51,7 +56,10 @@ export function nomSur(brut: string): string {
 		const ext = dot > 0 && n.length - dot <= 12 ? n.slice(dot) : '';
 		n = n.slice(0, 150 - ext.length) + ext;
 	}
-	return n || 'fichier';
+	n = n || 'fichier';
+	// Noms réservés de Windows (CON, NUL, COM1…), avec ou sans extension : on préfixe.
+	if (RESERVES.test(n.split('.')[0].trim())) n = `_${n}`;
+	return n;
 }
 
 function nomLibre(nom: string, pris: Set<string>): string {
@@ -101,7 +109,24 @@ async function tailleFinie(uploadId: string): Promise<number> {
 	return taille;
 }
 
+const enCours = new Map<string, Promise<Depot>>();
+
+/**
+ * Crée un dépôt. Avec une `cle`, l'appel est idempotent : la même clé renvoie le dépôt déjà créé
+ * (même si ses fichiers ont déjà quitté `.tus/`), y compris deux appels simultanés.
+ */
 export async function creerDepot(input: Omit<Depot, 'id' | 'recuLe' | 'statut'>): Promise<Depot> {
+	const cle = input.cle;
+	if (cle === undefined || cle === '') return creerDepotUneFois(input);
+	if (!CLE_DEPOT.test(cle)) throw new DepotError('cle_invalide');
+	const deja = enCours.get(cle);
+	if (deja) return deja;
+	const p = (async () => (await listerDepots()).find((d) => d.cle === cle) ?? creerDepotUneFois(input))().finally(() => enCours.delete(cle));
+	enCours.set(cle, p);
+	return p;
+}
+
+async function creerDepotUneFois(input: Omit<Depot, 'id' | 'recuLe' | 'statut'>): Promise<Depot> {
 	const nom = (input.nom ?? '').trim().slice(0, 200);
 	if (!nom) throw new DepotError('nom_requis');
 	const note = (input.note ?? '').trim();
@@ -128,7 +153,7 @@ export async function creerDepot(input: Omit<Depot, 'id' | 'recuLe' | 'statut'>)
 		await rm(join(tusDir(), `${f.uploadId}.json`), { force: true });
 		final.push({ uploadId: f.uploadId, nomFichier, taille: tailles[i], type: String(f.type ?? '') });
 	}
-	const depot: Depot = { id, nom, note, fichiers: final, ...(lien ? { lien } : {}), recuLe: new Date().toISOString(), statut: 'nouveau' };
+	const depot: Depot = { id, nom, note, fichiers: final, ...(lien ? { lien } : {}), ...(input.cle ? { cle: input.cle } : {}), recuLe: new Date().toISOString(), statut: 'nouveau' };
 	await ecrireDepot(depot);
 	return depot;
 }

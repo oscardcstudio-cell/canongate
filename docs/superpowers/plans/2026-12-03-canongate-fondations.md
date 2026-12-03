@@ -120,7 +120,7 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
 ### Task 5: Import du jeu de démo et import GEDCOM
 
 **Files:**
-- Create: `src/lib/server/import/demo.ts`, `src/lib/server/import/gedcom.ts`, `scripts/seed-demo.ts`, `tests/fixtures/mini.ged` (GEDCOM 5.5.1 fictif : deux homonymes « Pierre » père et fils, un mariage, une date `ABT 1750`, une date `BET 1802 AND 1805`)
+- Create: `src/lib/server/import/demo.ts`, `src/lib/server/import/gedcom.ts`, `tests/fixtures/mini.ged` (GEDCOM 5.5.1 fictif : deux homonymes « Pierre » père et fils, un mariage, une date `ABT 1750`, une date `BET 1802 AND 1805`)
 - Test: `src/lib/server/import/import.test.ts`
 
 **Interfaces:**

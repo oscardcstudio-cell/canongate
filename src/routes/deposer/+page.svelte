@@ -17,12 +17,18 @@
 	};
 
 	const CLE_NOM = 'canon_nom';
+	// crypto.randomUUID n'existe que sur une page sécurisée (https, localhost) : repli pour le reste.
+	const nouvelleCle = () =>
+		globalThis.crypto?.randomUUID?.() ??
+		Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 10)).join('-');
 	let nom = $state('');
 	let note = $state('');
 	let fichiers = $state<Fichier[]>([]);
 	let manque = $state<'nom' | 'vide' | null>(null);
 	let envoi = $state<'repos' | 'en_cours' | 'fini' | 'echec'>('repos');
 	let messageEchec = $state('');
+	let plein = $state('');
+	let cle = nouvelleCle(); // une clé par dépôt : renvoyer après une réponse perdue ne crée pas de doublon
 
 	// Les fichiers eux-mêmes et leurs envois restent hors de l'état réactif.
 	const bruts = new Map<number, Blob>();
@@ -71,7 +77,10 @@
 						patch(id, { pct: 100, etat: 'ok', uploadId: u.url?.split('/').pop() });
 						resolve();
 					},
-					onError: () => {
+					onError: (err) => {
+						const rep = (err as tus.DetailedError).originalResponse;
+						// 413 : le site est plein ; son message en français s'affiche, inutile de réessayer
+						if (rep?.getStatus() === 413) plein = rep.getBody() || 'Le site n’a plus assez de place pour ce fichier.';
 						patch(id, { etat: 'erreur' });
 						resolve();
 					}
@@ -95,6 +104,7 @@
 	}
 
 	function retirer(id: number) {
+		plein = '';
 		envois.get(id)?.abort(true).catch(() => {});
 		envois.delete(id);
 		bruts.delete(id);
@@ -177,7 +187,7 @@
 		await Promise.all(fins.values());
 		if (fichiers.some((f) => f.etat !== 'ok')) {
 			envoi = 'echec';
-			messageEchec = 'Un fichier n’est pas parti. Réessayez-le, ou retirez-le, puis appuyez de nouveau sur Envoyer.';
+			messageEchec = plein || 'Un fichier n’est pas parti. Réessayez-le, ou retirez-le, puis appuyez de nouveau sur Envoyer.';
 			return;
 		}
 		try {
@@ -185,6 +195,7 @@
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
+					cle,
 					nom: n,
 					// un sujet libre (« La devise »…) voyage dans la note : le dépôt n'a de rattachement qu'aux fiches
 					note: !data.lien && data.sujet ? `À propos de « ${data.sujet} » :\n${note}` : note,
@@ -201,6 +212,8 @@
 	}
 
 	function recommencer() {
+		cle = nouvelleCle();
+		plein = '';
 		note = '';
 		fichiers = [];
 		bruts.clear();
@@ -294,6 +307,8 @@
 					{/each}
 				</ul>
 			{/if}
+
+			{#if plein}<p class="ui-aide" role="alert" data-testid="plein">{plein}</p>{/if}
 
 			<div class="cg-depot-envoi">
 				{#if manque === 'vide'}<p class="ui-aide" role="alert">Écrivez quelques mots ou ajoutez un fichier avant d’envoyer.</p>{/if}

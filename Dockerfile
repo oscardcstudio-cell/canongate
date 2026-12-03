@@ -10,7 +10,7 @@ FROM node:24-slim AS run
 WORKDIR /app
 # Le CLI Claude Code sert au chat (étape 4).
 RUN npm i -g @anthropic-ai/claude-code
-ENV NODE_ENV=production BODY_SIZE_LIMIT=Infinity
+ENV NODE_ENV=production BODY_SIZE_LIMIT=16M
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 COPY --from=build /app/drizzle ./drizzle

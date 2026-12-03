@@ -73,7 +73,7 @@
 				{#each f.sources as s (s.id)}
 					<li class="ui-ligne">
 						<span class="cg-src-ico" aria-hidden="true">§</span>
-						<span class="ui-ligne-titre">{#if s.url}<a href={s.url} rel="noreferrer">{s.label}</a>{:else}{s.label}{/if}</span>
+						<span class="ui-ligne-titre">{#if s.url && /^https?:[/][/]/i.test(s.url)}<a href={s.url} rel="noreferrer">{s.label}</a>{:else}{s.label}{/if}</span>
 						<span></span>
 					</li>
 				{/each}

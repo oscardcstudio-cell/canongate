@@ -20,6 +20,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return new Response(null, { status: 400, headers: { 'x-robots-tag': 'noindex' } });
 	}
 
+	// Les envois tus ne servent qu'à déposer : jamais relire ni effacer un fichier d'un autre (pas d'hébergeur anonyme).
+	if (estRouteTus(decode) && (event.request.method === 'GET' || event.request.method === 'DELETE'))
+		return new Response(null, { status: 405, headers: { allow: 'OPTIONS, POST, HEAD, PATCH', 'x-robots-tag': 'noindex' } });
+
 	// La boîte de réception d'Oscar : pas de cookie, un jeton (les handlers le re-vérifient).
 	if (decode.startsWith('/api/inbox')) {
 		if (!bearerValide(event.request.headers.get('authorization'), process.env.CANON_ADMIN_TOKEN)) return nonAutorise();
