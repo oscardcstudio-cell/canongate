@@ -316,7 +316,7 @@
     plein: true,
     render: function (root, args) {
       var y0 = parseInt(args[0], 10);
-      if (!(y0 >= MIN && y0 <= MAX)) y0 = MIN;
+      if (!(y0 >= MIN && y0 <= MAX)) y0 = 1772;   /* ouverture sur le départ vers le nord, pas sur une carte vide */
       root.innerHTML = gabarit(y0);
       S = { racine: root, lieux: {}, pers: {}, anims: {}, annee: null, suivre: true, joue: false, raf: 0, tick: 0 };
       var etat = S;

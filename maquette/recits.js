@@ -6,7 +6,7 @@ window.CANON_RECITS = {
   accueil: {
     titre: "de Canongettes de Canecaude",
     sousTitre: "Archive vivante de la famille",
-    intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Chaque fait garde ici sa source, et chaque trou reste visible. L’archive n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
+    intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
   },
 
   recits: [
@@ -124,7 +124,7 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "À Beauvais, André épouse Reine Langlois. L’acte de mariage n’est pas déposé dans l’archive : nous tenons la date de Chaix, pas du document. On ignore qui était Reine, et si sa famille vivait à Beauvais, comme le lieu du mariage le suggère. Cette piste n’est qu’une hypothèse.",
+          texte: "À Beauvais, André épouse Reine Langlois. L’acte de mariage n’a pas encore été déposé : nous tenons la date de Chaix, pas du document. On ignore qui était Reine, et si sa famille vivait à Beauvais, comme le lieu du mariage le suggère. Cette piste n’est qu’une hypothèse.",
           annee: 1772,
           camera: { lat: 49.43, lng: 2.081, zoom: 11 },
           personnes: ["reine", "andre"],
@@ -202,7 +202,7 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "Après Henri, les noms se perdent. Chaix cite des alliances, Dubois d’Ernemont en 1860 et de Beaucorps en 1899, et note que la famille « a fourni des officiers ». Les personnes elles-mêmes manquent encore à l’archive : c’est le grand trou entre 1854 et aujourd’hui.",
+          texte: "Après Henri, les noms se perdent. Chaix cite des alliances, Dubois d’Ernemont en 1860 et de Beaucorps en 1899, et note que la famille « a fourni des officiers ». Les personnes elles-mêmes manquent encore ici : c’est le grand trou entre 1854 et aujourd’hui.",
           annee: 1860,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 11 },
           personnes: ["gen8"],
