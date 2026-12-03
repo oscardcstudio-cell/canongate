@@ -25,7 +25,10 @@
     --cg-recit-l: clamp(256px, 78vw, 340px);            /* carte de récit dans le défilé du téléphone : la suivante dépasse */
 
     /* gabarits */
-    --cg-chat-l: 460px;
+    --cg-chat-l: 480px;
+    --cg-modif-verbe: 7ch;     /* chat : colonne du verbe d'un changement (Ajouté, Modifié, Lié) */
+    --cg-journal-h: 30vh;      /* chat : le journal déplié ne mange pas la saisie */
+    --cg-menu-l: 220px;        /* chat : menu « Joindre » */
     --cg-panneau-l: 400px;
     --cg-blason: clamp(180px, 22vw, 300px);
     --cg-blason-mini: 22px;

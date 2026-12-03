@@ -23,6 +23,7 @@
   <a class="ui-marque cg-marque" href="#/"><span class="cg-blason-mini" data-blason="mini" aria-hidden="true"></span><span class="cg-marque-nom">Canongate</span></a>
   <span class="ui-nom cg-tete-nom">la famille de Canongettes de Canecaude</span>
   <div class="cg-tete-actions">
+    <button type="button" class="ui-btn ui-btn--2 cg-demander-btn" data-chat-ouvrir aria-controls="chat" aria-expanded="false" aria-haspopup="dialog"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/></svg><span>Demander</span></button>
     <a class="ui-btn cg-deposer-btn" href="/deposer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14V4M6 8l4-4 4 4M4 16h12"/></svg><span>Déposer</span></a>
     <button type="button" class="ui-btn ui-btn--2 cg-theme" id="theme" aria-pressed="false"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path class="cg-ico-moitie" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg><span class="cg-theme-txt">Clair</span></button>
   </div>
@@ -41,6 +42,43 @@
 <main id="vue" tabindex="-1"></main>
 
 <div class="cg-bulle" id="bulle" role="dialog" aria-modal="false" hidden></div>
+
+<div class="cg-voile" data-chat-fermer hidden></div>
+<section class="cg-chat" id="chat" role="dialog" aria-modal="true" aria-labelledby="chat-titre" aria-hidden="true" inert>
+  <header class="cg-chat-tete">
+    <h2 class="cg-chat-titre" id="chat-titre">Demander</h2>
+    <button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-chat-fermer aria-label="Fermer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    <div class="cg-chat-qui">
+      <label class="cg-chat-qui-lbl" for="chat-nom">Votre nom</label>
+      <input id="chat-nom" class="ui-input" name="nom" autocomplete="name" maxlength="80" placeholder="Prénom et nom">
+    </div>
+  </header>
+  <div class="cg-chat-fil" id="chat-fil" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
+  <div class="cg-chat-bas">
+    <details class="cg-journal" id="chat-journal" hidden>
+      <summary><svg class="cg-ico cg-journal-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5l5 5-5 5"/></svg><span id="journal-titre">Changements</span></summary>
+      <ol class="ui-liste" id="journal-liste"></ol>
+    </details>
+    <ul class="cg-joints" id="chat-joints" aria-label="Pièces jointes" hidden></ul>
+    <form class="cg-chat-form" id="chat-form" novalidate>
+      <label class="ui-sr" for="chat-texte">Votre message</label>
+      <textarea id="chat-texte" class="ui-input cg-chat-texte" rows="2" maxlength="4000" placeholder="Une question, un souvenir, un nom"></textarea>
+      <div class="cg-chat-actions">
+        <div class="cg-joindre">
+          <button type="button" class="ui-btn ui-btn--2" id="chat-joindre" aria-expanded="false" aria-controls="chat-joindre-menu"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.5 7.5l-5.6 5.6a1.8 1.8 0 0 1-2.5-2.5l6-6a3.2 3.2 0 0 1 4.5 4.5l-6.2 6.2a4.6 4.6 0 0 1-6.5-6.5L8.5 3.5"/></svg><span>Joindre</span></button>
+          <div class="cg-joindre-menu" id="chat-joindre-menu" hidden>
+            <button type="button" class="ui-btn ui-btn--2" data-joindre="fichiers"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5l3.5 3.5v11.5H5z"/><path d="M11.5 2.5V6H15"/></svg><span>Des fichiers</span></button>
+            <button type="button" class="ui-btn ui-btn--2" data-joindre="photo"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.5h3.5l1.5-2h5l1.5 2h3.5v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg><span>Prendre une photo</span></button>
+          </div>
+          <input type="file" id="chat-fichiers" multiple hidden>
+          <input type="file" id="chat-photo" accept="image/*" capture="environment" hidden>
+        </div>
+        <button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-dictee" id="chat-dictee" aria-pressed="false" aria-label="Dicter" hidden><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>
+        <button type="submit" class="ui-btn cg-envoyer" id="chat-envoyer">Envoyer</button>
+      </div>
+    </form>
+  </div>
+</section>
 
 <script>
 /* La base d'abord : la requête part tout de suite, pendant que les scripts se chargent. Sans serveur (maquette seule), data.js reste. */
@@ -63,6 +101,8 @@ window.CANON_PRET.catch(function () {});
 <script src="js/stories.js"></script>
 <script src="js/archives.js"></script>
 <script src="js/document.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js" integrity="sha384-UlHjK3F7TCQCEUpnoa1ohMbP2oaWB3Aypv4gMo511vaZ86uUZ0Zv7UzZ0J1zRUT1" crossorigin="anonymous"></script>
+<script src="js/chat-vrai.js"></script>
 <script src="app.js"></script>
 <script src="js/fraicheur.js"></script>
 </body>
