@@ -290,6 +290,35 @@ describe('outils du chat', () => {
 		expect(await compte()).toEqual(avant);
 	});
 
+	it('événement avec un vivant : ni id, ni résumé, ni résultat, ni fiche du défunt ne livrent le nom', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Marie', nom: 'Dupont', vivant: true, source: 'témoignage de Marie' });
+		const vivant = o.modifications.find((m) => m.table === 'persons')!.rowId;
+		const r = await o.gestionnaires.ajouter_evenement({ type: 'evenement', titre: 'Mariage de Marie Dupont et André', date: '2001', personnes: [vivant, 'andre'], statut: 'temoignage', source: 'témoignage de Marie' });
+		expect(r.isError).toBeFalsy();
+		const ev = o.modifications.find((m) => m.table === 'events')!;
+		expect(ev.rowId).toMatch(/^e-[a-z0-9]{10}$/);
+		const sortie = [texte(r), ...o.modifications.map((m) => m.resume + m.rowId), texte(await o.gestionnaires.lire_personne({ id: 'andre' }))].join(String.fromCharCode(10));
+		expect(sortie).not.toMatch(/dupont/i);
+		const l = await o.gestionnaires.ajouter_lieu({ nom: 'Lieu Dupont' });
+		expect(o.modifications.find((m) => m.table === 'places')!.rowId).toMatch(/^l-[a-z0-9]{10}$/);
+		expect(l.isError).toBeFalsy();
+	});
+
+	it('groupes uniques entre instances ; plafonds de tableaux et de dates', async () => {
+		const a = creerOutilsArchive(db, { auteur: 'A' });
+		const b = creerOutilsArchive(db, { auteur: 'B' });
+		await a.gestionnaires.ajouter_lieu({ nom: 'X' });
+		await b.gestionnaires.ajouter_lieu({ nom: 'Y' });
+		expect(a.modifications[0].groupe).not.toBe(b.modifications[0].groupe);
+		const avant = await compte();
+		const trop = Array.from({ length: 21 }, (_, i) => `p-${i}`);
+		expect((await a.gestionnaires.ajouter_personne({ prenom: 'Z', vivant: false, parents: trop, source: 's' })).isError).toBe(true);
+		expect((await a.gestionnaires.ajouter_evenement({ type: 'evenement', titre: 'T', personnes: trop, source: 's' })).isError).toBe(true);
+		expect((await a.gestionnaires.ajouter_personne({ prenom: 'Z', vivant: false, naissance: 'vers ' + '1'.repeat(61), source: 's' })).isError).toBe(true);
+		expect((await compte()).persons).toBe(avant.persons);
+	});
+
 	it('lire_personne d\'un vivant ne renvoie que le prénom', async () => {
 		const o = creerOutilsArchive(db, { auteur: 'Marie' });
 		await o.gestionnaires.ajouter_personne({ prenom: 'Claire', nom: 'Secrète', vivant: true, naissance: '1980-02-02', note: 'habite Lyon', source: 'témoignage de Marie' });
@@ -336,7 +365,10 @@ describe('lire_depot', () => {
 		);
 		const o = creerOutilsArchive(db, { auteur: 'Marie', depotId: id });
 		const t = texte(await o.gestionnaires.lire_depot({}));
-		expect(t).toContain(join(dir, id, 'lettre.pdf'));
+		expect(t).toContain('lettre.pdf');
+		expect(t).toContain('lire_fichier');
+		expect(t).not.toContain(dir);
+		expect(t).not.toMatch(/Read/);
 		const sans = creerOutilsArchive(db, { auteur: 'Marie' });
 		expect((await sans.gestionnaires.lire_depot({})).isError).toBe(true);
 	});
