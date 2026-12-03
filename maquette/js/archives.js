@@ -49,7 +49,7 @@
       var qui = (d.personnes || []).map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var ou = (d.lieux || []).map(function (id) { return CG.lienLieu(CG.lieu(id)); }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var action = d.statut === 'manquant'
-        ? '<button type="button" class="ui-btn ui-btn--2" data-jai="' + d.id + '">Je l’ai</button>'
+        ? '<a class="ui-btn ui-btn--2" href="/deposer?doc=' + encodeURIComponent(d.titre) + '">Je l’ai</a>'
         : (d.statut === 'a_valider' ? '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>' : '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>');
       return '<tr data-etat="' + etat + '" data-doc="' + d.id + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
         '<td class="titre" data-label="Document"><span class="cg-doc">' +
@@ -139,14 +139,15 @@
         '<section class="cg-depot" id="depot" aria-label="Déposer un document">' +
         '<div class="cg-depot-zone ui-vide" data-zone>' +
         '<span class="ui-vide-titre">Déposer un document</span>' +
-        '<p>Glissez un fichier ici depuis l’ordinateur, ou utilisez un des deux boutons.</p>' +
+        '<p>Une photo, un scan, une vidéo, un souvenir à voix haute ou quelques lignes, sans limite de taille.</p>' +
         (ctx ? '<p class="cg-depot-ctx">Il sera rattaché à : <b>' + CG.esc(ctx.nom) + '</b></p>' : '') +
         '<div class="ui-actions">' +
-        '<button type="button" class="ui-btn" data-photo><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11"/><circle cx="10" cy="10.5" r="3"/><path d="M7 5l1.5-2h3L13 5"/></svg>Prendre en photo</button>' +
-        '<label class="ui-btn ui-btn--2" for="depot-fichier">Choisir un fichier</label>' +
+        '<a class="ui-btn" href="/deposer">Déposer maintenant</a>' +
+        '<button type="button" class="ui-btn" data-photo hidden><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11"/><circle cx="10" cy="10.5" r="3"/><path d="M7 5l1.5-2h3L13 5"/></svg>Prendre en photo</button>' +
+        '<label class="ui-btn ui-btn--2" for="depot-fichier" hidden>Choisir un fichier</label>' +
         '<input class="ui-sr" id="depot-fichier" type="file" multiple tabindex="-1">' +
         '</div>' +
-        '<p class="ui-aide">Maquette : rien ne quitte votre appareil, la photo est simulée.</p>' +
+        '<p class="ui-aide">Tout arrive à Oscar, qui range dans l’archive.</p>' +
         '<p class="cg-annonce" data-annonce role="status" hidden></p>' +
         '</div></section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Les documents</h2><span class="ui-meta" data-compte></span></div>' +

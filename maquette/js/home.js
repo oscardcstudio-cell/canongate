@@ -111,7 +111,7 @@
         '<h1 class="cg-display">' + (noms.length === 2 ? CG.esc(noms[0]) + '<span>de ' + CG.esc(noms[1]) + '</span>' : CG.esc(a.titre)) + '</h1>' +
         '<p class="cg-lecture cg-intro">' + CG.esc(a.intro) + '</p>' +
         '<div class="ui-actions"><a class="ui-btn" href="#/carte">Voir la famille se déplacer</a>' +
-        '<a class="ui-btn ui-btn--2" href="#/archives">Déposer un document</a></div>' +
+        '<a class="ui-btn ui-btn--2" href="/deposer">Déposer un document</a></div>' +
         '</div>' +
         '<figure class="cg-blason" data-blason-zone>' + CG.blasonSVG(false) +
         '<figcaption>' + CG.blasonTexte() +
