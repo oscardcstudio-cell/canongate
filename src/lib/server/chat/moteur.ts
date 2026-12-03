@@ -1,20 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
-import { lstat, realpath } from 'node:fs/promises';
+import { readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { query as queryReel, type CanUseTool, type Options } from '@anthropic-ai/claude-agent-sdk';
+import { join } from 'node:path';
+import { query as queryReel, type CanUseTool, type HookCallback, type Options } from '@anthropic-ai/claude-agent-sdk';
 import type { Db } from '../db/client';
-import { inboxDir } from '../depot/store';
+import { idDepotValide } from '../depot/store';
 import { creerOutilsArchive, type Modification } from './outils';
+import { creerServeurDepot } from './fichiers-depot';
 import { CONSIGNES } from './consignes';
+import { jetonGroupe, journaliser, purger } from './securite';
+
+export { dansLeDossier } from './garde';
 
 export type Entree = { message: string; nom?: string; conversation?: string; depotId?: string };
 
 export type Evenement =
 	| { type: 'texte'; delta: string }
 	| { type: 'outil'; nom: string }
-	| { type: 'modification'; groupe: number; logIds: number[]; resume: string }
+	| { type: 'modification'; groupe: number; logIds: number[]; resume: string; jeton: string }
+	| { type: 'note'; message: string }
 	| { type: 'fin'; conversation: string }
 	| { type: 'erreur'; message: string };
 
@@ -28,8 +33,8 @@ export type Deps = {
 	env?: NodeJS.ProcessEnv;
 	conversations?: Map<string, { session: string; expire: number }>;
 	maintenant?: () => number;
-	/** Dossier des dépôts ; défaut `inboxDir()`. */
-	dossierDepots?: string;
+	/** Secret de signature des jetons d'annulation ; défaut `CANON_SESSION_SECRET`. */
+	secret?: string;
 	signal?: AbortSignal;
 };
 
@@ -37,7 +42,11 @@ export const NON_BRANCHE = "Le chat n'est pas encore branché.";
 const INDISPONIBLE = "Le chat ne répond pas pour le moment, réessayez dans un moment.";
 const TTL_MS = 24 * 60 * 60 * 1000;
 const PREFIXE_OUTILS = 'mcp__archive__';
-const ID_DEPOT = /^[A-Za-z0-9_-]{1,80}$/;
+const PREFIXE_DEPOT = 'mcp__depot__';
+const AUTORISES = [PREFIXE_OUTILS, PREFIXE_DEPOT];
+const ENV_PERMIS = new Set(['path', 'home', 'lang', 'tmpdir', 'temp', 'tmp', 'tz', 'systemroot']);
+const UNE_HEURE = 60 * 60 * 1000;
+const UN_JOUR = 24 * UNE_HEURE;
 
 const conversationsParDefaut = new Map<string, { session: string; expire: number }>();
 
@@ -57,64 +66,58 @@ export const chatFaux = (env: NodeJS.ProcessEnv = process.env) => env.CANON_CHAT
 export const chatBranche = (env: NodeJS.ProcessEnv = process.env) => chatFaux(env) || identifiants(env).length > 0;
 
 let dossiers: { config: string; travail: string } | undefined;
-/** Un dossier de configuration et un dossier de travail vides, propres au processus. */
+let dernierMenage = 0;
+/** Un dossier de configuration et un dossier de travail vides, propres au processus ; les restes des processus précédents partent. */
 function dossiersTemporaires() {
-	dossiers ??= {
-		config: mkdtempSync(join(tmpdir(), 'canon-chat-config-')),
-		travail: mkdtempSync(join(tmpdir(), 'canon-chat-cwd-'))
-	};
+	if (!dossiers) {
+		try {
+			for (const n of readdirSync(tmpdir()))
+				if (/^canon-chat-(config|cwd)-/.test(n)) {
+					const p = join(tmpdir(), n);
+					if (Date.now() - statSync(p).mtimeMs > UN_JOUR) rmSync(p, { recursive: true, force: true });
+				}
+		} catch {
+			/* ménage de courtoisie */
+		}
+		dossiers = { config: mkdtempSync(join(tmpdir(), 'canon-chat-config-')), travail: mkdtempSync(join(tmpdir(), 'canon-chat-cwd-')) };
+	}
 	return dossiers;
 }
 
-const egaux = (a: string, b: string) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
-
-/** Vrai seulement si `fichier` est dans `dossier`, sans « .. » ni lien symbolique, chemins réels vérifiés. */
-export async function dansLeDossier(dossier: string, fichier: unknown): Promise<boolean> {
-	if (typeof fichier !== 'string' || !fichier || fichier.includes('\0') || !isAbsolute(fichier)) return false;
-	const base = resolve(dossier);
-	const cible = resolve(fichier);
-	const rel = relative(base, cible);
-	if (!rel || rel.startsWith('..') || isAbsolute(rel)) return false;
-	try {
-		// Aucun composant sous le dossier ne doit être un lien.
-		let courant = base;
-		for (const part of rel.split(sep)) {
-			courant = join(courant, part);
-			if ((await lstat(courant)).isSymbolicLink()) return false;
-		}
-		const reelBase = await realpath(base);
-		const reel = await realpath(cible);
-		return egaux(reel, join(reelBase, rel));
-	} catch {
-		return false;
-	}
+/** Au plus une fois par heure : supprime les sessions et fichiers de plus de 24 h (la durée de reprise). */
+export function menageTemporaire(maintenant = Date.now()) {
+	if (maintenant - dernierMenage < UNE_HEURE) return;
+	dernierMenage = maintenant;
+	const d = dossiersTemporaires();
+	void purger(d.config, UN_JOUR, maintenant);
+	void purger(d.travail, UN_JOUR, maintenant);
 }
 
-/** `canUseTool` : outils du site, et Read dans le seul dossier du dépôt joint ; tout le reste refusé. */
-export function creerCanUseTool(dossierDepot: string | null): CanUseTool {
-	return async (nom, input) => {
-		if (nom.startsWith(PREFIXE_OUTILS)) return { behavior: 'allow', updatedInput: input };
-		if (nom === 'Read' && dossierDepot && (await dansLeDossier(dossierDepot, input?.file_path)))
-			return { behavior: 'allow', updatedInput: input };
-		return { behavior: 'deny', message: nom === 'Read' ? 'Lecture refusée : seuls les fichiers du dépôt joint se lisent.' : `Outil non permis : ${nom}.` };
-	};
+/** `canUseTool` : seuls les outils du site (`archive`, `depot`) ; le reste est refusé. */
+export function creerCanUseTool(): CanUseTool {
+	return async (nom, input) =>
+		AUTORISES.some((p) => nom.startsWith(p)) ? { behavior: 'allow', updatedInput: input } : { behavior: 'deny', message: `Outil non permis : ${nom}.` };
 }
+
+/** Seconde garde, indépendante de `canUseTool` : même liste blanche, côté crochet PreToolUse. */
+export const gardePreToolUse: HookCallback = async (input) => {
+	const nom = (input as { tool_name?: string }).tool_name ?? '';
+	if (AUTORISES.some((p) => nom.startsWith(p))) return {};
+	return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `Outil non permis : ${nom}.` } };
+};
 
 export function creerOptions(opts: {
 	env: NodeJS.ProcessEnv;
 	credential: Credential;
 	outils: ReturnType<typeof creerOutilsArchive>;
-	dossierDepot: string | null;
+	depotId?: string;
 	reprise?: string;
 	signal?: AbortSignal;
 }): Options {
 	const d = dossiersTemporaires();
 	const env: Record<string, string> = {};
-	for (const [k, v] of Object.entries(opts.env)) {
-		// Rien du serveur (base, jetons d'administration, identifiants) ne passe au sous-processus.
-		if (v === undefined || k === 'CLAUDE_CODE_OAUTH_TOKEN' || k === 'ANTHROPIC_API_KEY' || k === 'DATABASE_URL' || k.startsWith('CANON_')) continue;
-		env[k] = v;
-	}
+	// Liste blanche : rien d'autre du serveur (base, jetons, identifiants) ne passe au sous-processus.
+	for (const [k, v] of Object.entries(opts.env)) if (v !== undefined && ENV_PERMIS.has(k.toLowerCase())) env[k] = v;
 	env[opts.credential.nom] = opts.credential.valeur;
 	env.CLAUDE_CONFIG_DIR = d.config;
 	env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
@@ -130,12 +133,14 @@ export function creerOptions(opts: {
 		cwd: d.travail,
 		env,
 		includePartialMessages: true,
-		mcpServers: { archive: opts.outils.serveur },
-		// Read n'est pas pré-autorisé : il passe par canUseTool, qui vérifie le chemin.
-		tools: ['Read'],
-		allowedTools: [`${PREFIXE_OUTILS}*`],
-		disallowedTools: ['Bash', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task', 'Agent', 'Glob', 'Grep'],
-		canUseTool: creerCanUseTool(opts.dossierDepot),
+		maxBudgetUsd: 0.5,
+		mcpServers: { archive: opts.outils.serveur, ...(opts.depotId ? { depot: creerServeurDepot(opts.depotId) } : {}) },
+		// Aucun outil natif : les fichiers du dépôt se lisent par l'outil `lire_fichier`, côté serveur.
+		tools: [],
+		allowedTools: [`${PREFIXE_OUTILS}*`, `${PREFIXE_DEPOT}*`],
+		disallowedTools: ['Bash', 'Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'WebFetch', 'WebSearch', 'Task', 'Agent', 'Glob', 'Grep'],
+		canUseTool: creerCanUseTool(),
+		hooks: { PreToolUse: [{ hooks: [gardePreToolUse] }] },
 		permissionMode: 'default',
 		abortController: abort,
 		...(opts.reprise ? { resume: opts.reprise } : {})
@@ -148,7 +153,7 @@ const TEXTE_ECHEC = /authenticat|unauthori|invalid (api )?key|invalid x-api-key|
 type Modif = Modification & { groupe?: number };
 
 /** Regroupe les écritures nouvelles : une carte par appel d'outil (`groupe`), résumé = lignes non secondaires. */
-function groupes(nouvelles: Modif[], suivant: () => number): Extract<Evenement, { type: 'modification' }>[] {
+function groupes(nouvelles: Modif[], suivant: () => number, secret: string): Extract<Evenement, { type: 'modification' }>[] {
 	const parGroupe = new Map<number, Modif[]>();
 	for (const m of nouvelles) {
 		const g = m.groupe ?? 0;
@@ -156,10 +161,12 @@ function groupes(nouvelles: Modif[], suivant: () => number): Extract<Evenement, 
 	}
 	return [...parGroupe.entries()].map(([g, liste]) => {
 		const principales = liste.filter((m) => !m.secondaire);
+		const logIds = liste.map((m) => m.logId);
 		return {
 			type: 'modification' as const,
 			groupe: g || suivant(),
-			logIds: liste.map((m) => m.logId),
+			logIds,
+			jeton: secret ? jetonGroupe(logIds, secret) : '',
 			resume: (principales.length ? principales : liste).map((m) => m.resume).join(' ; ')
 		};
 	});
@@ -207,8 +214,9 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 	let session = sessionInitiale;
 
 	const auteur = (entree.nom ?? '').trim() || 'Anonyme';
-	const depotId = entree.depotId && ID_DEPOT.test(entree.depotId) ? entree.depotId : undefined;
-	const dossierDepot = depotId ? join(deps.dossierDepots ?? inboxDir(), depotId) : null;
+	const depotId = entree.depotId && idDepotValide(entree.depotId) ? entree.depotId : undefined;
+	const secret = deps.secret ?? env.CANON_SESSION_SECRET ?? '';
+	menageTemporaire();
 	const essais: (Credential | null)[] = faux ? [null] : creds;
 
 	let groupeSuivant = 1;
@@ -221,7 +229,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 			env,
 			credential: essais[i] ?? { nom: 'ANTHROPIC_API_KEY', valeur: 'faux' },
 			outils,
-			dossierDepot,
+			depotId,
 			reprise: session,
 			signal: deps.signal
 		});
@@ -234,7 +242,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 		const drainer = () => {
 			const nouvelles = outils.modifications.slice(curseur) as Modif[];
 			curseur = outils.modifications.length;
-			return groupes(nouvelles, suivant);
+			return groupes(nouvelles, suivant, secret);
 		};
 
 		try {
@@ -250,6 +258,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 					}
 				} else if (msg.type === 'assistant') {
 					if (msg.error) {
+						journaliser(`erreur de l'assistant (${msg.error})`);
 						if (ERREURS_IDENTIFIANTS.has(msg.error)) {
 							echec = true;
 							continue;
@@ -272,6 +281,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 					}
 				} else if (msg.type === 'result' && msg.is_error) {
 					const texte = [msg.result, ...(msg.errors ?? [])].filter(Boolean).join(' ');
+					journaliser(`résultat en erreur (${msg.subtype})`, texte);
 					if (TEXTE_ECHEC.test(texte)) echec = true;
 					else if (msg.subtype !== 'error_max_turns') autreErreur = true;
 				}
@@ -279,6 +289,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 		} catch (e) {
 			if (deps.signal?.aborted) return;
 			const texte = e instanceof Error ? e.message : String(e);
+			journaliser('exception du moteur', texte);
 			if (!TEXTE_ECHEC.test(texte) || emis > 0) {
 				for (const m of drainer()) yield m;
 				yield { type: 'erreur', message: INDISPONIBLE };

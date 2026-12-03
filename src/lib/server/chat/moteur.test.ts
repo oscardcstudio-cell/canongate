@@ -7,7 +7,8 @@ import type { Db } from '../db/client';
 import { canonData } from '../../../../tests/fixtures/canon-data';
 import { importDemo } from '../import/demo';
 import { persons } from '../db/schema';
-import { creerCanUseTool, repondre, type Evenement, type QueryFn } from './moteur';
+import { jetonGroupe } from './securite';
+import { creerCanUseTool, dansLeDossier, gardePreToolUse, repondre, type Evenement, type QueryFn } from './moteur';
 
 let db: Db;
 beforeEach(async () => {
@@ -66,17 +67,31 @@ describe('moteur du chat', () => {
 			opts = options;
 			yield ok;
 		};
-		await collecter(repondre({ message: 'x' }, { db, query, env: { ...ENV_JETON, ANTHROPIC_API_KEY: 'cle' } }));
-		expect(opts).toMatchObject({ model: 'sonnet', settingSources: [], strictMcpConfig: true, maxTurns: 12, allowedTools: ['mcp__archive__*'] });
+		await collecter(repondre({ message: 'x' }, { db, query, env: { ...ENV_JETON, ANTHROPIC_API_KEY: 'cle', HOME: '/h', AUTRE: 'x' } }));
+		expect(opts).toMatchObject({ model: 'sonnet', settingSources: [], strictMcpConfig: true, maxTurns: 12, maxBudgetUsd: 0.5, tools: [], allowedTools: ['mcp__archive__*', 'mcp__depot__*'] });
+		expect(opts.hooks.PreToolUse[0].hooks).toHaveLength(1);
 		expect(opts.env.CLAUDE_CODE_OAUTH_TOKEN).toBe('jeton');
-		expect(opts.env.ANTHROPIC_API_KEY).toBeUndefined();
-		expect(opts.env.DATABASE_URL).toBeUndefined();
-		expect(opts.env.CANON_ADMIN_TOKEN).toBeUndefined();
+		expect(opts.env.PATH).toBe('/bin');
+		expect(opts.env.HOME).toBe('/h');
+		for (const k of ['ANTHROPIC_API_KEY', 'DATABASE_URL', 'CANON_ADMIN_TOKEN', 'AUTRE']) expect(opts.env[k]).toBeUndefined();
 		expect(opts.env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe('false');
 		expect(opts.env.CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe('1');
 		expect(opts.env.CLAUDE_CONFIG_DIR).toContain('canon-chat-config-');
 		expect(opts.cwd).toContain('canon-chat-cwd-');
 		expect(opts.mcpServers.archive.name).toBe('archive');
+		expect(opts.mcpServers.depot).toBeUndefined();
+	});
+
+	it('serveur « depot » seulement avec un dépôt joint', async () => {
+		let opts: any;
+		const query: QueryFn = async function* ({ options }) {
+			opts = options;
+			yield ok;
+		};
+		await collecter(repondre({ message: 'x', depotId: '20261203-101010-abcdef' }, { db, query, env: ENV_JETON }));
+		expect(opts.mcpServers.depot.name).toBe('depot');
+		await collecter(repondre({ message: 'x', depotId: '../etc' }, { db, query, env: ENV_JETON }));
+		expect(opts.mcpServers.depot).toBeUndefined();
 	});
 
 	it('échec d’authentification avec le jeton et une clé présente : un second appel avec la clé', async () => {
@@ -131,7 +146,7 @@ describe('moteur du chat', () => {
 	});
 
 	it('CANON_CHAT_FAUX : répond sans identifiants ; « ajoute » écrit une personne, relayée en modification', async () => {
-		const env = { CANON_CHAT_FAUX: '1', PATH: '/bin' } as NodeJS.ProcessEnv;
+		const env = { CANON_CHAT_FAUX: '1', PATH: '/bin', CANON_SESSION_SECRET: 'secret-de-test' } as NodeJS.ProcessEnv;
 		const simple = await collecter(repondre({ message: 'bonjour' }, { db, env }));
 		expect(simple.map((e) => e.type)).toEqual(['texte', 'fin']);
 		const ev = await collecter(repondre({ message: 'ajoute Zoé Testeur', nom: 'Marie' }, { db, env }));
@@ -139,11 +154,27 @@ describe('moteur du chat', () => {
 		const m = ev.find((e) => e.type === 'modification') as any;
 		expect(m.logIds.length).toBeGreaterThanOrEqual(1);
 		expect(m.resume).toMatch(/Zoé/);
+		expect(m.jeton).toBe(jetonGroupe(m.logIds, 'secret-de-test'));
 		expect((await db.select().from(persons)).some((p) => p.given === 'Zoé')).toBe(true);
 	});
 });
 
-describe('canUseTool', () => {
+describe('canUseTool et garde PreToolUse', () => {
+	const opt = { signal: new AbortController().signal } as never;
+	it('seuls les outils archive et depot passent ; Read, Bash, Write… sont refusés', async () => {
+		const c = creerCanUseTool();
+		for (const nom of ['mcp__archive__lire_personne', 'mcp__depot__lire_fichier']) expect((await c(nom, {}, opt))?.behavior).toBe('allow');
+		for (const nom of ['Read', 'Bash', 'Write', 'Edit', 'WebFetch', 'Glob', 'mcp__autre__x']) expect((await c(nom, { file_path: '/etc/passwd' }, opt))?.behavior).toBe('deny');
+	});
+	it('le crochet PreToolUse applique la même liste blanche', async () => {
+		const appel = (tool_name: string) => gardePreToolUse({ hook_event_name: 'PreToolUse', tool_name, tool_input: {} } as never, undefined, { signal: new AbortController().signal });
+		expect(await appel('mcp__depot__lire_fichier')).toEqual({});
+		expect(await appel('Read')).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
+		expect(await appel('Bash')).toMatchObject({ hookSpecificOutput: { permissionDecision: 'deny' } });
+	});
+});
+
+describe('garde de chemin', () => {
 	let racine: string;
 	let depot: string;
 	let dehors: string;
@@ -156,32 +187,19 @@ describe('canUseTool', () => {
 		await writeFile(dehors, 'secret');
 	});
 	afterAll(async () => {});
-	const opt = { signal: new AbortController().signal } as never;
-	const lire = (c: ReturnType<typeof creerCanUseTool>, p: string) => c('Read', { file_path: p }, opt);
-
-	it('autorise Read dans le dossier du dépôt, les outils du site', async () => {
-		const c = creerCanUseTool(depot);
-		expect((await lire(c, join(depot, 'lettre.txt')))?.behavior).toBe('allow');
-		expect((await c('mcp__archive__lire_personne', {}, opt))?.behavior).toBe('allow');
-		await rm(racine, { recursive: true, force: true });
-	});
-
-	it('refuse Bash, Write, et Read hors dépôt (.., absolu, lien, sans dépôt)', async () => {
-		const c = creerCanUseTool(depot);
-		for (const nom of ['Bash', 'Write', 'Edit', 'WebFetch']) expect((await c(nom, { command: 'ls', file_path: join(depot, 'x') }, opt))?.behavior).toBe('deny');
-		expect((await lire(c, dehors))?.behavior).toBe('deny');
-		expect((await lire(c, join(depot, '..', '..', 'secret.txt')))?.behavior).toBe('deny');
-		expect((await lire(c, join(depot, '..', 'd1', 'lettre.txt')))?.behavior).toBe('allow'); // normalisé : reste dans le dépôt
-		expect((await lire(c, '/etc/passwd'))?.behavior).toBe('deny');
-		expect((await lire(c, 'lettre.txt'))?.behavior).toBe('deny');
-		expect((await lire(creerCanUseTool(null), join(depot, 'lettre.txt')))?.behavior).toBe('deny');
+	it('refuse .., chemin absolu extérieur, relatif, lien ; accepte le fichier du dépôt', async () => {
+		expect(await dansLeDossier(depot, join(depot, 'lettre.txt'))).toBe(true);
+		expect(await dansLeDossier(depot, dehors)).toBe(false);
+		expect(await dansLeDossier(depot, join(depot, '..', '..', 'secret.txt'))).toBe(false);
+		expect(await dansLeDossier(depot, '/etc/passwd')).toBe(false);
+		expect(await dansLeDossier(depot, 'lettre.txt')).toBe(false);
 		let lien = true;
 		try {
 			await symlink(dehors, join(depot, 'lien.txt'), 'file');
 		} catch {
 			lien = false; // Windows sans droit de créer des liens
 		}
-		if (lien) expect((await lire(c, join(depot, 'lien.txt')))?.behavior).toBe('deny');
+		if (lien) expect(await dansLeDossier(depot, join(depot, 'lien.txt'))).toBe(false);
 		await rm(racine, { recursive: true, force: true });
 	});
 });

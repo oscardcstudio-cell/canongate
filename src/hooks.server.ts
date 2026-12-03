@@ -2,6 +2,9 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { isValidSession, SESSION_COOKIE } from './lib/server/auth/session';
 import { bearerValide } from './lib/server/depot/acces';
 import { estRouteTus, serveurTus } from './lib/server/depot/tus';
+import { avertirChatFaux } from './lib/server/chat/securite';
+
+avertirChatFaux();
 
 /** Pages ouvertes même porte fermée : la porte, la sonde de santé, robots.txt. */
 const PUBLIC = new Set(['/connexion', '/health', '/robots.txt']);

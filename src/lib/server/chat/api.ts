@@ -1,22 +1,66 @@
 import type { Db } from '../db/client';
+import { idDepotValide, lireDepot } from '../depot/store';
 import { annulerGroupe } from './annuler';
+import { controleurChat, MESSAGE_DEJA_EN_COURS, MESSAGE_OCCUPE, type creerControleur } from './concurrence';
 import { limiteChat, MESSAGE_LIMITE, type creerLimiteur } from './limite';
 import { chatBranche, NON_BRANCHE, repondre, type Deps } from './moteur';
+import { cleIp, jetonValide } from './securite';
 
 type Limiteur = ReturnType<typeof creerLimiteur>;
+type Controleur = ReturnType<typeof creerControleur>;
 const json = (corps: unknown, status: number) => Response.json(corps, { status, headers: { 'cache-control': 'no-store' } });
 const sse = (e: { type: string }) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`;
 
 export const MESSAGE_MAX = 4000;
+export const CORPS_MAX = 16 * 1024;
+export const DUREE_MAX_MS = 120_000;
+const TROP_LONG = { erreur: 'corps_trop_gros', message: 'La demande est trop volumineuse.' };
 
-/** Corps de `POST /api/chat` : valide, vérifie les identifiants et la limite, puis relaie le flux SSE. */
+/** Lit le corps JSON d'une requête : refus au-delà de `max` octets (annoncés ou réellement lus), avant tout JSON.parse. */
+export async function lireCorps(request: Request, max = CORPS_MAX): Promise<{ corps: unknown } | { reponse: Response }> {
+	const annonce = Number(request.headers.get('content-length'));
+	if (Number.isFinite(annonce) && annonce > max) return { reponse: json(TROP_LONG, 413) };
+	const lecteur = request.body?.getReader();
+	if (!lecteur) return { reponse: json({ erreur: 'corps_invalide' }, 400) };
+	const morceaux: Uint8Array[] = [];
+	let total = 0;
+	for (;;) {
+		const { done, value } = await lecteur.read();
+		if (done) break;
+		total += value.byteLength;
+		if (total > max) {
+			void lecteur.cancel().catch(() => {});
+			return { reponse: json(TROP_LONG, 413) };
+		}
+		morceaux.push(value);
+	}
+	try {
+		return { corps: JSON.parse(Buffer.concat(morceaux).toString('utf8')) };
+	} catch {
+		return { reponse: json({ erreur: 'corps_invalide' }, 400) };
+	}
+}
+
+/** Le dépôt joint doit exister, être « nouveau » et porter la clé que le navigateur a générée à sa création. */
+async function depotJoint(depotId: unknown, depotCle: unknown): Promise<{ id?: string; note?: string }> {
+	if (depotId === undefined || depotId === null || depotId === '') return {};
+	const ignore = { note: "Le dépôt n'a pas pu être joint à cette conversation ; je continue sans lui." };
+	if (typeof depotId !== 'string' || !idDepotValide(depotId) || typeof depotCle !== 'string' || !depotCle) return ignore;
+	const d = await lireDepot(depotId);
+	if (!d || !d.cle || d.cle !== depotCle || d.statut !== 'nouveau') return ignore;
+	return { id: depotId };
+}
+
+/** Corps de `POST /api/chat` : valide, vérifie identifiants, limite et concurrence, puis relaie le flux SSE. */
 export async function traiterChat(opts: {
 	corps: unknown;
 	ip: string;
 	db: Db;
 	limiteur?: Limiteur;
+	controleur?: Controleur;
 	deps?: Partial<Deps>;
 	signal?: AbortSignal;
+	dureeMaxMs?: number;
 }): Promise<Response> {
 	const c = (opts.corps ?? {}) as Record<string, unknown>;
 	const message = typeof c.message === 'string' ? c.message.trim() : '';
@@ -24,21 +68,55 @@ export async function traiterChat(opts: {
 	if (message.length > MESSAGE_MAX) return json({ erreur: 'message_trop_long', message: `Le message est trop long (${MESSAGE_MAX} caractères au plus).` }, 400);
 	const nom = typeof c.nom === 'string' ? c.nom.trim().slice(0, 80) : undefined;
 	const conversation = typeof c.conversation === 'string' ? c.conversation.slice(0, 80) : undefined;
-	const depotId = typeof c.depotId === 'string' ? c.depotId : undefined;
 
 	const env = opts.deps?.env ?? process.env;
 	if (!chatBranche(env)) return json({ erreur: 'non_branche', message: NON_BRANCHE }, 503);
-	if (!(opts.limiteur ?? limiteChat).essayer(opts.ip)) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 
+	const cle = cleIp(opts.ip);
+	const prise = (opts.controleur ?? controleurChat).acquerir(cle, conversation);
+	if (!prise.ok) return prise.raison === 'occupe' ? json({ erreur: 'occupe', message: MESSAGE_OCCUPE }, 503) : json({ erreur: 'deja_en_cours', message: MESSAGE_DEJA_EN_COURS }, 429);
+	if (!(opts.limiteur ?? limiteChat).essayer(cle)) {
+		prise.liberer();
+		return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
+	}
+
+	let depot: Awaited<ReturnType<typeof depotJoint>>;
+	try {
+		depot = await depotJoint(c.depotId, c.depotCle);
+	} catch {
+		prise.liberer();
+		throw new Error('lecture du dépôt');
+	}
+
+	const delai = AbortSignal.timeout(opts.dureeMaxMs ?? DUREE_MAX_MS);
+	const signal = opts.signal ? AbortSignal.any([opts.signal, delai]) : delai;
 	const encodeur = new TextEncoder();
+	const envoyer = (ctrl: ReadableStreamDefaultController<Uint8Array>, e: { type: string; [k: string]: unknown }) => {
+		try {
+			ctrl.enqueue(encodeur.encode(sse(e)));
+		} catch {
+			/* client parti */
+		}
+	};
 	const flux = new ReadableStream<Uint8Array>({
-		async start(controller) {
+		async start(ctrl) {
 			try {
-				for await (const e of repondre({ message, nom, conversation, depotId }, { db: opts.db, signal: opts.signal, ...opts.deps })) controller.enqueue(encodeur.encode(sse(e)));
+				if (depot.note) envoyer(ctrl, { type: 'note', message: depot.note });
+				for await (const e of repondre({ message, nom, conversation, depotId: depot.id }, { db: opts.db, ...opts.deps, signal })) envoyer(ctrl, e);
+				if (delai.aborted && !opts.signal?.aborted) envoyer(ctrl, { type: 'erreur', message: 'La réponse a pris trop de temps, réessayez avec une question plus courte.' });
 			} catch {
-				controller.enqueue(encodeur.encode(sse({ type: 'erreur', message: 'Le chat ne répond pas pour le moment, réessayez dans un moment.' } as never)));
+				envoyer(ctrl, { type: 'erreur', message: 'Le chat ne répond pas pour le moment, réessayez dans un moment.' });
+			} finally {
+				prise.liberer();
+				try {
+					ctrl.close();
+				} catch {
+					/* déjà fermé */
+				}
 			}
-			controller.close();
+		},
+		cancel() {
+			prise.liberer();
 		}
 	});
 	return new Response(flux, {
@@ -46,12 +124,16 @@ export async function traiterChat(opts: {
 	});
 }
 
-/** Corps de `POST /api/journal/annuler` : `{ logIds, nom? }`. */
-export async function traiterAnnulation(corps: unknown, db: Db): Promise<Response> {
+/** Corps de `POST /api/journal/annuler` : `{ logIds, jeton, nom? }`, le jeton venant de l'événement `modification`. */
+export async function traiterAnnulation(corps: unknown, db: Db, opts: { ip?: string; limiteur?: Limiteur; secret?: string } = {}): Promise<Response> {
+	const secret = opts.secret ?? process.env.CANON_SESSION_SECRET;
+	if (!secret) return json({ erreur: 'non_branche', message: "L'annulation n'est pas encore branchée." }, 503);
 	const c = (corps ?? {}) as Record<string, unknown>;
 	const ids = c.logIds;
 	if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50 || !ids.every((x) => Number.isSafeInteger(x) && (x as number) > 0))
 		return json({ erreur: 'corps_invalide' }, 400);
+	if (!(opts.limiteur ?? limiteChat).essayer(cleIp(opts.ip ?? 'inconnue'))) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
+	if (!jetonValide(ids as number[], c.jeton, secret)) return json({ erreur: 'jeton_invalide', message: "Cette annulation n'est pas valable." }, 403);
 	const nom = typeof c.nom === 'string' && c.nom.trim() ? c.nom.trim().slice(0, 80) : 'Anonyme';
 	return json(await annulerGroupe(db, ids as number[], nom), 200);
 }

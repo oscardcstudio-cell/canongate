@@ -1,15 +1,11 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getDb } from '../../../../lib/server/db/client';
-import { traiterAnnulation } from '../../../../lib/server/chat/api';
+import { lireCorps, traiterAnnulation } from '../../../../lib/server/chat/api';
 
-export const POST: RequestHandler = async ({ request, locals }) => {
+export const POST: RequestHandler = async ({ request, locals, getClientAddress }) => {
 	if (!locals.session) return json({ erreur: 'non_autorise' }, { status: 401 });
-	let corps: unknown;
-	try {
-		corps = await request.json();
-	} catch {
-		return json({ erreur: 'corps_invalide' }, { status: 400 });
-	}
-	return traiterAnnulation(corps, await getDb());
+	const lu = await lireCorps(request);
+	if ('reponse' in lu) return lu.reponse;
+	return traiterAnnulation(lu.corps, await getDb(), { ip: getClientAddress() });
 };
