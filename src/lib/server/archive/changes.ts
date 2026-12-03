@@ -198,9 +198,21 @@ export async function undoChange(
 			undoOf: orig.id
 		});
 		await tx.update(changeLog).set({ undoneAt: new Date() }).where(eq(changeLog.id, logId));
-		// Annuler une annulation (refaire) remet le changement d'origine en vigueur.
-		if (orig.undoOf !== null)
-			await tx.update(changeLog).set({ undoneAt: null }).where(eq(changeLog.id, orig.undoOf));
+		// Une annulation est en vigueur exactement quand sa cible est annulée : la
+		// bascule se propage le long de la chaîne undo_of, en alternant.
+		let cur = orig;
+		let live = false; // en vigueur ? (état de `cur`, puis de `next`) ; `orig` vient d'être annulée
+		while (cur.undoOf !== null) {
+			live = !live;
+			const [next] = await tx.select().from(changeLog).where(eq(changeLog.id, cur.undoOf));
+			if (!next) break;
+			// `next` est en vigueur exactement quand `cur` est annulé.
+			await tx
+				.update(changeLog)
+				.set({ undoneAt: live ? null : new Date() })
+				.where(eq(changeLog.id, next.id));
+			cur = next;
+		}
 		return { ok: true } as const;
 	});
 }

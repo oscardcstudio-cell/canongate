@@ -180,6 +180,63 @@ describe('undoChange', () => {
 		expect(await given(db)).toBe('Jean');
 	});
 
+	it('troisième niveau : annuler l’annulation de l’annulation laisse le changement d’origine annulé', async () => {
+		const db = await seed();
+		const upd = (given: string) =>
+			applyChange(
+				db,
+				{ table: 'persons', rowId: 'pierre', op: 'update', values: { given } },
+				'oscar',
+				'form'
+			);
+		const c1 = await upd('Pierre-Jean');
+		const c2 = await upd('Jean');
+		await undoChange(db, c2.logId, 'oscar'); // U2
+		const latest = async () => {
+			const logs = await db.select().from(changeLog).orderBy(asc(changeLog.id));
+			return logs[logs.length - 1];
+		};
+		await undoChange(db, (await latest()).id, 'oscar'); // U3
+		await undoChange(db, (await latest()).id, 'oscar'); // U4
+		expect(await given(db)).toBe('Pierre-Jean');
+		const [row2] = await db.select().from(changeLog).where(eq(changeLog.id, c2.logId));
+		expect(row2.undoneAt).not.toBeNull();
+		expect(await undoChange(db, c2.logId, 'oscar')).toEqual({ ok: false, reason: 'already_undone' });
+		expect(await undoChange(db, c1.logId, 'oscar')).toEqual({ ok: true });
+		expect(await given(db)).toBe('Pierre');
+	});
+
+	it('profondeur 5 : undone_at reste cohérent avec la valeur de la fiche à chaque bascule', async () => {
+		const db = await seed();
+		const upd = (given: string) =>
+			applyChange(
+				db,
+				{ table: 'persons', rowId: 'pierre', op: 'update', values: { given } },
+				'oscar',
+				'form'
+			);
+		await upd('Pierre-Jean');
+		const c2 = await upd('Jean');
+		let target = c2.logId;
+		for (let depth = 1; depth <= 5; depth++) {
+			expect(await undoChange(db, target, 'oscar')).toEqual({ ok: true });
+			const logs = await db.select().from(changeLog).orderBy(asc(changeLog.id));
+			const latest = logs[logs.length - 1];
+			target = latest.id;
+			expect(await given(db)).toBe(depth % 2 === 1 ? 'Pierre-Jean' : 'Jean');
+			// le changement 2 est annulé exactement quand sa valeur n'est pas appliquée
+			const c2row = logs.find((l) => l.id === c2.logId)!;
+			expect(c2row.undoneAt !== null).toBe(depth % 2 === 1);
+			// invariant : une annulation est en vigueur exactement quand sa cible est annulée
+			const byId = new Map(logs.map((l) => [l.id, l]));
+			for (const l of logs) {
+				if (l.undoOf === null) continue;
+				expect(l.undoneAt === null).toBe(byId.get(l.undoOf)!.undoneAt !== null);
+			}
+			expect(latest.undoneAt).toBeNull();
+		}
+	});
+
 	it('marque les lignes d’annulation par undo_of', async () => {
 		const db = await seed();
 		const c1 = await applyChange(
