@@ -7,7 +7,7 @@ test('chaque document s’ouvre et montre son aperçu', async ({ page }) => {
 	const erreurs: string[] = [];
 	page.on('pageerror', (e) => erreurs.push(String(e)));
 	await page.goto('/maquette/#/documents');
-	await expect(page.locator('tr[data-doc]')).toHaveCount(5);
+	await expect(page.locator('tr[data-doc]')).toHaveCount(8);
 	await expect(page.locator('tr[data-doc="d6"]')).toHaveCount(0);
 
 	// la ligne entière (ici la cellule de l'état) ouvre le document
