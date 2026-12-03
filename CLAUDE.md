@@ -35,3 +35,5 @@ Quand Oscar dit « traite les dépôts » :
 ## Mise en ligne
 - adapter-node suppose https sans `ORIGIN` : sur Railway, définir `ORIGIN=https://canongate-production.up.railway.app`, sinon les POST de connexion reçoivent un 403 (contrôle anti-CSRF).
 - Dépôts : `BODY_SIZE_LIMIT=Infinity` (adapter-node refuse sinon les morceaux de 8 Mo), `CANON_ADMIN_TOKEN`, et `CANON_INBOX_DIR` sur le volume persistant (défaut `data/private/inbox`).
+- Image : `Dockerfile` (Node 24, `railway.json` builder DOCKERFILE, sonde `/health` = `{"ok":true,"db":true}`). Avec `DATABASE_URL`, les migrations `drizzle/` sont rejouées au démarrage et la démo importée si la base est vide. `/maquette/` est servie par l'app (dossier `maquette/`, ou `CANON_MAQUETTE_DIR`) ; `maquette-server/` reste en secours.
+- Garde-fou public : `node scripts/check-public.mjs` (CI + hook `.githooks/pre-push`, activé par `npm install`), avec `CANON_PRIVATE_NAMES` (liste séparée par des virgules, en local et en secret GitHub).

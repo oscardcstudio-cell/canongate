@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run test:scripts
+      - name: Garde-fou du dépôt public
+        run: node scripts/check-public.mjs
+        env:
+          CANON_PRIVATE_NAMES: ${{ secrets.CANON_PRIVATE_NAMES }}

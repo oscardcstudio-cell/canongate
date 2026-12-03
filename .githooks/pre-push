@@ -1,0 +1,3 @@
+#!/bin/sh
+# Garde-fou du dépôt public : rien de privé ne part (CANON_PRIVATE_NAMES : liste locale, voir CLAUDE.md).
+exec node scripts/check-public.mjs

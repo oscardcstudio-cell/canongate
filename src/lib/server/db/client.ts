@@ -11,7 +11,7 @@ let instance: Promise<Db> | undefined;
 
 /**
  * Connexion paresseuse : rien ne se connecte à l'import.
- * Avec `DATABASE_URL` : Postgres. Sans : base PGlite locale (`data/private/dev-db`, ou
+ * Avec `DATABASE_URL` : Postgres (migrée, remplie avec la démo si vide). Sans : base PGlite locale (`data/private/dev-db`, ou
  * `CANON_DEV_DB_DIR`), migrée, et remplie avec le jeu de démo si elle est vide.
  */
 export function getDb(): Promise<Db> {
@@ -24,8 +24,24 @@ export function getDb(): Promise<Db> {
 
 async function open(): Promise<Db> {
 	const url = process.env.DATABASE_URL;
-	if (url) return drizzle(url, { schema }) as unknown as Db;
+	if (url) return openPostgres(url);
 	return openLocal();
+}
+
+/** Production : migrations de `drizzle/` rejouées au démarrage (idempotent), démo importée si la base est vide. */
+async function openPostgres(url: string): Promise<Db> {
+	const [{ migrate }, { importDemo }, { loadCanonData }] = await Promise.all([
+		import('drizzle-orm/node-postgres/migrator'),
+		import('../import/demo'),
+		import('../import/load-canon-data')
+	]);
+	const db = drizzle(url, { schema }) as unknown as Db;
+	await migrate(db as never, {
+		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
+	});
+	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
+		await importDemo(db, loadCanonData());
+	return db;
 }
 
 async function openLocal(): Promise<Db> {
