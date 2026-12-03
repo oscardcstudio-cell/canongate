@@ -18,6 +18,10 @@ Succès : la famille s'en sert sans qu'Oscar l'y pousse ; le père ajoute des é
 - Archives : dépôt de documents (glisser-déposer, photo depuis le téléphone), classement par personne / lieu / date, file de validation.
 - Chat « Demander à l'archive » : questions, ajouts, corrections, avec chaque modification visible et annulable.
 
+## Dépôt de la famille (demande d'Oscar, 2026-12-03)
+
+Un bouton « Déposer » dans l'en-tête de chaque page : nom (retenu d'une visite à l'autre, il dit d'où vient la source), une note, des fichiers de toute taille (photos, scans, vidéos, sons), envoi qui reprend après une coupure. Tout arrive dans une boîte de réception ; rien n'entre dans l'archive tant que le CLI d'Oscar ne l'a pas traité depuis son ordinateur (téléchargement, lecture, transcription, propositions de faits, rattachement aux fiches, source = « dépôt de <nom>, <date> »).
+
 ## Propositions au-delà des exemples d'Oscar
 
 - **Ce qu'on ne sait pas** : chaque fiche affiche ses trous (« date de mariage inconnue », « aucune photo ») ; la page d'accueil liste les plus importants comme appels à témoignage pour la famille.
