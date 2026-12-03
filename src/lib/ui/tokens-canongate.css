@@ -112,8 +112,9 @@
 
 /* dépôt de la famille */
 @layer tokens {
+  @media (max-width: 640px) { :root { --cg-deposer-l: 144px; } } /* bouton plus étroit sur téléphone */
   :root {
-    --cg-deposer-l: 132px;     /* place gardée à droite de l'en-tête pour le bouton « Déposer » */
+    --cg-deposer-l: 160px;     /* largeur du bouton « Déposer » (159 px mesurés) : place gardée à droite de l'en-tête */
     --cg-barre-h: 8px;         /* barre de progression d'un fichier */
     --cg-corps-depot: 20px;    /* champs du dépôt : plus gros que le corps */
   }

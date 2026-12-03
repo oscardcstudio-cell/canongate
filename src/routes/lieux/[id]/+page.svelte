@@ -11,7 +11,7 @@
 
 <Tete />
 <article class="ui-page cg-fiche cg-fiche-lieu">
-	<nav class="cg-fil" aria-label="Retour"><a href="/">← Retour à l’accueil</a></nav>
+	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
 	<header class="cg-fiche-tete">
 		{#if f.kind}<p class="ui-label">{f.kind}</p>{/if}
 		<h1 class="cg-display cg-display--fiche">{f.name}</h1>

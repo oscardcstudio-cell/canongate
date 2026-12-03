@@ -37,8 +37,8 @@ test.describe('boîte de réception : accès', () => {
 test.describe('dépôt de la famille', () => {
 	test.beforeEach(async ({ context }) => connecter(context));
 
-	test('le bouton « Déposer » est dans l’en-tête de l’accueil et d’une fiche', async ({ page }) => {
-		for (const chemin of ['/', '/personnes/andre']) {
+	test('le bouton « Déposer » est dans l’en-tête de l’archive et d’une fiche', async ({ page }) => {
+		for (const chemin of ['/archive', '/personnes/andre']) {
 			await page.goto(chemin);
 			const bouton = page.getByRole('link', { name: 'Déposer' });
 			await expect(bouton).toBeVisible();

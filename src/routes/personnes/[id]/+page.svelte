@@ -18,7 +18,7 @@
 
 <Tete />
 <article class="ui-page cg-fiche">
-	<nav class="cg-fil" aria-label="Retour"><a href="/">← Retour à l’accueil</a></nav>
+	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
 	<header class="cg-fiche-tete">
 		<p class="ui-label">Génération {romain(f.generation)}</p>
 		<h1 class="cg-display cg-display--fiche">{f.given}{#if f.surname}<span>{f.surname}</span>{/if}</h1>

@@ -68,9 +68,23 @@ test.describe('avec session', () => {
 		await expect(habitants.locator('li', { hasText: 'Henri' })).toContainText('1775 – 1854');
 	});
 
-	test('accueil : personnes, lieux, lien vers la maquette', async ({ page }) => {
-		await page.goto('/');
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('de Canongettes de Canecaude');
+	test('mobile 390 px : aucun défilement horizontal, titre et « Déposer » séparés', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		for (const chemin of ['/archive', '/personnes/andre', '/deposer']) {
+			await page.goto(chemin);
+			const [sw, cw] = await page.evaluate(() => [document.scrollingElement!.scrollWidth, document.scrollingElement!.clientWidth]);
+			expect(sw, chemin).toBeLessThanOrEqual(cw);
+			if (chemin === '/deposer') continue;
+			const marque = (await page.locator('.ui-marque').boundingBox())!;
+			const bouton = (await page.locator('.cg-deposer-btn').boundingBox())!;
+			// la marque s'arrête au moins un espacement (16 px) avant le bouton
+			expect(bouton.x - (marque.x + marque.width), chemin).toBeGreaterThanOrEqual(16);
+		}
+	});
+
+	test('archive : personnes, lieux, lien vers la maquette', async ({ page }) => {
+		await page.goto('/archive');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('L’archive');
 		await expect(page.getByRole('link', { name: /André/ }).first()).toHaveAttribute('href', '/personnes/andre');
 		await expect(page.getByRole('link', { name: /Bongenoult/ })).toHaveAttribute('href', '/lieux/bongenoult');
 		await expect(page.getByRole('link', { name: 'Voir la maquette interactive' })).toHaveAttribute('href', '/maquette/');

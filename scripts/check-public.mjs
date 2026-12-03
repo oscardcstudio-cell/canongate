@@ -11,11 +11,16 @@ const estPrive = (segments) =>
 // Binaire = un octet nul dans les 8 premiers Ko.
 const estBinaire = (buf) => buf.subarray(0, 8192).includes(0);
 
+const echapper = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, (c) => '\\' + c);
+
 export function verifier(racine, noms = process.env.CANON_PRIVATE_NAMES ?? '') {
-	const liste = noms
+	// Mot entier : ni lettre ni chiffre juste avant ou après (un nom court ne correspond pas au milieu d'un autre mot).
+	const motifs = noms
 		.split(',')
-		.map((n) => n.trim().toLowerCase())
-		.filter(Boolean);
+		.map((n) => n.trim())
+		.filter(Boolean)
+		.map((n) => new RegExp(`(?<![\\p{L}\\p{N}])${echapper(n)}(?![\\p{L}\\p{N}])`, 'iu'));
+	const liste = motifs;
 	const fichiers = execFileSync('git', ['-c', 'core.quotepath=off', 'ls-files', '-z'], {
 		cwd: racine,
 		encoding: 'utf8',
@@ -31,7 +36,7 @@ export function verifier(racine, noms = process.env.CANON_PRIVATE_NAMES ?? '') {
 			continue;
 		}
 		if (!liste.length) continue;
-		if (liste.some((n) => bas.includes(n))) {
+		if (liste.some((m) => m.test(f))) {
 			erreurs.push(`${f} : le nom du fichier contient un nom de la liste privée.`);
 			continue;
 		}
@@ -42,8 +47,8 @@ export function verifier(racine, noms = process.env.CANON_PRIVATE_NAMES ?? '') {
 			continue; // fichier supprimé du disque mais encore suivi
 		}
 		if (estBinaire(buf)) continue;
-		const texte = buf.toString('utf8').toLowerCase();
-		if (liste.some((n) => texte.includes(n))) erreurs.push(`${f} : contient un nom de la liste privée.`);
+		const texte = buf.toString('utf8');
+		if (liste.some((m) => m.test(texte))) erreurs.push(`${f} : contient un nom de la liste privée.`);
 	}
 	return erreurs;
 }

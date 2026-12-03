@@ -23,3 +23,9 @@ test('sans cookie : un dépôt passe, la boîte reste fermée', async ({ page, r
 	await expect(page.getByText('Merci, c’est bien arrivé')).toBeVisible();
 	expect((await request.get('/api/inbox')).status()).toBe(401);
 });
+
+test('l’accueil renvoie à la maquette (302)', async ({ request }) => {
+	const r = await request.get('/', { maxRedirects: 0 });
+	expect(r.status()).toBe(302);
+	expect(r.headers()['location']).toBe('/maquette/');
+});

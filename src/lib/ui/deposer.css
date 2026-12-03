@@ -5,12 +5,11 @@
   z-index: calc(var(--z-tete) + 1); gap: var(--s2);
 }
 .cg-deposer-btn .cg-ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
-/* l'en-tête laisse la place au bouton, la marque passe sur deux lignes plutôt que de passer dessous */
-.ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l)); }
-.ui-tete .ui-marque { white-space: normal; line-height: var(--lh-tight); }
+/* l'en-tête laisse la place au bouton plus un espace (--s4) ; la marque passe sur deux lignes, jamais dessous */
+.ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l) + var(--s4)); }
+.ui-tete .ui-marque { white-space: normal; line-height: var(--lh-tight); min-width: 0; }
 @media (max-width: 640px) {
   .cg-deposer-btn { padding: 0 var(--s4); }
-  .ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l) - var(--s4)); }
 }
 
 .cg-corriger {

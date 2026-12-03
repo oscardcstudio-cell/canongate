@@ -5,13 +5,13 @@
 	let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>de Canongettes de Canecaude</title></svelte:head>
+<svelte:head><title>L’archive</title></svelte:head>
 
 <Tete />
 <main class="ui-page cg-fiche">
 	<header class="cg-fiche-tete">
 		<p class="ui-label">Archive de la famille</p>
-		<h1 class="cg-display cg-display--fiche">de Canongettes de Canecaude</h1>
+		<h1 class="cg-display cg-display--fiche">L’archive</h1>
 		<a class="ui-btn ui-btn--2" href="/maquette/">Voir la maquette interactive</a>
 	</header>
 

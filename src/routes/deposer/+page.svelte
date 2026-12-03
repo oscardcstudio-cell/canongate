@@ -219,7 +219,7 @@
 			<h2>Merci, c’est bien arrivé</h2>
 			<p class="cg-lecture">Oscar le lira et le rangera dans l’archive. Rien n’est publié sans lui.</p>
 			<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>
-			<a class="cg-corriger" href="/">Retour à l’accueil</a>
+			<a class="cg-corriger" href="/maquette/">Retour à l’accueil</a>
 		</div>
 	{:else}
 		<header class="cg-fiche-tete">

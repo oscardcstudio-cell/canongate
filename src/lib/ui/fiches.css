@@ -98,6 +98,9 @@ main { outline: none; }
   .cg-fiche-grille, .cg-fiche-grille--egal, .cg-lieu-grille { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
+  /* liste de l'archive : la génération passe sous le nom, jamais hors écran */
+  .cg-fiche-grille--egal .ui-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cg-fiche-grille--egal .ui-ligne-valeur { text-align: left; white-space: normal; }
   .cg-inconnus li { grid-template-columns: auto minmax(0, 1fr); }
   .cg-chrono .ui-ligne { grid-template-columns: minmax(0, 1fr) auto; }
   .cg-chrono .cg-chrono-an { grid-column: 1 / -1; }
