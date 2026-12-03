@@ -16,12 +16,19 @@ beforeEach(async () => {
 });
 
 describe('importDemo', () => {
-	it('importe 13 personnes, 8 lieux, 13 événements, statuts conservés', async () => {
+	it('importe 13 personnes, 8 lieux, 13 événements narratifs + 6 naissances/décès, statuts conservés', async () => {
 		const r = await importDemo(db, canonData);
-		expect([r.persons, r.places, r.events]).toEqual([13, 8, 13]);
+		expect([r.persons, r.places, r.events]).toEqual([13, 8, 19]);
 		expect(await db.select().from(persons)).toHaveLength(13);
 		const byId = Object.fromEntries((await db.select().from(events)).map((e) => [e.id, e.status]));
 		expect(byId.e1813).toBe('deduction');
+		expect(await db.select().from(events)).toHaveLength(19);
+		const [dAndre] = await db.select().from(events).where(eq(events.id, 'deces-andre'));
+		expect(dAndre.status).toBe('non_verifie');
+		expect(dAndre.date).toEqual({ kind: 'exact', from: '1801-02-22' });
+		expect(dAndre.placeId).toBe('beauvais');
+		const [nAndre] = await db.select().from(events).where(eq(events.id, 'naissance-andre'));
+		expect([nAndre.status, nAndre.date]).toEqual(['fait', { kind: 'exact', from: '1730' }]);
 		expect(byId.e1218).toBe('non_verifie');
 		const [pierre1] = await db.select().from(filiations).where(eq(filiations.childId, 'pierre1'));
 		expect(pierre1.status).toBe('deduction');

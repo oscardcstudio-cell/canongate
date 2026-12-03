@@ -6,7 +6,7 @@ import type { ImportReport } from './report';
 
 export type { ImportReport };
 
-type Birth = { annee?: number; statut?: FactStatus } | null;
+type Birth = { annee?: number; date?: string; lieu?: string; statut?: FactStatus } | null;
 
 /** Forme de `window.CANON_DATA` (maquette/data.js). */
 export type CanonData = {
@@ -121,6 +121,29 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 			});
 		factSources.push(['events', e.id, e.source ? [e.source] : []]);
 	}
+
+	for (const p of data.persons)
+		for (const [kind, b, label] of [
+			['naissance', p.naissance, 'Naissance'],
+			['deces', p.deces, 'Décès']
+		] as const) {
+			const when = b?.date ?? (b?.annee !== undefined ? String(b.annee) : undefined);
+			if (!b || !when) continue;
+			const id = `${kind}-${p.id}`;
+			await write('events', id, {
+				kind,
+				date: { kind: 'exact', from: when } satisfies FuzzyDate,
+				placeId: b.lieu ?? null,
+				title: `${label} de ${p.prenom}`,
+				status: b.statut ?? 'fait'
+			});
+			report.events++;
+			await write('event_persons', `${id}|${p.id}|sujet`, {
+				eventId: id,
+				personId: p.id,
+				role: 'sujet'
+			});
+		}
 
 	let n = 0;
 	for (const r of data.residences)
