@@ -16,3 +16,6 @@ Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, ca
 
 - [research/famille-sources.md](research/famille-sources.md) — ce que le web public dit de la famille, sourcé.
 - [research/references-design.md](research/references-design.md) — références et bibliothèques.
+
+## Tâches = Beads
+Les tâches restantes vivent dans Beads (`bd ready`, `bd list`), pas dans un fichier de notes. Une tâche finie : `bd close <id>`.
