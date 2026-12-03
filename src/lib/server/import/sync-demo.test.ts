@@ -41,9 +41,9 @@ describe('syncDemo', () => {
 		const nouveauxParents = await db.select().from(filiations).where(eq(filiations.childId, 'pere'));
 		const voulus = canonData.persons.find((p) => p.id === 'pere')!.parents;
 		expect(nouveauxParents.map((f) => f.parentId)).toEqual(expect.arrayContaining(voulus));
-		// jamais de suppression : un ancien parent éventuel reste en base
-		const anciens = ancien.persons.find((p) => p.id === 'pere')!.parents;
-		expect(nouveauxParents.map((f) => f.parentId)).toEqual(expect.arrayContaining(anciens));
+		// l'ancien parent devenu absent de data.js (gen8) disparaît
+		expect(nouveauxParents.map((f) => f.parentId).sort()).toEqual([...voulus].sort());
+		expect(nouveauxParents.map((f) => f.parentId)).not.toContain('gen8');
 		expect((await db.select().from(changeLog)).every((l) => l.origin === 'import')).toBe(true);
 	});
 
@@ -54,7 +54,7 @@ describe('syncDemo', () => {
 		const modifie = structuredClone(canonData);
 		modifie.persons.find((x) => x.id === 'oscar')!.note = 'nouvelle note de data.js';
 		const r = await syncDemo(db, modifie);
-		expect(r).toEqual({ ajoutes: 0, misAJour: 0, ignores: 1 });
+		expect(r).toEqual({ ajoutes: 0, misAJour: 0, ignores: 1, supprimes: 0 });
 		const [apres] = await db.select().from(persons).where(eq(persons.id, 'oscar'));
 		expect(apres.notes).toBe('écrit par le chat');
 		expect(p.id).toBe('oscar');
@@ -74,14 +74,28 @@ describe('syncDemo', () => {
 		await syncDemo(db, canonData);
 		await applyChange(db, { table: 'residences', rowId: 'res-1', op: 'delete' }, 'chat', 'chat');
 		const r = await syncDemo(db, canonData);
-		expect(r).toEqual({ ajoutes: 0, misAJour: 0, ignores: 1 });
+		expect(r).toEqual({ ajoutes: 0, misAJour: 0, ignores: 1, supprimes: 0 });
 		expect(await db.select().from(residences).where(eq(residences.id, 'res-1'))).toHaveLength(0);
+	});
+
+	it('ne supprime jamais un lien ajouté par le chat, ni une personne', async () => {
+		await syncDemo(db, canonData);
+		await applyChange(db, { table: 'filiations', rowId: 'oscar|pere', op: 'insert', values: { parentId: 'oscar', childId: 'pere', kind: 'naturelle', status: 'fait' } }, 'chat', 'chat');
+		const r = await syncDemo(db, canonData);
+		expect(r.supprimes).toBe(0);
+		expect(await db.select().from(filiations).where(eq(filiations.parentId, 'oscar'))).toHaveLength(1);
+		const retire = structuredClone(canonData);
+		retire.persons = retire.persons.filter((p) => p.id !== 'gen8');
+		retire.persons.forEach((p) => (p.parents = p.parents.filter((x) => x !== 'gen8')));
+		retire.residences = retire.residences.filter((x) => x.personne !== 'gen8');
+		await syncDemo(db, retire);
+		expect(await db.select().from(persons).where(eq(persons.id, 'gen8'))).toHaveLength(1);
 	});
 
 	it('est idempotent', async () => {
 		await syncDemo(db, canonData);
 		const journal = (await db.select().from(changeLog)).length;
-		expect(await syncDemo(db, canonData)).toEqual({ ajoutes: 0, misAJour: 0, ignores: 0 });
+		expect(await syncDemo(db, canonData)).toEqual({ ajoutes: 0, misAJour: 0, ignores: 0, supprimes: 0 });
 		expect(await db.select().from(changeLog)).toHaveLength(journal);
 	});
 

@@ -1,4 +1,4 @@
-import { desc } from 'drizzle-orm';
+import { desc, inArray } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { applyChange, TABLES, type Change } from '../archive/changes';
 import { changeLog } from '../db/schema';
@@ -172,6 +172,8 @@ export async function importDemo(db: Db, data: CanonData): Promise<ImportReport>
 }
 
 const SYNC_AUTHOR = 'démo';
+const DEMO_AUTHORS = [AUTHOR, SYNC_AUTHOR];
+const LINK_TABLES = ['filiations', 'unions', 'event_persons', 'residences', 'fact_sources'] as const;
 
 /** Valeur comparable : undefined = null, réels au pas du `real`, clés d'objet triées (jsonb les réordonne). */
 const norm = (v: unknown): string =>
@@ -186,17 +188,18 @@ const norm = (v: unknown): string =>
 /**
  * Aligne la base sur data.js à chaque démarrage, sans rien écraser de ce que des humains ont écrit.
  * Ligne absente : insérée (sauf si un humain l'a supprimée). Ligne présente et différente : mise à jour
- * seulement si sa dernière écriture au journal est un import ; sinon ignorée. Ne supprime jamais.
+ * seulement si sa dernière écriture au journal est un import ; sinon ignorée. Ne supprime que les lignes de liens
+ * (filiations, unions, event_persons, residences, fact_sources) devenues absentes de data.js et jamais touchées par un humain.
  * Une seule transaction ; idempotent.
  */
 export async function syncDemo(
 	db: Db,
 	data: CanonData
-): Promise<{ ajoutes: number; misAJour: number; ignores: number }> {
+): Promise<{ ajoutes: number; misAJour: number; ignores: number; supprimes: number }> {
 	const { rows } = derive(data);
 	return db.transaction(async (tx) => {
 		const t = tx as unknown as Db;
-		const out = { ajoutes: 0, misAJour: 0, ignores: 0 };
+		const out = { ajoutes: 0, misAJour: 0, ignores: 0, supprimes: 0 };
 
 		const lastLog = new Map<string, { origin: string; undoOf: number | null }>();
 		for (const l of await t
@@ -243,6 +246,36 @@ export async function syncDemo(
 			}
 			await applyChange(t, { table: r.table, rowId: r.rowId, op: 'update', values: diff }, SYNC_AUTHOR, 'import');
 			out.misAJour++;
+		}
+
+		// Suppression, tables de liens seulement : ligne absente de data.js dont tout le journal est de la démo
+		// (import par `import-demo` ou `démo`, jamais le chat, un formulaire, une annulation ni un autre import comme GEDCOM).
+		const wanted = new Set(rows.map((r) => `${r.table}|${r.rowId}`));
+		const history = await t
+			.select({
+				table: changeLog.tableName,
+				rowId: changeLog.rowId,
+				origin: changeLog.origin,
+				author: changeLog.author,
+				undoOf: changeLog.undoOf
+			})
+			.from(changeLog)
+			.where(inArray(changeLog.tableName, [...LINK_TABLES]));
+		const pure = new Map<string, boolean>();
+		for (const h of history) {
+			const k = `${h.table}|${h.rowId}`;
+			const demo = h.origin === 'import' && h.undoOf === null && DEMO_AUTHORS.includes(h.author);
+			pure.set(k, (pure.get(k) ?? true) && demo);
+		}
+		for (const name of LINK_TABLES) {
+			const { table, pk } = TABLES[name];
+			for (const row of (await t.select().from(table as never)) as Record<string, unknown>[]) {
+				const rowId = pk.map((k) => String(row[k])).join('|');
+				const k = `${name}|${rowId}`;
+				if (wanted.has(k) || pure.get(k) !== true) continue;
+				await applyChange(t, { table: name, rowId, op: 'delete' }, SYNC_AUTHOR, 'import');
+				out.supprimes++;
+			}
 		}
 		return out;
 	});

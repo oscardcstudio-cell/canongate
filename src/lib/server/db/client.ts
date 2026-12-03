@@ -53,7 +53,7 @@ async function syncDemoAtStart(
 	loadCanonData: typeof import('../import/load-canon-data').loadCanonData
 ) {
 	const r = await syncDemo(db, loadCanonData());
-	console.log(`démo : ${r.ajoutes} ajoutés, ${r.misAJour} mis à jour`);
+	console.log(`démo : ${r.ajoutes} ajoutés, ${r.misAJour} mis à jour, ${r.supprimes} liens retirés`);
 }
 
 async function openLocal(): Promise<Db> {
