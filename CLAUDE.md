@@ -1,0 +1,18 @@
+# CLAUDE.md — canongate
+
+> Hérite de `C:\dev\claude\CLAUDE.md` et `C:\dev\claude\oscardcstudio\CLAUDE.md`.
+
+Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, carte + timeline des déplacements, fiches personnes et lieux, récits des moments marquants, dépôt de documents par la famille, chat pour enrichir l'archive. Design : [docs/superpowers/specs/](docs/superpowers/specs/). Plan : [docs/superpowers/plans/](docs/superpowers/plans/).
+
+## Règles du projet
+
+- **Repo public, données privées.** Le code, la maquette et un jeu de démo historique sourcé sont ici. Les documents déposés, les infos sur les personnes vivantes, l'export de la base ne sont jamais versionnés (`.gitignore` : `data/private/`, `uploads/`). Avant tout push : aucun nom de vivant hors prénom, aucun document de famille.
+- **Chat = CLI Claude Code sur l'abonnement d'Oscar**, lancé côté serveur en ligne (jeton longue durée `claude setup-token`, modèle Sonnet). Oscar est l'utilisateur du CLI ; la famille passe par le site. Si le quota est épuisé ou le CLI échoue, bascule automatique sur l'API payante (convention `project_backend_llm_cli_vs_payant`).
+- **Toute écriture faite par le chat est journalisée et réversible** (historique par fiche, annulation en un clic).
+- **Rien d'inventé dans l'histoire de la famille** : chaque fait porte sa source (document déposé, témoignage daté, URL) ; une déduction est marquée comme telle.
+- **Récits = sélection** : on ne raconte que les moments qui ont un enjeu (rupture, choix, perte, déplacement, trace matérielle). Le reste vit dans les fiches.
+
+## Recherche
+
+- [research/famille-sources.md](research/famille-sources.md) — ce que le web public dit de la famille, sourcé.
+- [research/references-design.md](research/references-design.md) — références et bibliothèques.
