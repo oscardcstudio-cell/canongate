@@ -37,7 +37,10 @@
     --cg-pin: 14px;
     --cg-pin-pas: 36;          /* écart vertical entre deux personnes empilées sur un lieu (px, lu par le script) */
     --cg-pin-x: 10;            /* décalage des étiquettes de personnes à droite du lieu */
-    --cg-grappe: 72;           /* deux lieux plus proches que ça à l'écran se regroupent */
+    --cg-grappe: 72;           /* récits : deux lieux plus proches que ça à l'écran se regroupent */
+    --cg-m-ecart: 14;          /* carte : distance du point d'un lieu à son étiquette (px, lu par le script) */
+    --cg-m-marge: 8;           /* carte : une étiquette ne s'approche pas plus du bord */
+    --cg-m-etiquette: 120;     /* carte : largeur supposée d'une étiquette avant la première mesure */
     --cg-vignette: 64px;
     --cg-bulle-l: 340px;
     --cg-annee-l: 4.2ch;

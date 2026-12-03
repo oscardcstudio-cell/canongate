@@ -166,7 +166,8 @@
   CG.coord = function (l) { return [l.lng, l.lat]; };
   /* mention obligatoire des fonds, écrite en clair (carte du temps, où la place manque sur la carte) */
   CG.credits = function () {
-    return '<p class="cg-credits">Fond de carte : <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a></p>';
+    /* au téléphone (.cg-court), la même mention tient sur une ligne de moins */
+    return '<p class="cg-credits"><span class="cg-long">Fond de carte : </span><span class="cg-court">Fond : </span><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span class="cg-long">© contributeurs OpenStreetMap</span><span class="cg-court">© OpenStreetMap</span></a></p>';
   };
   /* sur la carte, le nom court : « Villardonnel » plutôt que « Château de Villardonnel » */
   CG.nomCourt = function (l) { return l.nom.replace(/^Château de /, '').replace(/\s*\(.*\)$/, ''); };

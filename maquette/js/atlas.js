@@ -74,20 +74,34 @@
     }).join('');
   }
 
+  /* Les faits de l'année : au bureau un panneau, au téléphone une ligne qu'on touche pour déplier. */
+  var CHEVRON = '<svg class="cg-ico cg-faits-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
   function faitsHTML(y) {
     var passes = CG.evenements(function (e) { return e.annee <= y && e.annee >= MIN; });
     var derniers = passes.slice(-2).reverse();
+    function resume(annee, titre, titreOuvert) {   /* replié : le dernier fait ; déplié : l'en-tête de la liste */
+      return '<button type="button" class="cg-faits-resume" aria-expanded="false" aria-controls="atlas-faits-detail">' +
+        '<span class="cg-fait-annee">' + annee + '</span><span class="cg-faits-titre">' + CG.esc(titre) + '</span><span class="ui-label cg-faits-entete">' + (titreOuvert || 'Derniers faits connus') + '</span>' + CHEVRON + '</button>';
+    }
     if (!derniers.length) {
       var l0 = CG.lieu('ecosse');
-      return '<p class="ui-label">En ' + y + '</p><p class="cg-petit">Aucun fait daté avant 1618. Seule la légende parle de l’' + CG.lienLieu(l0) + '.</p>';
+      return resume(y, 'Aucun fait daté avant 1618', 'En ' + y) +
+        '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">En ' + y + '</p><p class="cg-petit">Aucun fait daté avant 1618. Seule la légende parle de l’' + CG.lienLieu(l0) + '.</p></div>';
     }
-    return '<p class="ui-label">Derniers faits connus</p><ol class="cg-faits">' + derniers.map(function (e) {
-      var recent = y - e.annee <= 3;
-      var qui = e.personnes.map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ');
-      return '<li class="cg-fait' + (recent ? ' est-recent' : '') + '"><span class="cg-fait-annee">' + e.annee + '</span>' +
-        '<span class="cg-fait-corps"><span class="cg-fait-titre">' + CG.esc(e.titre) + '</span>' +
-        '<span class="cg-fait-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(CG.lieu(e.lieu)) + ' ' + CG.marque(e.statut, e.source) + '</span></span></li>';
-    }).join('') + '</ol>';
+    return resume(derniers[0].annee, derniers[0].titre) +
+      '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">Derniers faits connus</p><ol class="cg-faits">' + derniers.map(function (e) {
+        var recent = y - e.annee <= 3;
+        var qui = e.personnes.map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ');
+        return '<li class="cg-fait' + (recent ? ' est-recent' : '') + '"><span class="cg-fait-annee">' + e.annee + '</span>' +
+          '<span class="cg-fait-corps"><span class="cg-fait-titre">' + CG.esc(e.titre) + '</span>' +
+          '<span class="cg-fait-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(CG.lieu(e.lieu)) + ' ' + CG.marque(e.statut, e.source) + '</span></span></li>';
+      }).join('') + '</ol></div>';
+  }
+  function majFaits(y) {
+    var faits = S.racine.querySelector('.cg-atlas-faits');
+    faits.innerHTML = faitsHTML(y);
+    faits.classList.toggle('est-ouvert', !!S.faitsOuvert);
+    faits.querySelector('.cg-faits-resume').setAttribute('aria-expanded', String(!!S.faitsOuvert));
   }
 
   function mondeTexte(y) {
@@ -96,25 +110,18 @@
     return '<span class="ui-label">Dans le monde</span> <span>' + m.annee + ', ' + CG.esc(m.titre) + '</span>';
   }
 
-  /* ---------- carte ---------- */
+  /* ---------- carte ----------
+     Un lieu habité porte une seule étiquette : son nom, puis les personnes qui y vivent l'année
+     choisie (« André, Reine »). Jamais deux lieux fondus en une étiquette. Chaque étiquette cherche
+     sa place (à droite du point, à gauche, dessous, dessus) sans couvrir une autre étiquette, un
+     point, le bandeau des faits ni les boutons ; faute de place elle se réduit à une pastille
+     (le nombre de personnes), puis se tait. Le point du lieu, lui, reste toujours visible. */
   function preparerLieux() {
     D.places.forEach(function (l) {
       var el = CG.marqueurLieu(l);
       var m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(CG.coord(l)).addTo(S.map);
       S.lieux[l.id] = { m: m, el: el, l: l };
     });
-  }
-
-  function grappes(occupes) {
-    var seuil = CG.jetonNum('--cg-grappe');
-    var gs = [];
-    D.places.forEach(function (l) {
-      if (!occupes[l.id]) return;
-      var p = S.map.project(CG.coord(l));
-      var g = gs.find(function (x) { return Math.hypot(x.p.x - p.x, x.p.y - p.y) < seuil; });
-      if (g) g.lieux.push(l.id); else gs.push({ p: p, ancre: l.id, lieux: [l.id] });
-    });
-    return gs;
   }
 
   function maj(y, opts) {
@@ -127,9 +134,8 @@
     if (+cur.value !== y) cur.value = y;
     cur.style.setProperty('--p', pct(y));
     S.racine.querySelector('.cg-monde').innerHTML = mondeTexte(y);
-    var faits = S.racine.querySelector('.cg-atlas-faits');
     var cle = CG.evenements(function (e) { return e.annee <= y && e.annee >= MIN; }).slice(-2).map(function (e) { return e.id; }).join() + (y - (CG.evenements(function (e) { return e.annee <= y; }).slice(-1)[0] || { annee: 0 }).annee <= 3);
-    if (cle !== S.cleFaits || opts.force) { faits.innerHTML = faitsHTML(y); S.cleFaits = cle; }
+    if (cle !== S.cleFaits || opts.force) { majFaits(y); S.cleFaits = cle; }
 
     /* un événement franchi fait vibrer son lieu */
     if (precedent != null && !opts.silence) {
@@ -149,10 +155,10 @@
       if (r) { presents.push({ p: p, r: r }); (occupes[r.lieu] = occupes[r.lieu] || []).push({ p: p, r: r }); }
     });
     S.presents = presents;
-    placer(occupes);
+    placer(occupes, opts);
     traces(y, presents);
 
-    /* silence de l'archive */
+    /* silence des sources */
     var silence = S.racine.querySelector('.cg-atlas-silence');
     var fin = finArchive();
     if (!presents.length && y > fin) {
@@ -165,81 +171,135 @@
     if (S.suivre) cadrer(Object.keys(occupes));
   }
 
-  function placer(occupes) {
-    var gs = grappes(occupes);
-    var pas = CG.jetonNum('--cg-pin-pas'), px = CG.jetonNum('--cg-pin-x');
-    var vus = {};
+  function groupeHTML(lid, gens) {
+    var l = CG.lieu(lid);
+    var montres = gens.length > 3 ? gens.slice(0, 2) : gens;   /* au-delà de trois, deux prénoms et « +n » */
+    var pers = montres.map(function (o) {
+      var st = o.r.statut || 'fait';
+      return '<a class="cg-m-g-pers" href="#/personne/' + o.p.id + '" data-statut="' + st + '" aria-label="' +
+        CG.esc(CG.nom(o.p) + (st !== 'fait' ? ', ' + CG.STATUTS[st].nom.toLowerCase() : '') + ', ' + l.nom) + '">' +
+        CG.voyant(st) + '<span>' + CG.esc(o.p.prenom) + '</span></a>';
+    }).join('<span class="cg-m-g-sep" aria-hidden="true">,</span>');
+    if (gens.length > montres.length) pers += '<a class="cg-m-g-plus" href="#/lieu/' + lid + '">+' + (gens.length - montres.length) + '</a>';
+    var tous = gens.map(function (o) { return o.p.prenom; }).join(', ');
+    return '<a class="cg-m-g-lieu" href="#/lieu/' + lid + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
+      '<span class="cg-m-g-gens">' + pers + '</span>' +
+      '<a class="cg-m-g-compte" href="#/lieu/' + lid + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '">' + gens.length + '</a>';
+  }
+
+  function placer(occupes, opts) {
+    opts = opts || {};
+    /* les lieux : plein s'il est habité ; son nom passe dans l'étiquette du groupe */
     Object.keys(S.lieux).forEach(function (id) {
       var o = S.lieux[id];
-      var g = gs.find(function (x) { return x.lieux.indexOf(id) >= 0; });
-      o.el.classList.toggle('est-occupe', !!g);
-      o.el.classList.toggle('est-replie', !!g && g.ancre !== id);
-      o.el.querySelector('.cg-m-lieu-nom').textContent = g && g.ancre === id ? g.lieux.map(function (x) { return CG.nomCourt(CG.lieu(x)); }).join(' · ') : CG.nomCourt(o.l);
+      o.el.classList.toggle('est-occupe', !!occupes[id]);
+      o.el.classList.toggle('est-replie', !!occupes[id]);
     });
-    gs.forEach(function (g) {
-      var ancre = CG.coord(CG.lieu(g.ancre));
-      var i = 0;
-      g.lieux.forEach(function (lid) {
-        occupes[lid].forEach(function (o) {
-          vus[o.p.id] = 1;
-          var off = [px, pas * 0.6 + i * pas];
-          viser(o.p, o.r, ancre, off, g.lieux.length > 1 ? CG.nomCourt(CG.lieu(lid)) : '');
-          i++;
-        });
+    /* une étiquette par lieu habité */
+    Object.keys(S.groupes).forEach(function (id) {
+      if (occupes[id]) return;
+      S.groupes[id].m.remove();
+      delete S.groupes[id];
+    });
+    Object.keys(occupes).forEach(function (id) {
+      var gens = occupes[id];
+      var cle = gens.map(function (o) { return o.p.id + ':' + (o.r.statut || 'fait'); }).join();
+      var g = S.groupes[id];
+      if (!g) {
+        var el = document.createElement('div');
+        el.className = 'cg-m-groupe';
+        var m = new maplibregl.Marker({ element: el, anchor: 'top-left' }).setLngLat(CG.coord(CG.lieu(id))).addTo(S.map);
+        g = S.groupes[id] = { m: m, el: el, cle: null, n: 0 };
+      }
+      if (g.cle !== cle) { g.el.innerHTML = groupeHTML(id, gens); g.cle = cle; g.n = gens.length; }
+    });
+    /* qui change de lieu fait le trajet : un prénom glisse le long de l'arc */
+    var ou = {};
+    Object.keys(occupes).forEach(function (id) { occupes[id].forEach(function (o) { ou[o.p.id] = { lieu: id, statut: o.r.statut || 'fait' }; }); });
+    if (S.ou && !opts.silence && !CG.reduit()) {
+      Object.keys(ou).forEach(function (pid) {
+        var avant = S.ou[pid];
+        if (avant && avant.lieu !== ou[pid].lieu) voyager(CG.personne(pid), avant.lieu, ou[pid].lieu, ou[pid].statut);
       });
-    });
-    Object.keys(S.pers).forEach(function (pid) {
-      if (vus[pid]) return;
-      var o = S.pers[pid];
-      delete S.pers[pid];
-      delete S.anims[pid];
-      o.el.classList.add('est-sortant');
-      setTimeout(function () { o.m.remove(); }, CG.reduit() ? 0 : CG.jetonMs('--d-fade'));
-    });
-  }
-
-  function viser(p, r, lngLat, off, sousLieu) {
-    var o = S.pers[p.id];
-    var statut = r.statut || 'fait';
-    if (!o) {
-      var el = document.createElement('a');
-      el.href = '#/personne/' + p.id;
-      el.className = 'cg-m-pers';
-      el.innerHTML = '<span class="cg-m-pers-in">' + CG.voyant(statut) + '<span class="cg-m-pers-nom">' + CG.esc(p.prenom) + '</span><span class="cg-m-pers-lieu"></span></span>';
-      var m = new maplibregl.Marker({ element: el, anchor: 'top-left', offset: off }).setLngLat(lngLat).addTo(S.map);
-      o = S.pers[p.id] = { m: m, el: el, pos: lngLat.slice(), off: off.slice(), lieu: r.lieu };
-    } else if (o.lieu !== r.lieu || o.off[1] !== off[1] || o.pos[0] !== lngLat[0] || o.pos[1] !== lngLat[1]) {
-      var arc = o.lieu !== r.lieu;
-      var dur = CG.reduit() ? 0 : (arc ? CG.jetonMs('--cg-d-glisse') : CG.jetonMs('--d-flip'));
-      S.anims[p.id] = { de: o.pos.slice(), vers: lngLat.slice(), offDe: o.off.slice(), offVers: off.slice(), t0: performance.now(), dur: dur, arc: arc };
-      o.lieu = r.lieu;
-      boucle();
     }
-    o.el.querySelector('.cg-voyant').setAttribute('data-statut', statut);
-    o.el.setAttribute('data-statut', statut);
-    o.el.querySelector('.cg-m-pers-lieu').textContent = sousLieu ? sousLieu : '';
-    o.el.setAttribute('aria-label', CG.nom(p) + (statut !== 'fait' ? ', ' + CG.STATUTS[statut].nom.toLowerCase() : '') + ', ' + CG.lieu(r.lieu).nom);
+    S.ou = ou;
+    disposer();
   }
 
-  function doux(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function boucle() {
-    if (S.raf) return;
+  function voyager(p, de, vers, statut) {
+    var el = document.createElement('span');
+    el.className = 'cg-m-voyageur';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = CG.voyant(statut) + '<span>' + CG.esc(p.prenom) + '</span>';
+    var a = CG.coord(CG.lieu(de)), b = CG.coord(CG.lieu(vers));
+    var m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(a).addTo(S.map);
+    var dur = CG.jetonMs('--cg-d-glisse'), t0 = performance.now(), etat = S;
+    S.voyageurs.push(m);
     var pas = function (now) {
-      if (!S) return;
-      var reste = false;
-      Object.keys(S.anims).forEach(function (pid) {
-        var a = S.anims[pid], o = S.pers[pid];
-        if (!o) { delete S.anims[pid]; return; }
-        var t = a.dur ? Math.min(1, (now - a.t0) / a.dur) : 1, e = doux(t);
-        var pos = a.arc ? CG.pointArc(a.de, a.vers, e) : [a.de[0] + (a.vers[0] - a.de[0]) * e, a.de[1] + (a.vers[1] - a.de[1]) * e];
-        var off = [a.offDe[0] + (a.offVers[0] - a.offDe[0]) * e, a.offDe[1] + (a.offVers[1] - a.offDe[1]) * e];
-        o.m.setLngLat(pos); o.m.setOffset(off);
-        o.pos = pos; o.off = off;
-        if (t < 1) reste = true; else { o.pos = a.vers.slice(); o.off = a.offVers.slice(); delete S.anims[pid]; }
-      });
-      S.raf = reste ? requestAnimationFrame(pas) : 0;
+      if (S !== etat) return;
+      var t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      m.setLngLat(CG.pointArc(a, b, e));
+      if (t < 1) requestAnimationFrame(pas);
+      else { m.remove(); S.voyageurs = S.voyageurs.filter(function (x) { return x !== m; }); }
     };
-    S.raf = requestAnimationFrame(pas);
+    requestAnimationFrame(pas);
+  }
+
+  /* rectangle d'un élément, dans le repère de la carte */
+  function rect(el, base) {
+    if (!el || el.hidden || !el.getClientRects().length) return null;
+    var r = el.getBoundingClientRect();
+    return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
+  }
+  function chevauche(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+  function genes() {
+    var cont = S.map.getContainer(), base = cont.getBoundingClientRect();
+    return [
+      rect(S.racine.querySelector('.cg-atlas-faits'), base),
+      rect(S.racine.querySelector('.cg-atlas-outils'), base),
+      rect(S.racine.querySelector('.cg-atlas-silence'), base),
+      rect(cont.querySelector('.maplibregl-ctrl-bottom-right .maplibregl-ctrl'), base)
+    ].filter(Boolean);
+  }
+
+  function disposer() {
+    if (!S || !S.map) return;
+    var cont = S.map.getContainer(), W = cont.clientWidth, H = cont.clientHeight;
+    var marge = CG.jetonNum('--cg-m-marge'), ecart = CG.jetonNum('--cg-m-ecart'), demi = CG.jetonNum('--cg-pin') / 2;
+    var pris = genes();
+    var ids = Object.keys(S.groupes).sort(function (a, b) { return S.groupes[b].n - S.groupes[a].n; });
+    var pts = {};
+    ids.forEach(function (id) {
+      var p = S.map.project(CG.coord(CG.lieu(id)));
+      pts[id] = p;
+      pris.push({ x: p.x - demi, y: p.y - demi, w: demi * 2, h: demi * 2 });
+    });
+    function essayer(p, w, h) {
+      var cotes = [[ecart, -h / 2], [-ecart - w, -h / 2], [-w / 2, ecart], [-w / 2, -ecart - h]];
+      for (var i = 0; i < cotes.length; i++) {
+        var r = { x: p.x + cotes[i][0], y: p.y + cotes[i][1], w: w, h: h };
+        if (r.x < marge || r.y < marge || r.x + w > W - marge || r.y + h > H - marge) continue;
+        if (pris.some(function (o) { return chevauche(r, o); })) continue;
+        return { off: cotes[i], r: r };
+      }
+      return null;
+    }
+    ids.forEach(function (id) {
+      var g = S.groupes[id], p = pts[id];
+      g.el.classList.remove('est-compact', 'est-cache');
+      var choix = essayer(p, g.el.offsetWidth, g.el.offsetHeight);
+      if (!choix) {
+        g.el.classList.add('est-compact');
+        choix = essayer(p, g.el.offsetWidth, g.el.offsetHeight);
+      }
+      if (!choix) { g.el.classList.add('est-cache'); return; }
+      g.m.setOffset(choix.off);
+      pris.push(choix.r);
+    });
+  }
+  function disposerBientot() {
+    if (!S || S.rafDisposer) return;
+    S.rafDisposer = requestAnimationFrame(function () { if (S) { S.rafDisposer = 0; disposer(); } });
   }
 
   function traces(y, presents) {
@@ -262,11 +322,35 @@
     if (src) src.setData({ type: 'FeatureCollection', features: feats });
   }
 
+  /* jusqu'à la tablette debout, la carte prend la mise en page du téléphone (même seuil que style.css) */
+  function compact() { return window.matchMedia('(max-width: 900px)').matches; }
+
+  /* Marges du cadrage, mesurées sur ce qui couvre vraiment la carte : le bandeau des faits en haut,
+     les boutons, et la place d'une étiquette de chaque côté. Jamais plus de 70 % de la carte. */
   function marges() {
-    var mob = CG.mobile();
-    var faits = S.racine.querySelector('.cg-atlas-faits');
-    var h = faits ? faits.offsetHeight : 0;
-    return mob ? { top: h + 30, bottom: 150, left: 30, right: 170 } : { top: 80, bottom: 220, left: (faits ? faits.offsetWidth : 0) + 60, right: 240 };
+    var cont = S.map.getContainer(), W = cont.clientWidth, H = cont.clientHeight;
+    var base = cont.getBoundingClientRect(), m = CG.jetonNum('--cg-m-marge') * 2;
+    var faits = rect(S.racine.querySelector('.cg-atlas-faits'), base);
+    var outils = rect(S.racine.querySelector('.cg-atlas-outils'), base);
+    /* une étiquette se pose à côté de son point, centrée en hauteur : il faut sa demi-hauteur au-dessus et au-dessous */
+    var lab = 0, demiH = 0;
+    Object.keys(S.groupes).forEach(function (id) {
+      var el = S.groupes[id].el, compact = el.classList.contains('est-compact');
+      el.classList.remove('est-compact');
+      lab = Math.max(lab, el.offsetWidth); demiH = Math.max(demiH, el.offsetHeight / 2);
+      el.classList.toggle('est-compact', compact);
+    });
+    lab = lab ? lab + CG.jetonNum('--cg-m-ecart') : CG.jetonNum('--cg-m-etiquette');
+    var p;
+    if (compact()) {
+      p = { top: (faits ? faits.y + faits.h : 0) + m + demiH, bottom: (outils ? H - outils.y : 0) + m + demiH, left: lab, right: lab };
+    } else {
+      /* au bureau, le panneau des faits tient la gauche et les boutons la droite : on les évite de côté */
+      p = { top: m + demiH, bottom: m + demiH, left: Math.max(lab, faits ? faits.x + faits.w + m : 0), right: Math.max(lab, outils ? W - outils.x + m : 0) };
+    }
+    /* la carte garde au moins 30 % de sa largeur et de sa hauteur pour les lieux */
+    var kx = Math.min(1, (W * 0.7) / (p.left + p.right)), ky = Math.min(1, (H * 0.7) / (p.top + p.bottom));
+    return { top: p.top * ky, bottom: p.bottom * ky, left: p.left * kx, right: p.right * kx };
   }
   function cadrer(lieux, force) {
     var cle = lieux.slice().sort().join();
@@ -275,7 +359,6 @@
     var pts = (lieux.length ? lieux : D.places.map(function (l) { return l.id; })).map(function (id) { return CG.coord(CG.lieu(id)); });
     var b = new maplibregl.LngLatBounds(pts[0], pts[0]);
     pts.forEach(function (p) { b.extend(p); });
-    S.cameraAuto = true;
     var pays = lieux.some(function (id) { return CG.lieu(id).type === 'pays'; });
     S.map.fitBounds(b, { padding: marges(), maxZoom: pays ? 5 : 9, duration: CG.reduit() ? 0 : 1400, essential: true });
   }
@@ -318,12 +401,21 @@
       var y0 = parseInt(args[0], 10);
       if (!(y0 >= MIN && y0 <= MAX)) y0 = 1772;   /* ouverture sur le départ vers le nord, pas sur une carte vide */
       root.innerHTML = gabarit(y0);
-      S = { racine: root, lieux: {}, pers: {}, anims: {}, annee: null, suivre: true, joue: false, raf: 0, tick: 0 };
+      S = { racine: root, lieux: {}, groupes: {}, voyageurs: [], ou: null, annee: null, suivre: true, joue: false, tick: 0, rafDisposer: 0, faitsOuvert: false };
       var etat = S;
       dessinerReperes(root);
       root.querySelector('.cg-curseur').style.setProperty('--p', pct(y0));
       root.querySelector('.cg-monde').innerHTML = mondeTexte(y0);
-      root.querySelector('.cg-atlas-faits').innerHTML = faitsHTML(y0);
+      majFaits(y0);
+
+      /* téléphone : le bandeau des faits se déplie au toucher, les étiquettes se replacent */
+      root.querySelector('.cg-atlas-faits').addEventListener('click', function (e) {
+        if (!e.target.closest('.cg-faits-resume')) return;
+        S.faitsOuvert = !S.faitsOuvert;
+        this.classList.toggle('est-ouvert', S.faitsOuvert);
+        e.target.closest('.cg-faits-resume').setAttribute('aria-expanded', String(S.faitsOuvert));
+        disposer();
+      });
 
       var cur = root.querySelector('.cg-curseur');
       cur.addEventListener('input', function () { if (S.joue) jouer(false); maj(+cur.value); });
@@ -346,11 +438,11 @@
         if (S.suivre) cadrer(S.presents.map(function (o) { return o.r.lieu; }), true);
       });
       var bL = root.querySelector('[data-legende]'), pL = root.querySelector('#atlas-legende');
-      bL.addEventListener('click', function () { pL.hidden = !pL.hidden; bL.setAttribute('aria-expanded', String(!pL.hidden)); });
+      bL.addEventListener('click', function () { pL.hidden = !pL.hidden; bL.setAttribute('aria-expanded', String(!pL.hidden)); disposer(); });
 
       S.offDonnees = CG.on('donnees', function () { if (S && S.map) { dessinerReperes(root); S.cleTraces = null; maj(S.annee, { force: true, silence: true }); } });
 
-      CG.creerCarte(root.querySelector('.cg-atlas-carte'), { center: [1.2, 48], zoom: 4.4, navPos: 'bottom-right', attribution: false }).then(function (map) {
+      CG.creerCarte(root.querySelector('.cg-atlas-carte'), { center: [1.2, 46.5], zoom: 4.4, navPos: 'bottom-right', attribution: false }).then(function (map) {
         if (!map) return;
         if (S !== etat || !map.getContainer().isConnected) { CG.detruireCarte(map); return; }
         S.map = map;
@@ -359,14 +451,16 @@
         map.on('movestart', function (e) {
           if (e.originalEvent && S.suivre) { S.suivre = false; bS.setAttribute('aria-pressed', 'false'); }
         });
-        map.on('moveend', function () { if (S && S.presents) { var o = {}; S.presents.forEach(function (x) { (o[x.r.lieu] = o[x.r.lieu] || []).push(x); }); placer(o); } });
+        map.on('move', disposerBientot);
+        map.on('resize', function () { if (S && S.suivre) cadrer(Object.keys(S.groupes), true); });
       }).catch(function () {
         root.querySelector('.cg-atlas-carte').innerHTML = '<div class="ui-vide cg-carte-panne"><span class="ui-vide-titre">La carte ne charge pas</span><p>Le fond de carte vient d’internet. Vérifiez la connexion, puis rechargez la page.</p></div>';
       });
     },
     destroy: function () {
       if (!S) return;
-      cancelAnimationFrame(S.tick); cancelAnimationFrame(S.raf);
+      cancelAnimationFrame(S.tick); cancelAnimationFrame(S.rafDisposer);
+      S.voyageurs.forEach(function (m) { m.remove(); });
       if (S.offDonnees) S.offDonnees();
       CG.detruireCarte(S.map);
       S = null;

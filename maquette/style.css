@@ -267,6 +267,9 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   display: grid; gap: var(--s3); padding: var(--s4);
   background: var(--ground); border: var(--bw) solid var(--rule-strong); border-radius: var(--radius);
 }
+/* au bureau, le panneau est ouvert ; la ligne repliable ne sert qu'au téléphone */
+.cg-faits-resume { display: none; }
+.cg-faits-detail { display: grid; gap: var(--s3); }
 .cg-faits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
 .cg-fait { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); color: var(--ink-muted); }
 .cg-fait.est-recent { color: var(--ink); animation: cg-monte var(--cg-d-vue) var(--ease-out); }
@@ -335,6 +338,42 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 }
 @keyframes cg-onde { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
 .cg-m-lieu:focus-visible { outline: var(--bw-focus) solid var(--ink); outline-offset: var(--focus-offset); }
+
+/* étiquette d'un lieu habité : son nom, puis ses habitants de l'année ; une seule par lieu */
+.cg-m-groupe {
+  z-index: 1; display: grid; gap: var(--s1); padding: var(--s1) var(--s2) var(--s1);
+  white-space: nowrap; background: var(--ground); color: var(--ink);
+  border: var(--bw) solid var(--rule-strong); border-radius: var(--radius);
+}
+.cg-m-g-lieu {
+  font: var(--w-medium) var(--t-meta)/var(--lh-tight) var(--font); letter-spacing: var(--track-col);
+  text-transform: uppercase; text-decoration: none; padding-top: var(--s1);
+}
+.cg-m-g-gens { display: flex; align-items: center; font-size: var(--cg-t-petit); }
+.cg-m-g-pers, .cg-m-g-plus {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--hit-dense);
+  color: inherit; text-decoration: none;
+}
+.cg-m-g-sep { margin-right: var(--s2); color: var(--ink-muted); }
+.cg-m-g-plus { margin-left: var(--s2); color: var(--ink-muted); }
+@media (hover: hover) and (pointer: fine) {
+  .cg-m-g-lieu:hover, .cg-m-g-pers:hover span, .cg-m-g-plus:hover { text-decoration: underline; text-underline-offset: var(--s1); }
+}
+.cg-m-g-compte { display: none; }
+/* faute de place : une pastille, le nombre d'habitants */
+.cg-m-groupe.est-compact { padding: 0; }
+.cg-m-groupe.est-compact .cg-m-g-lieu, .cg-m-groupe.est-compact .cg-m-g-gens { display: none; }
+.cg-m-groupe.est-compact .cg-m-g-compte {
+  display: grid; place-items: center; min-width: var(--hit-dense); height: var(--hit-dense);
+  font: var(--w-medium) var(--t-meta)/var(--lh-one) var(--font); text-decoration: none; color: inherit;
+}
+.cg-m-groupe.est-cache { visibility: hidden; }
+/* une personne qui change de lieu fait le trajet, le temps du glissement */
+.cg-m-voyageur {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--hit-dense); padding: 0 var(--s2);
+  white-space: nowrap; font-size: var(--cg-t-petit); pointer-events: none;
+  background: var(--ground); border: var(--bw) solid var(--ink); border-radius: var(--radius);
+}
 
 .cg-m-pers { display: block; color: var(--ink); text-decoration: none; }
 .cg-m-pers-in {
@@ -637,6 +676,32 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   }
 }
 
+/* ---------- carte du temps, jusqu'à la tablette debout : le fait de l'année en une ligne, les boutons en bas à gauche ---------- */
+@media (max-width: 900px) {
+  /* le fait de l'année tient en une ligne ; on la touche pour lire les deux derniers faits */
+  .cg-atlas-faits { top: var(--s2); left: var(--s2); right: var(--s2); width: auto; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr); }
+  .cg-faits-resume {
+    display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--hit); padding: 0 var(--s2) 0 var(--s3);
+    background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .cg-faits-resume .cg-fait-annee { padding-top: 0; }
+  .cg-faits-titre { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--w-medium); }
+  .cg-faits-chevron { transition: transform var(--d-fade) var(--ease-out); }
+  .cg-atlas-faits.est-ouvert .cg-faits-chevron { transform: rotate(180deg); }
+  /* déplié, la ligne devient l'en-tête de la liste : le dernier fait ne se lit pas deux fois */
+  .cg-faits-entete, .cg-faits-detail-tete { display: none; }
+  .cg-atlas-faits.est-ouvert .cg-faits-resume .cg-fait-annee, .cg-atlas-faits.est-ouvert .cg-faits-titre { display: none; }
+  .cg-atlas-faits.est-ouvert .cg-faits-entete { display: block; flex: 1; }
+  .cg-faits-detail { display: none; padding: 0 var(--s3) var(--s3); border-top: var(--bw) solid var(--rule); }
+  .cg-atlas-faits.est-ouvert .cg-faits-detail { display: grid; gap: var(--s2); padding-top: var(--s3); }
+  .cg-atlas-outils { top: auto; right: auto; bottom: var(--s2); left: var(--s2); display: flex; flex-wrap: wrap-reverse; align-items: end; }
+  .cg-atlas-outils .cg-papier-btn { flex: none; padding: 0 var(--s3); }
+  .cg-atlas .cg-long { display: none; }
+  .cg-atlas .cg-court { display: inline; }
+  .cg-atlas .maplibregl-ctrl-group { display: none; }
+  .cg-atlas-legende { order: 3; flex-basis: 100%; }
+}
+
 /* ---------- téléphone et petite tablette ---------- */
 @media (max-width: 760px) {
   /* rail : les onglets défilent, l'onglet actif est ramené au centre (app.js) */
@@ -683,14 +748,6 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   .cg-arbre-legende { display: none; }
   .cg-arbre-fiche { left: 0; right: 0; bottom: 0; width: auto; border-left: 0; border-right: 0; border-bottom: 0; }
 
-  .cg-atlas-faits { top: var(--s2); left: var(--s2); right: var(--s2); width: auto; padding: var(--s3); gap: var(--s2); }
-  .cg-fait:not(:first-child) { display: none; }
-  .cg-atlas-outils { top: auto; right: auto; bottom: var(--s2); left: var(--s2); display: flex; flex-wrap: wrap-reverse; align-items: end; }
-  .cg-atlas-outils .cg-papier-btn { flex: none; padding: 0 var(--s3); }
-  .cg-atlas .cg-long { display: none; }
-  .cg-atlas .cg-court { display: inline; }
-  .cg-atlas .maplibregl-ctrl-group { display: none; }
-  .cg-atlas-legende { order: 3; flex-basis: 100%; }
   .cg-temps-ligne { gap: var(--s3); }
   .cg-saut-txt, .cg-jouer-txt { position: absolute; width: var(--bw); height: var(--bw); overflow: hidden; clip-path: inset(50%); }
   .cg-sauts .ui-btn, .cg-jouer { padding: 0; width: var(--hit); flex: none; }
