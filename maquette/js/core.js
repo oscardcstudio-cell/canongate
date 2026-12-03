@@ -161,7 +161,8 @@
     fait: { nom: 'Fait', dit: 'Lu dans une source. Le trait est plein.' },
     deduction: { nom: 'Déduction', dit: 'Une lecture plausible des sources, à confirmer par un document. Trait en tirets.' },
     non_verifie: { nom: 'Non vérifié', dit: 'Une source le dit, mais personne n’a encore ouvert le document d’origine. Trait en pointillés.' },
-    legende: { nom: 'Légende', dit: 'Tradition de famille, sans document. Trait creux.' }
+    legende: { nom: 'Légende', dit: 'Tradition de famille, sans document. Trait creux.' },
+    temoignage: { nom: 'Témoignage', dit: 'Raconté par un proche, pas encore confirmé par un document. Trait en pointillés.' }
   };
   CG.statutDe = function (s) { return CG.STATUTS[s] ? s : 'fait'; };
 

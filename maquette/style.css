@@ -73,7 +73,7 @@ main.est-entree { animation: cg-entree var(--cg-d-vue) var(--ease-out); }
 }
 .cg-voyant[data-statut="fait"], .cg-frise-evt[data-statut="fait"] { background: var(--etat-ok-fill); }
 .cg-voyant[data-statut="deduction"], .cg-frise-evt[data-statut="deduction"] { background: var(--etat-attente-fill); }
-.cg-voyant[data-statut="non_verifie"], .cg-frise-evt[data-statut="non_verifie"] { border-style: dotted; border-width: var(--bw-focus); }
+.cg-voyant[data-statut="non_verifie"], .cg-frise-evt[data-statut="non_verifie"], .cg-voyant[data-statut="temoignage"], .cg-frise-evt[data-statut="temoignage"] { border-style: dotted; border-width: var(--bw-focus); }
 .cg-voyant[data-statut="legende"], .cg-frise-evt[data-statut="legende"] { border-style: double; border-width: var(--bw-mark); }
 
 .cg-statut {
@@ -94,14 +94,14 @@ main.est-entree { animation: cg-entree var(--cg-d-vue) var(--ease-out); }
 }
 .cg-u { cursor: inherit; }
 .cg-val[data-statut="deduction"], .cg-u[data-statut="deduction"] { text-decoration-style: dashed; }
-.cg-val[data-statut="non_verifie"], .cg-u[data-statut="non_verifie"] { text-decoration-style: dotted; }
+.cg-val[data-statut="non_verifie"], .cg-u[data-statut="non_verifie"], .cg-val[data-statut="temoignage"], .cg-u[data-statut="temoignage"] { text-decoration-style: dotted; }
 .cg-val[data-statut="legende"], .cg-u[data-statut="legende"] { text-decoration-style: double; text-decoration-thickness: var(--bw); }
 
 .cg-legende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: var(--cg-t-petit); }
 .cg-legende li { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--hit-dense); }
 .cg-trait { display: inline-block; width: var(--s6); border-top: var(--bw-focus) solid var(--ink); }
 .cg-trait[data-statut="deduction"] { border-top-style: dashed; }
-.cg-trait[data-statut="non_verifie"] { border-top-style: dotted; }
+.cg-trait[data-statut="non_verifie"], .cg-trait[data-statut="temoignage"] { border-top-style: dotted; }
 .cg-trait[data-statut="legende"] { border-top: var(--bw-mark) double var(--ink); }
 
 /* bulle de source */
@@ -307,7 +307,7 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   background: var(--ground); border: var(--bw-focus) solid var(--ink);
 }
 .cg-m-lieu[data-statut="deduction"] .cg-m-lieu-point { border-style: dashed; }
-.cg-m-lieu[data-statut="non_verifie"] .cg-m-lieu-point { border-style: dotted; }
+.cg-m-lieu[data-statut="non_verifie"] .cg-m-lieu-point, .cg-m-lieu[data-statut="temoignage"] .cg-m-lieu-point { border-style: dotted; }
 .cg-m-lieu[data-statut="legende"] .cg-m-lieu-point { border: var(--bw-mark) double var(--ink); }
 .cg-m-lieu.est-occupe .cg-m-lieu-point { background: var(--ink); }
 .cg-m-lieu.est-occupe[data-statut="legende"] .cg-m-lieu-point { background: var(--ground); }
@@ -377,7 +377,7 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   transition: opacity var(--d-fade) ease, border-color var(--d-fade) ease;
 }
 .cg-m-pers[data-statut="deduction"] .cg-m-pers-in { border-style: dashed; border-color: var(--ink); }
-.cg-m-pers[data-statut="non_verifie"] .cg-m-pers-in { border-style: dotted; border-color: var(--ink); }
+.cg-m-pers[data-statut="non_verifie"] .cg-m-pers-in, .cg-m-pers[data-statut="temoignage"] .cg-m-pers-in { border-style: dotted; border-color: var(--ink); }
 .cg-m-pers[data-statut="legende"] .cg-m-pers-in { border: var(--bw-mark) double var(--ink); }
 .cg-m-pers-lieu { color: var(--ink-muted); font-size: var(--t-meta); }
 .cg-m-pers-lieu:empty { display: none; }
@@ -407,7 +407,7 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   border-left: var(--bw-focus) solid var(--ink);
 }
 .cg-repere[data-statut="deduction"] { border-left-style: dashed; }
-.cg-repere[data-statut="non_verifie"] { border-left-style: dotted; }
+.cg-repere[data-statut="non_verifie"], .cg-repere[data-statut="temoignage"] { border-left-style: dotted; }
 .cg-piste-silence {
   position: absolute; right: calc(var(--thumb) / 2); top: calc(var(--s4) + (var(--hit) - var(--s3)) / 2); height: var(--s3);
   pointer-events: none; border: var(--bw) dashed var(--rule-strong); border-left: 0; border-right: 0;
@@ -456,7 +456,7 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   background: var(--fill-press); border: var(--bw-focus) solid var(--ink); border-radius: var(--radius);
 }
 .cg-sejour[data-statut="deduction"] { border-style: dashed; background: transparent; }
-.cg-sejour[data-statut="non_verifie"] { border-style: dotted; background: transparent; }
+.cg-sejour[data-statut="non_verifie"], .cg-sejour[data-statut="temoignage"] { border-style: dotted; background: transparent; }
 .cg-sejour[data-statut="legende"] { border: var(--bw-mark) double var(--ink); background: transparent; }
 .cg-frise-evts { position: relative; height: var(--s5); margin-top: var(--s2); }
 .cg-frise-evt {
