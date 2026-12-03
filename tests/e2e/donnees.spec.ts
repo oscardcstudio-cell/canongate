@@ -8,8 +8,8 @@ test('/api/donnees : la base au format de la maquette, jamais en cache, vivants 
 	expect(r.status()).toBe(200);
 	expect(r.headers()['cache-control']).toBe('no-store');
 	const d = await r.json();
-	expect(d.persons).toHaveLength(13);
-	expect(d.places).toHaveLength(8);
+	expect(d.persons).toHaveLength(18);
+	expect(d.places).toHaveLength(10);
 	expect(d.persons.find((p: { id: string }) => p.id === 'henri').prenom).toBe('Henri');
 	expect(d.persons.find((p: { id: string }) => p.id === 'oscar').nom).toBe('');
 	expect(d.blason.actuel).toContain('trois pals');
