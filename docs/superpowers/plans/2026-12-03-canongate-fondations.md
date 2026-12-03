@@ -103,9 +103,9 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
 
 **Interfaces:**
 - Consumes: `FuzzyDate`, `yearRange`.
-- Produces: `positionsAt(year: number, residences: Residence[], persons: PersonLite[]): Array<{ personId: string; placeId: string; status: Status }>` ; `canSee(person: { living: boolean }, viewer: { role: Role } | null): boolean`.
+- Produces: `type Status = 'fait' | 'deduction' | 'non_verifie' | 'legende' | 'temoignage'` ; `type Residence = { personId: string; placeId: string; from: number; to: number; status: Status }` ; `type PersonLite = { id: string; deathYear?: number }` ; `positionsAt(year: number, residences: Residence[], persons: PersonLite[]): Array<{ personId: string; placeId: string; status: Status }>` (statut absent dans `data.js` = `fait`) ; `canSee(person: { living: boolean }, viewer: { role: Role } | null): boolean`.
 
-- [ ] **Step 1: Write the failing tests** (sur les données de `maquette/data.js`, importées en fixture)
+- [ ] **Step 1: Write the failing tests** (sur les données de `maquette/data.js`, chargées en fixture via `tests/fixtures/canon-data.ts` qui évalue le fichier et convertit `{personne, lieu, de, a, statut}` en `Residence`)
   - `positionsAt(1771, …)` place `andre` à `villardonnel`, `positionsAt(1773, …)` à `beauvais`, `positionsAt(1780, …)` à `bongenoult` ;
   - `positionsAt(1802, …)` ne contient plus `andre` (décès 1801) ;
   - une personne sans résidence n'apparaît jamais ;
@@ -139,11 +139,12 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
 ### Task 6: Fiches personne et lieu en lecture
 
 **Files:**
-- Create: `src/routes/personnes/[id]/+page.server.ts`, `src/routes/personnes/[id]/+page.svelte`, `src/routes/lieux/[id]/+page.server.ts`, `src/routes/lieux/[id]/+page.svelte`, `src/lib/ui/StatusBadge.svelte`, `src/lib/ui/tokens.css` (couleurs, typographie et espacements repris de `maquette/style.css`)
+- Create: `src/hooks.server.ts` (session), `src/routes/connexion/+page.server.ts`, `src/routes/connexion/+page.svelte`, `src/routes/+page.svelte` (accueil : liste des personnes et lieux + lien vers la maquette), `src/routes/personnes/[id]/+page.server.ts`, `src/routes/personnes/[id]/+page.svelte`, `src/routes/lieux/[id]/+page.server.ts`, `src/routes/lieux/[id]/+page.svelte`, `src/lib/ui/StatusBadge.svelte`, `src/lib/ui/tokens.css` (couleurs, typographie et espacements repris de `maquette/style.css`)
 - Test: `tests/e2e/fiches.spec.ts`
 
 **Interfaces:**
-- Consumes: `canSee`, `formatFuzzyDate`, base remplie par `importDemo`.
+- Consumes: `canSee`, `formatFuzzyDate`, base remplie par `importDemo`. Sans `DATABASE_URL`, `client.ts` ouvre une base PGlite locale (`data/private/dev-db`) et y lance `importDemo` si elle est vide : c'est ce que voient le dev et l'e2e.
+- Accès (en attendant les comptes de l'étape 3) : `/connexion` demande le code familial (variable `CANON_ACCESS_CODE`) ; bon code → cookie signé `canon_session` (HMAC avec `CANON_SESSION_SECRET`, rôle `lecteur`, 90 jours) ; toute page sauf `/connexion` et `/health` exige ce cookie.
 - Produces: pages `/personnes/:id`, `/lieux/:id` ; `StatusBadge` (`status: Status`).
 
 - [ ] **Step 1: Write the failing e2e test** (Playwright, base démo, session lecteur simulée par cookie de test)
@@ -159,7 +160,7 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
 ### Task 7: Déploiement Railway et garde-fou du repo public
 
 **Files:**
-- Create: `Dockerfile` (Node 22, `npm i -g @anthropic-ai/claude-code` préinstallé pour l'étape 4), `railway.json`, `src/routes/health/+server.ts`, `scripts/check-public.mjs`, `.github/workflows/ci.yml`
+- Create: `src/routes/maquette/[...path]/+server.ts` (sert les fichiers de `maquette/` derrière la session, `index.html` par défaut, types MIME corrects, refus de `..`), `Dockerfile` (Node 22, `npm i -g @anthropic-ai/claude-code` préinstallé pour l'étape 4), `railway.json`, `src/routes/health/+server.ts`, `scripts/check-public.mjs`, `.github/workflows/ci.yml`
 - Test: `scripts/check-public.test.mjs`
 
 **Interfaces:**
