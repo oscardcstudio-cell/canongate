@@ -68,7 +68,7 @@
     if (!liste.length) return '<p class="ui-meta">' + vide + '</p>';
     return '<ul class="ui-liste">' + liste.map(function (d) {
       return '<li class="ui-ligne" data-etat="' + ETAT_DOC[d.statut] + '"><span class="ui-voyant" aria-hidden="true"></span>' +
-        '<span class="ui-ligne-titre"><a href="#/archives/doc/' + d.id + '">' + CG.esc(d.titre) + '</a><small>' + CG.esc(NOM_ETAT_DOC[d.statut]) + (d.annee ? ' · ' + d.annee : '') + '</small></span><span></span></li>';
+        '<span class="ui-ligne-titre"><a href="#/documents/doc/' + d.id + '">' + CG.esc(d.titre) + '</a><small>' + CG.esc(NOM_ETAT_DOC[d.statut]) + (d.annee ? ' · ' + d.annee : '') + '</small></span><span></span></li>';
     }).join('') + '</ul>';
   }
   CG.listeDocs = docs;
@@ -90,11 +90,11 @@
   }
   CG.listeRecits = recitsLies;
 
-  function inconnus(liste, sujet) {
+  function inconnus(liste, sujet, id) {
     if (!liste.length) return '';
     return '<ul class="cg-inconnus">' + liste.map(function (i) {
       return '<li><span class="cg-voyant" data-statut="non_verifie" aria-hidden="true"></span><span class="cg-inconnu-txt">' + CG.esc(i) + '</span>' +
-        '<button type="button" class="ui-btn ui-btn--2" data-chat-ouvrir data-contexte="' + CG.esc(sujet + ' : ' + i) + '">Je sais quelque chose</button></li>';
+        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', id) + '">Je sais quelque chose</a></li>';
     }).join('') + '</ul>';
   }
   CG.listeInconnus = inconnus;
@@ -102,7 +102,7 @@
   function temoignages(id) {
     var ts = CG.temoignages.filter(function (t) { return t.sujet === id; });
     if (!ts.length) return '';
-    return '<section class="ui-section"><div class="ui-section-tete"><h2>Témoignages à valider</h2><span class="ui-meta">Ajoutés depuis le chat</span></div><ul class="ui-liste">' +
+    return '<section class="ui-section"><div class="ui-section-tete"><h2>Témoignages à valider</h2><span class="ui-meta">Laissés par la famille</span></div><ul class="ui-liste">' +
       ts.map(function (t) {
         return '<li class="ui-ligne" data-etat="attente"><span class="ui-voyant" aria-hidden="true"></span><span class="ui-ligne-titre">« ' + CG.esc(t.texte) + ' »<small>' + CG.esc(t.qui) + ', ' + CG.esc(t.date) + '</small></span><span class="ui-etat" data-etat="attente">À valider</span></li>';
       }).join('') + '</ul></section>';
@@ -145,6 +145,7 @@
         '<p class="ui-label">Génération ' + CG.romain(p.generation) + (p.placeholder ? ' · à retrouver' : '') + '</p>' +
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(p.prenom) + (p.nom && !(p.vivant && !p.placeholder) ? '<span>' + CG.esc(p.nom) + '</span>' : '') + '</h1>' +
         (p.fonction ? '<p class="cg-fiche-fonction cg-lecture">' + CG.esc(p.fonction) + ' ' + CG.marque(p.statut, p.sources) + '</p>' : '') +
+        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', p.id) + '">Je sais quelque chose</a>' +
         '</header>' +
         (p.vivant || p.placeholder ? '' : '<div class="ui-chiffres cg-fiche-chiffres" style="--cols:4">' +
           chiffre('Naissance', n.annee, n.lieu ? CG.lienLieu(CG.lieu(n.lieu)) : 'lieu inconnu', n.statut, p.sources) +
@@ -157,7 +158,7 @@
         (CG.bio(p) && CG.bio(p) !== p.fonction ? '<section class="ui-section"><div class="ui-section-tete"><h2>Ce qu’on sait</h2></div><p class="cg-lecture">' + CG.esc(CG.bio(p)) + '</p>' + (p.note ? '<p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p>' : '') + '</section>' : (p.note ? '<section class="ui-section"><p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p></section>' : '')) +
         (items.length ? '<section class="ui-section"><div class="ui-section-tete"><h2>Sa vie</h2>' + (rs.length ? '<a class="ui-meta" href="#/carte/' + rs[0].de + '">La suivre sur la carte</a>' : '') + '</div>' +
           frise(p) + '<ul class="ui-liste cg-chrono">' + items.map(function (it) { return '<li class="ui-ligne">' + it.html + '</li>'; }).join('') + '</ul></section>' : '') +
-        ((p.inconnus || []).length ? '<section class="ui-section cg-trous"><div class="ui-section-tete"><h2>Ce qu’on ne sait pas</h2><span class="ui-meta">' + p.inconnus.length + ' trou' + (p.inconnus.length > 1 ? 's' : '') + '</span></div>' + inconnus(p.inconnus, sujet) + '</section>' : '') +
+        ((p.inconnus || []).length ? '<section class="ui-section cg-trous"><div class="ui-section-tete"><h2>Ce qu’on ne sait pas</h2><span class="ui-meta">' + p.inconnus.length + ' trou' + (p.inconnus.length > 1 ? 's' : '') + '</span></div>' + inconnus(p.inconnus, sujet, p.id) + '</section>' : '') +
         temoignages(p.id) +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Récits</h2></div>' + recitsLies(CG.recitsDe(p.id)) + '</section>' +
         '</div>' +
@@ -165,7 +166,7 @@
         '<section class="ui-section"><div class="ui-section-tete"><h2>Famille</h2></div>' + famille(p) + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Ses lieux</h2></div><div class="cg-carte-mini"></div>' +
         (lieuxIds.length ? '<p class="cg-petit cg-lieux-liens">' + lieuxIds.map(function (id) { return CG.lienLieu(CG.lieu(id)); }).join(' · ') + '</p>' : '') + '</section>' +
-        '<section class="ui-section"><div class="ui-section-tete"><h2>Documents</h2><a class="ui-meta" href="#/archives/personne/' + p.id + '">Déposer</a></div>' + docs(docsP, 'Aucun document pour l’instant.') + '</section>' +
+        '<section class="ui-section"><div class="ui-section-tete"><h2>Documents</h2><a class="ui-meta" href="' + CG.lienDepot('persons', p.id) + '">Déposer</a></div>' + docs(docsP, 'Aucun document pour l’instant.') + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Sources</h2></div>' + sources(p.sources || []) + '</section>' +
         '</aside></div></article>';
 

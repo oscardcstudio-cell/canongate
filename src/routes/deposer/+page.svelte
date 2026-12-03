@@ -186,7 +186,8 @@
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
 					nom: n,
-					note,
+					// un sujet libre (« La devise »…) voyage dans la note : le dépôt n'a de rattachement qu'aux fiches
+					note: !data.lien && data.sujet ? `À propos de « ${data.sujet} » :\n${note}` : note,
 					fichiers: fichiers.map((f) => ({ uploadId: f.uploadId, nomFichier: f.nom, taille: f.taille, type: f.type })),
 					lien: data.lien ? { table: data.lien.table, id: data.lien.id } : undefined
 				})
@@ -213,13 +214,13 @@
 
 <Tete />
 <main class="ui-page cg-deposer cg-fiche">
+	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
 	{#if envoi === 'fini'}
 		<div class="cg-depot-merci" role="status">
 			<p class="ui-label">Déposer</p>
 			<h2>Merci, c’est bien arrivé</h2>
-			<p class="cg-lecture">Oscar le lira et le rangera dans l’archive. Rien n’est publié sans lui.</p>
+			<p class="cg-lecture">Oscar le lira et le rangera. Rien n’est publié sans lui.</p>
 			<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>
-			<a class="cg-corriger" href="/maquette/">Retour à l’accueil</a>
 		</div>
 	{:else}
 		<header class="cg-fiche-tete">
@@ -231,6 +232,8 @@
 		<form class="cg-depot-form" onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
 			{#if data.lien}
 				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b></span></p>
+			{:else if data.sujet}
+				<p class="cg-depot-ctx" data-testid="sujet"><span>À propos de : <b>{data.sujet}</b></span></p>
 			{/if}
 
 			<div class="ui-champ" data-invalide={manque === 'nom' ? '' : undefined}>

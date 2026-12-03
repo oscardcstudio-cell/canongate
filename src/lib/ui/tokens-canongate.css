@@ -21,14 +21,15 @@
     --cg-lh-lecture: 1.6;
     --cg-mesure: 62ch;                                  /* longueur de ligne d'un texte suivi */
     --cg-mesure-courte: 30ch;                           /* blasonnement, légendes */
-    --cg-lacune-l: 330px;                               /* largeur mini d'un appel à la famille */
+    --cg-lacune-l: 280px;                               /* largeur mini d'un appel à la famille : trois de front dès 1024 px */
+    --cg-recit-l: clamp(256px, 78vw, 340px);            /* carte de récit dans le défilé du téléphone : la suivante dépasse */
 
     /* gabarits */
     --cg-chat-l: 460px;
     --cg-panneau-l: 400px;
     --cg-blason: clamp(180px, 22vw, 300px);
     --cg-blason-mini: 22px;
-    --cg-blason-mob: 140px;
+    --cg-blason-mob: clamp(112px, 32vw, 168px);   /* l'écu en tête de la page de titre, au téléphone */
     --cg-carte-mini-h: 280px;
     --cg-carte-lieu-h: 420px;
     --cg-recit-carte: 48%;
@@ -112,9 +113,7 @@
 
 /* dépôt de la famille */
 @layer tokens {
-  @media (max-width: 640px) { :root { --cg-deposer-l: 144px; } } /* bouton plus étroit sur téléphone */
   :root {
-    --cg-deposer-l: 160px;     /* largeur du bouton « Déposer » (159 px mesurés) : place gardée à droite de l'en-tête */
     --cg-barre-h: 8px;         /* barre de progression d'un fichier */
     --cg-corps-depot: 20px;    /* champs du dépôt : plus gros que le corps */
   }

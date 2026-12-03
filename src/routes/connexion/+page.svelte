@@ -9,7 +9,7 @@
 <main class="cg-porte">
 	<form method="post">
 		<h1 class="cg-titre-vue">de Canongettes de Canecaude</h1>
-		<p class="ui-meta">Archive de la famille. Entrez le code familial.</p>
+		<p class="ui-meta">Histoire de la famille. Entrez le code familial.</p>
 		<div class="ui-champ">
 			<label class="ui-label" for="code">Code familial</label>
 			<input

@@ -1,0 +1,53 @@
+/* En-tête et rail de l'application : mêmes règles que maquette/style.css (mêmes noms), pour que
+   passer de la maquette à une fiche ou au dépôt ne change rien à l'allure. Rien en dur : tout vient des jetons. */
+
+.ui-btn { white-space: nowrap; }
+
+.cg-ico {
+  flex: none; width: var(--s5); height: var(--s5); fill: none; stroke: currentColor;
+  stroke-width: var(--bw-focus); stroke-linecap: round; stroke-linejoin: round;
+}
+.cg-ico path, .cg-ico rect, .cg-ico circle { vector-effect: non-scaling-stroke; }
+.cg-ico .cg-ico-moitie { fill: currentColor; stroke: none; }
+
+/* une seule ligne à toutes les largeurs : la marque à gauche, « Déposer » et le thème à droite */
+.cg-tete { gap: var(--s4); }
+.cg-marque { gap: var(--s2); flex: none; }
+.cg-tete-nom { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cg-blason-mini { display: inline-block; width: var(--cg-blason-mini); flex: none; line-height: var(--lh-one); }
+.cg-blason-mini svg { display: block; width: 100%; height: auto; }
+.cg-bl-argent { fill: var(--ground); }
+.cg-bl-plein { fill: var(--ink); }
+.cg-bl-contour { fill: none; stroke: var(--ink); stroke-width: var(--s3); }
+.cg-tete-actions { margin-left: auto; display: flex; align-items: center; gap: var(--s2); flex: none; }
+.cg-tete-actions .ui-btn { flex: none; }
+.cg-deposer-btn .cg-ico { width: var(--s4); height: var(--s4); }
+.cg-rail a { min-height: var(--hit); }
+
+@media (max-width: 1180px) { .cg-tete-nom { display: none; } }
+@media (max-width: 1024px) { .cg-rail .ui-num { display: none; } }
+
+@media (max-width: 760px) {
+  .cg-rail { padding: 0; }
+  .cg-rail ol {
+    position: relative; display: flex; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; padding: 0 var(--gouttiere);
+  }
+  .cg-rail ol::-webkit-scrollbar { display: none; }
+  .cg-rail li { flex: none; }
+  .cg-rail a { padding: 0 var(--s3); justify-content: center; align-items: center; }
+  .cg-rail a .ui-rail-nom { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .cg-rail a[aria-current]::after { left: var(--s3); right: var(--s3); }
+}
+
+@media (max-width: 640px) {
+  .cg-tete { padding: 0 var(--gouttiere); gap: var(--s3); }
+  .cg-tete-actions .ui-btn { padding: 0 var(--s4); }
+  .cg-tete-actions .cg-theme { width: var(--hit); padding: 0; }
+  .cg-theme-txt { position: absolute; width: var(--bw); height: var(--bw); overflow: hidden; clip-path: inset(50%); }
+}
+
+@media (max-width: 400px) {
+  .cg-marque { letter-spacing: var(--track-num); }
+  .cg-deposer-btn .cg-ico { display: none; }
+}

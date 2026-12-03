@@ -9,7 +9,7 @@
 
 <svelte:head><title>{f.name} · de Canongettes de Canecaude</title></svelte:head>
 
-<Tete />
+<Tete rubrique="carte" />
 <article class="ui-page cg-fiche cg-fiche-lieu">
 	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
 	<header class="cg-fiche-tete">

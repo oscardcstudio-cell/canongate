@@ -1,16 +1,4 @@
-/* Bouton « Déposer » de l'en-tête et page /deposer. Rien en dur : tout vient des jetons. */
-
-.cg-deposer-btn {
-  position: fixed; top: calc((var(--hdr) - var(--hit)) / 2); right: max(var(--gouttiere), calc((100vw - var(--page-max)) / 2 + var(--gouttiere)));
-  z-index: calc(var(--z-tete) + 1); gap: var(--s2);
-}
-.cg-deposer-btn .cg-ico { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; }
-/* l'en-tête laisse la place au bouton plus un espace (--s4) ; la marque passe sur deux lignes, jamais dessous */
-.ui-tete { padding-right: calc(var(--gouttiere) + var(--cg-deposer-l) + var(--s4)); }
-.ui-tete .ui-marque { white-space: normal; line-height: var(--lh-tight); min-width: 0; }
-@media (max-width: 640px) {
-  .cg-deposer-btn { padding: 0 var(--s4); }
-}
+/* Page /deposer et liens de correction. L'en-tête vit dans tete.css. Rien en dur : tout vient des jetons. */
 
 .cg-corriger {
   display: inline-flex; align-items: center; min-height: var(--hit); font-size: var(--cg-t-petit);

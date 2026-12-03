@@ -68,26 +68,36 @@ test.describe('avec session', () => {
 		await expect(habitants.locator('li', { hasText: 'Henri' })).toContainText('1775 – 1854');
 	});
 
-	test('mobile 390 px : aucun défilement horizontal, titre et « Déposer » séparés', async ({ page }) => {
-		await page.setViewportSize({ width: 390, height: 800 });
-		for (const chemin of ['/archive', '/personnes/andre', '/deposer']) {
-			await page.goto(chemin);
-			const [sw, cw] = await page.evaluate(() => [document.scrollingElement!.scrollWidth, document.scrollingElement!.clientWidth]);
-			expect(sw, chemin).toBeLessThanOrEqual(cw);
-			if (chemin === '/deposer') continue;
-			const marque = (await page.locator('.ui-marque').boundingBox())!;
-			const bouton = (await page.locator('.cg-deposer-btn').boundingBox())!;
-			// la marque s'arrête au moins un espacement (16 px) avant le bouton
-			expect(bouton.x - (marque.x + marque.width), chemin).toBeGreaterThanOrEqual(16);
+	test('360, 390, 768, 1024, 1440 px : aucun défilement horizontal, en-tête sur une ligne', async ({ page }) => {
+		for (const largeur of [360, 390, 768, 1024, 1440]) {
+			await page.setViewportSize({ width: largeur, height: 800 });
+			for (const chemin of ['/personnes/andre', '/lieux/bongenoult', '/deposer']) {
+				await page.goto(chemin);
+				const ici = `${chemin} à ${largeur} px`;
+				const [sw, cw] = await page.evaluate(() => [document.scrollingElement!.scrollWidth, document.scrollingElement!.clientWidth]);
+				expect(sw, ici).toBeLessThanOrEqual(cw);
+				// l'en-tête tient sur une ligne : aucun de ses éléments ne dépasse sa hauteur
+				const tete = (await page.locator('.ui-tete').boundingBox())!;
+				for (const el of await page.locator('.ui-tete a:visible, .ui-tete button:visible').all())
+					expect((await el.boundingBox())!.height, ici).toBeLessThanOrEqual(tete.height);
+				if (chemin === '/deposer') continue;
+				const marque = (await page.locator('.ui-marque').boundingBox())!;
+				const bouton = (await page.locator('.cg-deposer-btn').boundingBox())!;
+				// la marque s'arrête au moins un espacement (12 px) avant le bouton
+				expect(bouton.x - (marque.x + marque.width), ici).toBeGreaterThanOrEqual(12);
+			}
 		}
 	});
 
-	test('archive : personnes, lieux, lien vers la maquette', async ({ page }) => {
-		await page.goto('/archive');
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('L’archive');
-		await expect(page.getByRole('link', { name: /André/ }).first()).toHaveAttribute('href', '/personnes/andre');
-		await expect(page.getByRole('link', { name: /Bongenoult/ })).toHaveAttribute('href', '/lieux/bongenoult');
-		await expect(page.getByRole('link', { name: 'Voir la maquette interactive' })).toHaveAttribute('href', '/maquette/');
+	test('/archive renvoie à l’arbre de la maquette (302), « Retour » mène à la maquette', async ({ page }) => {
+		// page.request porte le cookie de session ; le fixture request irait à la connexion (303)
+		const r = await page.request.get('/archive', { maxRedirects: 0 });
+		expect(r.status()).toBe(302);
+		expect(r.headers()['location']).toBe('/maquette/#/arbre');
+		for (const chemin of ['/personnes/andre', '/lieux/bongenoult', '/deposer']) {
+			await page.goto(chemin);
+			await expect(page.getByRole('link', { name: /Retour/ })).toHaveAttribute('href', '/maquette/');
+		}
 	});
 
 	test('fiche inconnue : 404', async ({ page }) => {

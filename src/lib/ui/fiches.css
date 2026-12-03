@@ -97,8 +97,12 @@ main { outline: none; }
 @media (max-width: 1100px) {
   .cg-fiche-grille, .cg-fiche-grille--egal, .cg-lieu-grille { grid-template-columns: minmax(0, 1fr); }
 }
+/* petit téléphone : naissance et mort l'une sous l'autre, la pastille « non vérifié » tient dans sa case */
+@media (max-width: 420px) {
+  .cg-fiche-chiffres { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-  /* liste de l'archive : la génération passe sous le nom, jamais hors écran */
+  /* liste en deux colonnes égales : la valeur passe sous le titre, jamais hors écran */
   .cg-fiche-grille--egal .ui-ligne { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cg-fiche-grille--egal .ui-ligne-valeur { text-align: left; white-space: normal; }
   .cg-inconnus li { grid-template-columns: auto minmax(0, 1fr); }

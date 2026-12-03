@@ -1,10 +1,13 @@
-/* Accueil : le nom, les armes, ce jour-là, les entrées, les récits, ce qu'on ne sait pas. */
+/* Accueil : une page de titre (les armes, le nom, une phrase, un appel), puis un parcours court :
+   les récits en défilé, ce jour-là, trois choses qu'on ne sait pas encore, et comment lire. */
 (function () {
   'use strict';
   var CG = window.CG, D = CG.D;
+  var LACUNES_VUES = 3;   /* les autres attendent « Voir les … autres » */
 
   function ceJour() {
     var auj = CG.aujourdhui(), an = auj.getFullYear();
+    var jour = auj.getDate() + (auj.getDate() === 1 ? 'er' : '') + ' ' + auj.toLocaleDateString('fr-FR', { month: 'long' });
     var mmjj = ('0' + (auj.getMonth() + 1)).slice(-2) + '-' + ('0' + auj.getDate()).slice(-2);
     /* 1. un fait daté de ce jour exact */
     var exact = null;
@@ -22,13 +25,14 @@
       if (poids > meilleur && e.statut !== 'legende') { meilleur = poids; rond = e; }
     });
     var tete = '<div class="ui-section-tete"><h2>Ce jour-là</h2><span class="ui-meta">' + CG.esc(CG.dateFr(auj)) + '</span></div>';
+    var appel = '<p class="ui-meta cg-cejour-appel">Un fait daté d’un ' + CG.esc(jour) + ' ? <a href="' + CG.lienDepotSujet('Un fait daté d’un ' + jour) + '">Racontez-le</a></p>';
     if (exact) {
       var ev = exact.k === 'deces' ? 'mort' : 'naissance';
       return tete + '<div class="cg-cejour"><p class="cg-cejour-chiffre"><span>' + (an - exact.d.annee) + '</span><small>ans</small></p>' +
         '<div class="cg-cejour-texte"><p class="cg-lecture">Le ' + CG.esc(CG.dateFr(new Date(exact.d.date))) + ', ' + ev + ' de ' + CG.lienPersonne(exact.p) + '.</p>' +
-        CG.marque(exact.d.statut, exact.p.sources) + '</div></div>';
+        '<p class="cg-cejour-meta">' + CG.marque(exact.d.statut, exact.p.sources) + '</p></div></div>';
     }
-    if (!rond) return tete + '<p class="ui-meta">Aucun fait daté d’aujourd’hui dans l’archive.</p>';
+    if (!rond) return tete + '<p class="cg-lecture">Rien de connu n’est daté d’aujourd’hui.</p>' + appel;
     var l = CG.lieu(rond.lieu);
     var qui = rond.personnes.map(function (id) { return CG.lienPersonne(CG.personne(id)); }).join(', ');
     return tete + '<div class="cg-cejour">' +
@@ -36,38 +40,15 @@
       '<div class="cg-cejour-texte">' +
       '<p class="cg-lecture"><b>' + rond.annee + '.</b> ' + CG.esc(rond.titre) + '.</p>' +
       '<p class="cg-cejour-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(l) + ' ' + CG.marque(rond.statut, rond.source) + '</p>' +
-      '<div class="ui-actions"><a class="ui-btn ui-btn--2" href="#/carte/' + rond.annee + '">Voir ' + rond.annee + ' sur la carte</a></div>' +
-      '<p class="ui-meta">Aucun fait de l’archive n’est daté d’un ' + auj.getDate() + ' ' + auj.toLocaleDateString('fr-FR', { month: 'long' }) +
-      '. <button type="button" class="cg-lien" data-chat-ouvrir data-contexte="Un fait daté d’un ' + auj.getDate() + ' ' + auj.toLocaleDateString('fr-FR', { month: 'long' }) + '">Vous en connaissez un ?</button></p>' +
-      '</div></div>';
+      '<a class="cg-suite" href="#/carte/' + rond.annee + '">Voir ' + rond.annee + ' sur la carte</a>' +
+      '</div></div>' + appel;
   }
 
-  function entrees() {
-    var ps = D.persons, aRetrouver = ps.filter(function (p) { return p.placeholder; }).length;
-    var documentees = ps.filter(function (p) { return !p.placeholder && !p.vivant; }).length;
-    var gens = Math.max.apply(null, ps.map(function (p) { return p.generation; }));
-    var docs = CG.tousDocuments();
-    var manque = docs.filter(function (d) { return d.statut === 'manquant'; }).length;
-    var avalider = docs.filter(function (d) { return d.statut === 'a_valider'; }).length;
-    var rs = CG.recits();
-    function cell(href, label, val, unite, delta, periode) {
-      return '<a class="ui-chiffre cg-entree" href="' + href + '"><span class="ui-label">' + label + '</span>' +
-        '<span class="ui-chiffre-valeur">' + val + '<small>' + unite + '</small></span>' +
-        '<span class="ui-chiffre-delta">' + delta + '</span><span class="ui-chiffre-periode">' + periode + '</span></a>';
-    }
-    return '<div class="ui-section-tete"><h2>Entrer dans l’archive</h2><span class="ui-meta">Quatre manières de la parcourir</span></div>' +
-      '<div class="ui-chiffres cg-entrees" style="--cols:4">' +
-      cell('#/arbre', '02 · L’arbre', documentees, 'personnes documentées', gens + ' générations, ' + aRetrouver + ' à retrouver', 'Ouvrir l’arbre') +
-      cell('#/carte', '03 · La carte', D.places.length, 'lieux', 'De l’Aude à l’Oise, et une légende d’Écosse', '1580 → aujourd’hui') +
-      cell('#/recits', '04 · Récits', rs.length, 'moments', 'Ceux qui ont changé le cours de la famille', 'Lire les récits') +
-      cell('#/archives', '05 · Archives', docs.length, 'documents', manque + ' manquent, ' + avalider + ' à valider', 'Voir et déposer') +
-      '</div>';
-  }
-
-  function vignettes() {
+  /* les récits : un défilé de cartes au téléphone, une grille au bureau */
+  function recits() {
     var rs = CG.recits();
     return '<div class="ui-section-tete"><h2>Récits</h2><a class="ui-meta" href="#/recits">Tous les récits</a></div>' +
-      '<ol class="cg-vignettes">' + rs.map(function (r, i) {
+      '<ol class="cg-vignettes" aria-label="Récits">' + rs.map(function (r, i) {
         return '<li style="--i:' + i + '"><a class="cg-vignette" href="#/recit/' + r.id + '">' +
           '<span class="cg-vignette-num">' + ('0' + (r.numero || i + 1)).slice(-2) + '</span>' +
           '<span class="ui-label">' + CG.esc(r.periode) + '</span>' +
@@ -77,26 +58,26 @@
   }
 
   function lacunes() {
-    var ls = CG.lacunes();
-    return '<div class="ui-section-tete"><h2>Ce qu’on ne sait pas encore</h2><span class="ui-meta">Chaque trou est un appel à la famille</span></div>' +
-      '<ul class="cg-lacunes">' + ls.map(function (l) {
-        return '<li class="ui-vide"><span class="ui-vide-titre">' + CG.esc(l.titre) + '</span>' +
+    var ls = CG.lacunes(), reste = ls.length - LACUNES_VUES;
+    return '<div class="ui-section-tete"><h2>Ce qu’on ne sait pas encore</h2><span class="ui-meta">' + ls.length + ' questions ouvertes</span></div>' +
+      '<ul class="cg-lacunes">' + ls.map(function (l, i) {
+        return '<li class="ui-vide"' + (i >= LACUNES_VUES ? ' data-lacune-cachee hidden' : '') + '><span class="ui-vide-titre">' + CG.esc(l.titre) + '</span>' +
           (l.appel ? '<p>' + CG.esc(l.appel) + '</p>' : '') +
-          '<button type="button" class="ui-btn ui-btn--2" data-chat-ouvrir data-contexte="' + CG.esc(l.titre) + '">Je sais quelque chose</button></li>';
-      }).join('') + '</ul>';
+          '<a class="cg-suite" href="' + CG.lienDepotSujet(l.titre) + '">Je sais quelque chose</a></li>';
+      }).join('') + '</ul>' +
+      (reste > 0 ? '<button type="button" class="ui-btn ui-btn--2 cg-voir-tout" data-voir-lacunes>Voir les ' + reste + ' autres</button>' : '');
   }
 
-  function lire() {
-    return '<div class="ui-section-tete"><h2>Comment lire l’archive</h2><span class="ui-meta">Partout, la même règle</span></div>' +
-      '<div class="cg-lire"><p class="cg-lecture">Chaque fait dit d’où on le tient. Sa forme change selon ce qu’on en sait : un trait plein pour ce qu’une source affirme, des tirets pour une déduction, des pointillés pour ce que personne n’a encore vérifié, un trait creux pour la légende. Touchez une marque pour lire sa source.</p>' +
-      CG.legende() + '</div>';
-  }
-
-  function sources() {
-    return '<div class="ui-section-tete"><h2>Sources de cette maquette</h2></div><ul class="ui-liste cg-sources">' +
-      Object.keys(D.sources).map(function (k) {
-        return '<li class="ui-ligne"><span class="cg-src-ico" aria-hidden="true">§</span><span class="ui-ligne-titre">' + CG.lienSource(k) + '</span></li>';
-      }).join('') + '</ul>';
+  function pied() {
+    return '<div class="cg-pied-lire">' +
+      '<div class="ui-section-tete"><h2>Comment lire</h2></div>' +
+      '<p class="cg-lecture">Chaque fait dit d’où on le tient. Un trait plein pour ce qu’une source affirme, des tirets pour une déduction, des pointillés pour ce que personne n’a encore vérifié, un trait creux pour la légende. Touchez une marque pour lire sa source.</p>' +
+      CG.legende() + '</div>' +
+      '<div class="cg-pied-sources">' +
+      '<div class="ui-section-tete"><h2>Sources</h2></div>' +
+      '<ul class="cg-sources">' + Object.keys(D.sources).map(function (k) {
+        return '<li>' + CG.lienSource(k) + '</li>';
+      }).join('') + '</ul></div>';
   }
 
   CG.views.accueil = {
@@ -110,7 +91,7 @@
         '<p class="ui-label">' + CG.esc(a.sousTitre) + '</p>' +
         '<h1 class="cg-display">' + (noms.length === 2 ? CG.esc(noms[0]) + '<span>de ' + CG.esc(noms[1]) + '</span>' : CG.esc(a.titre)) + '</h1>' +
         '<p class="cg-lecture cg-intro">' + CG.esc(a.intro) + '</p>' +
-        '<div class="ui-actions"><a class="ui-btn" href="#/carte">Voir la famille se déplacer</a>' +
+        '<div class="ui-actions cg-une-actions"><a class="ui-btn" href="#/carte">Voir la famille se déplacer</a>' +
         '<a class="ui-btn ui-btn--2" href="/deposer">Déposer un document</a></div>' +
         '</div>' +
         '<figure class="cg-blason" data-blason-zone>' + CG.blasonSVG(false) +
@@ -120,14 +101,23 @@
         (D.blason.devise ? ' Devise : ' + CG.esc(D.blason.devise) + '.' : ' Devise inconnue.') + '</span></p>' +
         '</figcaption></figure>' +
         '</section>' +
-        '<section class="ui-section cg-apparait">' + ceJour() + '</section>' +
-        '<section class="ui-section cg-apparait">' + entrees() + '</section>' +
-        '<section class="ui-section cg-apparait">' + vignettes() + '</section>' +
-        '<section class="ui-section cg-apparait">' + lacunes() + '</section>' +
-        '<section class="ui-section cg-apparait">' + lire() + '</section>' +
-        '<section class="ui-section cg-apparait">' + sources() + '</section>' +
+        '<section class="ui-section cg-accueil-recits">' + recits() + '</section>' +
+        '<section class="ui-section">' + ceJour() + '</section>' +
+        '<section class="ui-section">' + lacunes() + '</section>' +
+        '<footer class="ui-section cg-pied">' + pied() + '</footer>' +
         '</div>';
       CG.lierBlason(root.querySelector('[data-blason-zone]'));
+      var voir = root.querySelector('[data-voir-lacunes]');
+      if (voir) voir.addEventListener('click', function () {
+        var cachees = CG.$$('[data-lacune-cachee]', root);
+        cachees.forEach(function (li) { li.hidden = false; });
+        voir.remove();
+        /* au téléphone, les nouvelles cartes arrivent à droite du défilé : on y amène l'œil */
+        if (cachees[0]) {
+          cachees[0].scrollIntoView({ block: 'nearest', inline: 'start', behavior: CG.reduit() ? 'auto' : 'smooth' });
+          cachees[0].querySelector('a').focus({ preventScroll: true });
+        }
+      });
     }
   };
 })();

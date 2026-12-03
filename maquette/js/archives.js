@@ -1,4 +1,4 @@
-/* Archives : déposer d'abord (glisser-déposer, photo), ranger ensuite. Table filtrable
+/* Documents : déposer d'abord (glisser-déposer, photo), ranger ensuite. Table filtrable
    par type, personne, lieu. États par la forme : validé plein, à valider demi, manquant pointillé.
    Maquette : rien ne quitte l'appareil, le dépôt ajoute une ligne « à valider ». */
 (function () {
@@ -108,7 +108,7 @@
     brancherFiltres();
     lignes();
     var n = ajoutes.length;
-    S.racine.querySelector('[data-annonce]').textContent = n === 1 ? '« ' + ajoutes[0].titre + ' » est arrivé dans l’archive, à valider. Vous pourrez dire plus tard de qui il s’agit.' : n + ' documents ajoutés, à valider.';
+    S.racine.querySelector('[data-annonce]').textContent = n === 1 ? '« ' + ajoutes[0].titre + ' » est bien arrivé, à valider. Vous pourrez dire plus tard de qui il s’agit.' : n + ' documents ajoutés, à valider.';
     var t = S.racine.querySelector('[data-annonce]');
     t.hidden = false;
     var premier = S.racine.querySelector('tr[data-nouveau]');
@@ -123,8 +123,8 @@
     });
   }
 
-  CG.views.archives = {
-    titre: 'Archives',
+  CG.views.documents = {
+    titre: 'Documents',
     render: function (root, args) {
       var sel = { type: '', personne: '', lieu: '' };
       var ctx = null, vise = null;
@@ -134,7 +134,7 @@
       S = { racine: root, sel: sel, ctx: ctx, vise: vise, viseVu: false, pour: null };
       root.innerHTML = '<div class="ui-page cg-archives">' +
         '<header class="cg-fiche-tete"><p class="ui-label">Ce que la famille a déposé</p>' +
-        '<h1 class="cg-display cg-display--fiche">Archives</h1>' +
+        '<h1 class="cg-display cg-display--fiche">Documents</h1>' +
         '<p class="cg-lecture cg-intro">Un acte, une photo, une lettre, un souvenir enregistré. Pas besoin de savoir de qui il s’agit : on range après, ensemble.</p></header>' +
         '<section class="cg-depot" id="depot" aria-label="Déposer un document">' +
         '<div class="cg-depot-zone ui-vide" data-zone>' +
@@ -142,12 +142,12 @@
         '<p>Une photo, un scan, une vidéo, un souvenir à voix haute ou quelques lignes, sans limite de taille.</p>' +
         (ctx ? '<p class="cg-depot-ctx">Il sera rattaché à : <b>' + CG.esc(ctx.nom) + '</b></p>' : '') +
         '<div class="ui-actions">' +
-        '<a class="ui-btn" href="/deposer">Déposer maintenant</a>' +
+        '<a class="ui-btn" href="' + (ctx ? CG.lienDepot(ctx.type === 'lieu' ? 'places' : 'persons', ctx.id) : '/deposer') + '">Déposer maintenant</a>' +
         '<button type="button" class="ui-btn" data-photo hidden><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="11"/><circle cx="10" cy="10.5" r="3"/><path d="M7 5l1.5-2h3L13 5"/></svg>Prendre en photo</button>' +
         '<label class="ui-btn ui-btn--2" for="depot-fichier" hidden>Choisir un fichier</label>' +
         '<input class="ui-sr" id="depot-fichier" type="file" multiple tabindex="-1">' +
         '</div>' +
-        '<p class="ui-aide">Tout arrive à Oscar, qui range dans l’archive.</p>' +
+        '<p class="ui-aide">Tout arrive à Oscar, qui le range avec le reste.</p>' +
         '<p class="cg-annonce" data-annonce role="status" hidden></p>' +
         '</div></section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Les documents</h2><span class="ui-meta" data-compte></span></div>' +

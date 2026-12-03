@@ -156,9 +156,9 @@
     var silence = S.racine.querySelector('.cg-atlas-silence');
     var fin = finArchive();
     if (!presents.length && y > fin) {
-      silence.innerHTML = '<span class="ui-vide-titre">Après ' + fin + ', l’archive se tait</span>' +
+      silence.innerHTML = '<span class="ui-vide-titre">Après ' + fin + ', les sources se taisent</span>' +
         '<p>Personne n’est encore placé entre ' + fin + ' et aujourd’hui. C’est le plus grand trou de l’histoire.</p>' +
-        '<button type="button" class="ui-btn" data-chat-ouvrir data-contexte="Les générations après ' + fin + '">Je sais quelque chose</button>';
+        '<a class="ui-btn" href="' + CG.lienDepotSujet('Les générations après ' + fin) + '">Je sais quelque chose</a>';
       silence.hidden = false;
     } else silence.hidden = true;
 

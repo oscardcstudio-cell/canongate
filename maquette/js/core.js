@@ -107,14 +107,22 @@
   };
 
   /* ---------- textes (recits.js d'abord, data.js en repli) ---------- */
+  /* Ce n'est pas une archive, c'est le site de la famille : le mot ne s'affiche pas.
+     Le surtitre est fixé ici ; la phrase de l'intro qui le portait est reprise à l'affichage. */
   CG.accueil = function () {
     var a = R.accueil || {};
+    var intro = a.intro || 'Ce que la famille sait d’elle-même, avec la source de chaque fait. Ce qu’on ignore y figure aussi.';
     return {
       titre: a.titre || 'de Canongettes de Canecaude',
-      sousTitre: a.sousTitre || 'Archive de la famille',
-      intro: a.intro || 'Ce que la famille sait d’elle-même, avec la source de chaque fait. Ce qu’on ignore y figure aussi.'
+      sousTitre: 'Histoire de la famille',
+      intro: intro.replace(/L[’']archive n[’']est pas finie/, 'Cette histoire n’est pas finie')
     };
   };
+
+  /* Toute contribution passe par le dépôt : rattachée à une fiche (persons:<id>, places:<id>),
+     ou à un sujet libre que la page de dépôt affiche. */
+  CG.lienDepot = function (table, id) { return '/deposer?lien=' + table + ':' + encodeURIComponent(id); };
+  CG.lienDepotSujet = function (sujet) { return '/deposer?sujet=' + encodeURIComponent(sujet); };
   CG.bio = function (p) { return (R.bios && R.bios[p.id]) || p.fonction || ''; };
   CG.texteLieu = function (l) { return (R.lieux && R.lieux[l.id]) || l.role || ''; };
   CG.recits = function () {
@@ -142,7 +150,7 @@
     if (R.lacunes && R.lacunes.length) return R.lacunes;
     var out = [];
     D.documents.filter(function (d) { return d.statut === 'manquant'; }).forEach(function (d) {
-      out.push({ titre: d.titre, appel: 'Ce document manque à l’archive.' });
+      out.push({ titre: d.titre, appel: 'Ce document manque encore.' });
     });
     D.persons.forEach(function (p) { (p.inconnus || []).slice(0, 1).forEach(function (i) { out.push({ titre: CG.nom(p) + ' : ' + i, appel: '' }); }); });
     return out.slice(0, 6);

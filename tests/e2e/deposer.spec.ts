@@ -37,8 +37,8 @@ test.describe('boîte de réception : accès', () => {
 test.describe('dépôt de la famille', () => {
 	test.beforeEach(async ({ context }) => connecter(context));
 
-	test('le bouton « Déposer » est dans l’en-tête de l’archive et d’une fiche', async ({ page }) => {
-		for (const chemin of ['/archive', '/personnes/andre']) {
+	test('le bouton « Déposer » est dans l’en-tête des fiches personne et lieu', async ({ page }) => {
+		for (const chemin of ['/personnes/andre', '/lieux/bongenoult']) {
 			await page.goto(chemin);
 			const bouton = page.getByRole('link', { name: 'Déposer' });
 			await expect(bouton).toBeVisible();
@@ -68,6 +68,16 @@ test.describe('dépôt de la famille', () => {
 
 		await page.goto('/deposer');
 		await expect(page.getByLabel('Votre nom')).toHaveValue('Tante Marie E2E');
+	});
+
+	test('un sujet libre (question ouverte de l’accueil) s’affiche et part dans la note', async ({ page, request }) => {
+		await page.goto('/deposer?sujet=' + encodeURIComponent('La devise'));
+		await expect(page.getByTestId('sujet')).toContainText('À propos de : La devise');
+		await page.getByLabel('Votre nom').fill('Sujet E2E');
+		await page.getByLabel('Ce que vous voulez nous dire').fill('Fidèle à soi.');
+		await page.getByRole('button', { name: 'Envoyer' }).click();
+		await expect(page.getByText('Merci, c’est bien arrivé')).toBeVisible();
+		expect((await dernierDepot(request, 'Sujet E2E')).note).toBe('À propos de « La devise » :\nFidèle à soi.');
 	});
 
 	test('un envoi sans nom est refusé avec un mot clair', async ({ page }) => {

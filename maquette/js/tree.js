@@ -198,7 +198,7 @@
         var rs = CG.residences(id);
         var actions = '<a class="ui-btn" href="#/personne/' + id + '">Ouvrir la fiche</a>';
         if (rs.length) actions += '<a class="ui-btn ui-btn--2" href="#/carte/' + (CG.anneeRepere(p) || rs[0].de) + '">Sur la carte</a>';
-        if (p.placeholder) actions = '<button type="button" class="ui-btn" data-chat-ouvrir data-contexte="' + CG.esc(CG.nom(p)) + '">Je sais quelque chose</button>' + actions.replace('class="ui-btn"', 'class="ui-btn ui-btn--2"');
+        if (p.placeholder) actions = '<a class="ui-btn" href="' + CG.lienDepot('persons', p.id) + '">Je sais quelque chose</a>' + actions.replace('class="ui-btn"', 'class="ui-btn ui-btn--2"');
         fiche.innerHTML = '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-fiche-fermer" aria-label="Fermer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' +
           '<p class="ui-label">Génération ' + CG.romain(p.generation) + '</p>' +
           '<h2 class="cg-fiche-nom">' + CG.esc(CG.nom(p)) + '</h2>' +

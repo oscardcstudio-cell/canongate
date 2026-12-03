@@ -1,5 +1,5 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { getDb } from '../../lib/server/db/client';
-import { listIndex } from '../../lib/server/archive/fiches';
 
-export const load: PageServerLoad = async () => listIndex(await getDb());
+/** Plus de liste brute : l'ancienne adresse mène à l'arbre de la maquette. */
+export const load: PageServerLoad = () => redirect(302, '/maquette/#/arbre');

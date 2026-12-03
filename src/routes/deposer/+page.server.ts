@@ -6,13 +6,20 @@ import { events, persons, places } from '../../lib/server/db/schema';
 const TABLES = ['persons', 'places', 'events'] as const;
 type Table = (typeof TABLES)[number];
 
-/** `?lien=persons:andre` : ce à quoi le dépôt se rattache, avec son nom lisible. Inconnu : ignoré. */
+/** Longueur max d'un sujet libre affiché (`?sujet=La devise`) : au-delà, on coupe. */
+const SUJET_MAX = 120;
+
+/**
+ * `?lien=persons:andre` : ce à quoi le dépôt se rattache, avec son nom lisible. Inconnu : ignoré.
+ * `?sujet=…` : une question ouverte de l'accueil (« La devise »), affichée et reprise dans la note.
+ */
 export const load: PageServerLoad = async ({ url }) => {
+	const sujet = (url.searchParams.get('sujet') ?? '').trim().slice(0, SUJET_MAX) || null;
 	const brut = url.searchParams.get('lien') ?? '';
 	const i = brut.indexOf(':');
 	const table = brut.slice(0, i) as Table;
 	const id = brut.slice(i + 1);
-	if (i < 1 || !id || !TABLES.includes(table)) return { lien: null };
+	if (i < 1 || !id || !TABLES.includes(table)) return { lien: null, sujet };
 
 	const db = await getDb();
 	let nom: string | undefined;
@@ -25,5 +32,5 @@ export const load: PageServerLoad = async ({ url }) => {
 	} else {
 		nom = (await db.select().from(events).where(eq(events.id, id)))[0]?.title;
 	}
-	return { lien: nom ? { table, id, nom } : null };
+	return { lien: nom ? { table, id, nom } : null, sujet };
 };

@@ -41,13 +41,14 @@
         '<p class="ui-label">' + CG.esc(l.type) + '</p>' +
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(l.nom) + '</h1>' +
         ((l.nomsHistoriques || []).length ? '<p class="cg-petit">Aussi : ' + l.nomsHistoriques.map(CG.esc).join(', ') + '</p>' : '') +
+        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('places', l.id) + '">Je sais quelque chose</a>' +
         '</header>' +
         '<div class="cg-lieu-grille">' +
         '<div class="cg-carte-lieu"></div>' +
         '<div class="cg-lieu-texte">' +
         '<div class="ui-chiffres" style="--cols:1"><div class="ui-chiffre"><span class="ui-label">Période</span><span class="cg-periode">' + CG.val(l.periode, l.statut, l.sources) + '</span>' +
         '<span class="ui-chiffre-periode">' + CG.marque(l.statut, l.sources) + '</span></div></div>' +
-        (modif ? '<p class="cg-modif">' + CG.voyant('non_verifie') + '<span>Période modifiée par le chat le ' + CG.esc(modif.date) + ', d’après un témoignage. <button type="button" class="cg-lien" data-annuler="' + modif.id + '">Annuler</button></span></p>' : '') +
+        (modif ? '<p class="cg-modif">' + CG.voyant('non_verifie') + '<span>Période modifiée le ' + CG.esc(modif.date) + ', d’après un témoignage. <button type="button" class="cg-lien" data-annuler="' + modif.id + '">Annuler</button></span></p>' : '') +
         '<p class="cg-lecture">' + CG.esc(CG.texteLieu(l)) + '</p>' +
         '</div></div>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Qui y a vécu</h2><span class="ui-meta">Une barre par séjour</span></div>' + habitants(l) + '</section>' +
@@ -55,7 +56,7 @@
         '<div class="cg-fiche-grille cg-fiche-grille--egal">' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Images d’hier et d’aujourd’hui</h2></div>' +
         '<div class="ui-vide"><span class="ui-vide-titre">Aucune image de ' + CG.esc(l.nom) + '</span><p>Une carte postale, une photo de famille, une vue prise en passant : tout aide à situer le lieu.</p>' +
-        '<a class="ui-btn ui-btn--2" href="#/archives/lieu/' + l.id + '">Déposer une image</a></div></section>' +
+        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('places', l.id) + '">Déposer une image</a></div></section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Documents</h2></div>' + CG.listeDocs(CG.documentsA(l.id), 'Aucun document rattaché à ce lieu.') + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Récits</h2></div>' + CG.listeRecits(CG.recitsA(l.id)) + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Sources</h2></div>' + CG.listeSources(l.sources || []) + '</section>' +

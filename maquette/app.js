@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   var CG = window.CG;
-  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', archives: 'archives' };
-  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', archives: 'archives' };
+  /* « archives » reste lu pour les anciens liens : la vue s'appelle Documents */
+  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents' };
+  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents' };
   var main = document.getElementById('vue');
   var courante = null, nomCourant = null;
 
@@ -38,12 +39,23 @@
     CG.$$('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === cle) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    montrerOnglet();
     document.title = (vue.titre && r.nom !== 'accueil' ? vue.titre + ' · ' : '') + 'Canongate';
   }
 
+  /* au téléphone, le rail défile : l'onglet actif est ramené au centre, sans bouger la page */
+  var rail = document.querySelector('.cg-rail ol');
+  function montrerOnglet() {
+    var a = document.querySelector('.cg-rail a[aria-current]');
+    if (!rail || !a || rail.scrollWidth <= rail.clientWidth) return;
+    var li = a.parentNode;
+    rail.scrollTo({ left: li.offsetLeft - (rail.clientWidth - li.offsetWidth) / 2, behavior: CG.reduit() ? 'auto' : 'smooth' });
+  }
+  window.addEventListener('resize', montrerOnglet);
+
   window.addEventListener('hashchange', function () { afficher(); });
 
-  /* une modification faite par le chat se voit tout de suite sur la page ouverte */
+  /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
     if (['lieu', 'personne', 'accueil'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
