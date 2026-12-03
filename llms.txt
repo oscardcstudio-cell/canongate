@@ -1,0 +1,21 @@
+# canongate — inventaire
+
+Archive vivante de la famille de Canongettes de Canecaude. Repo public, données de famille hors repo.
+
+## Pilotage
+- CLAUDE.md — règles du projet (repo public / données privées, chat sur l'abonnement, ui-tokens, sources)
+- MEMORY.md — décisions et pièges
+- docs/superpowers/specs/2026-12-03-canongate-design.md — design (objectifs, propositions, modèle de données, chat)
+- docs/superpowers/plans/2026-12-03-canongate-fondations.md — plan de l'étape 1 (fondations)
+
+## Recherche
+- research/famille-sources.md — faits sourcés sur la famille (statuts fait / déduction / non vérifié / légende)
+- research/references-design.md — références et bibliothèques
+
+## Maquette (statique, `python -m http.server 4517 --directory maquette`, config `.claude/launch.json`)
+- maquette/data.js — données de démo sourcées (window.CANON_DATA)
+- maquette/recits.js — textes : récits, bios, lieux, lacunes (window.CANON_RECITS)
+- maquette/CONTRAT.md — structure des deux fichiers de données
+- maquette/index.html, app.js, js/*.js — interface (core, blason, mapkit, home, tree, atlas, person, place, stories, archives, chat)
+- maquette/ui-tokens/ — copie de packages/ui-tokens (ne pas modifier ici) ; maquette/tokens-canongate.css — jetons propres au projet
+- maquette/assets/captures/ — captures de contrôle (bureau / 390 px, clair / sombre)

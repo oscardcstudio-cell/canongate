@@ -1,0 +1,111 @@
+/* Jetons propres à Canongate. Dérivés de ui-tokens (copie dans ui-tokens/), chargés juste après.
+   Lecteurs : la famille, dont des aînés. Corps de lecture à 19 px, cibles à 48 px.
+   Rien de neuf en teinte : encre et fond, mélangés à des intensités. */
+
+@layer tokens {
+  :root {
+    /* lecture aînée : on relève les trois tailles du système, tous les composants ui- suivent */
+    --t-body: 19px;
+    --t-meta: 16px;
+    --t-title: clamp(26px, 1.6vw + 18px, 44px);
+    --hit: 48px;
+    --thumb: 32px;
+    --track-h: 4px;
+
+    /* tailles propres à l'archive */
+    --cg-t-display: clamp(40px, 4.4vw + 18px, 92px);   /* nom de famille, nom d'une fiche */
+    --cg-t-annee: clamp(44px, 3.6vw + 24px, 96px);     /* l'année du curseur */
+    --cg-t-fiche: clamp(36px, 2.6vw + 22px, 68px);      /* titre d'une fiche ou d'une vue */
+    --cg-t-chat: 20px;                                  /* le chat se lit sans lunettes */
+    --cg-t-petit: 16px;                                 /* plancher : rien de lisible en dessous */
+    --cg-lh-lecture: 1.6;
+    --cg-mesure: 62ch;                                  /* longueur de ligne d'un texte suivi */
+    --cg-mesure-courte: 30ch;                           /* blasonnement, légendes */
+    --cg-lacune-l: 330px;                               /* largeur mini d'un appel à la famille */
+
+    /* gabarits */
+    --cg-chat-l: 460px;
+    --cg-panneau-l: 400px;
+    --cg-blason: clamp(180px, 22vw, 300px);
+    --cg-blason-mini: 22px;
+    --cg-blason-mob: 140px;
+    --cg-carte-mini-h: 280px;
+    --cg-carte-lieu-h: 420px;
+    --cg-recit-carte: 48%;
+    --cg-frise-h: 56px;
+    --cg-pin: 14px;
+    --cg-pin-pas: 36;          /* écart vertical entre deux personnes empilées sur un lieu (px, lu par le script) */
+    --cg-pin-x: 10;            /* décalage des étiquettes de personnes à droite du lieu */
+    --cg-grappe: 72;           /* deux lieux plus proches que ça à l'écran se regroupent */
+    --cg-vignette: 64px;
+    --cg-bulle-l: 340px;
+    --cg-annee-l: 4.2ch;
+    --cg-etape-h: 78vh;
+    --cg-etape-h-mob: 62vh;
+    --cg-recit-carte-mob: 40vh;
+    --cg-voyant: 12px;
+    --cg-msg-l: 88%;          /* largeur d'une bulle de message envoyé */
+    --cg-skel-court: 60%;
+    --cg-o-eteint: .3;         /* partie éteinte du blason, étape de récit hors champ */
+    --cg-o-trace-passee: .35;
+
+    /* arbre : dimensions d'un nœud et respirations (lues aussi par le script) */
+    --cg-arbre-w: 260;
+    --cg-arbre-h: 96;
+    --cg-arbre-gx: 40;
+    --cg-arbre-gy: 48;
+    --cg-arbre-plancher: .45;
+    --cg-arbre-barre-h: 108px;  /* hauteur de la barre de titre de l'arbre, pour poser la légende dessous */   /* zoom mini à l'ouverture et sur « Tout voir » */
+    --cg-arbre-loin: .75;       /* sous ce zoom, l'arbre passe en lecture de loin (prénom et dates agrandis) */
+    --cg-arbre-t-loin: 28px;
+    --cg-arbre-t-loin-dates: 26px;
+    --cg-arbre-couple: 56;
+    --cg-arbre-trait: var(--bw);
+    --cg-arbre-trait-fort: var(--bw-mark);
+
+    /* grammaire de la certitude : un fait se dit par la forme du trait, jamais par une teinte */
+    --cg-tiret: 6 4;           /* déduction */
+    --cg-point: 1 4;           /* non vérifié */
+    --cg-double-ecart: 3px;    /* légende : trait creux (deux filets) */
+
+    /* mouvement */
+    --cg-d-panneau: 320ms;
+    --cg-d-vue: 220ms;
+    --cg-d-glisse: 900ms;      /* une personne qui change de lieu : un vrai trajet, pas une interface */
+    --cg-ease-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
+    --cg-decale: 40ms;         /* décalage d'apparition en cascade */
+    --cg-z-chat: 60;
+    --cg-z-voile: 59;
+    --cg-z-bulle: 70;
+    --cg-z-carte-ui: 5;
+
+    /* carte : fond en niveaux de gris dérivé du thème (résolu en couleur par le script) */
+    --cg-carte-fond: var(--ground);
+    --cg-carte-eau: color-mix(in srgb, var(--ink) 9%, var(--ground));
+    --cg-carte-bois: color-mix(in srgb, var(--ink) 4%, var(--ground));
+    --cg-carte-riviere: color-mix(in srgb, var(--ink) 16%, var(--ground));
+    --cg-carte-frontiere: color-mix(in srgb, var(--ink) 38%, var(--ground));
+    --cg-carte-region: color-mix(in srgb, var(--ink) 18%, var(--ground));
+    --cg-carte-texte: color-mix(in srgb, var(--ink) 58%, var(--ground));
+    --cg-carte-texte-eau: color-mix(in srgb, var(--ink) 42%, var(--ground));
+    --cg-carte-halo: var(--ground);
+    --cg-carte-relief: .22;
+    --cg-carte-trace: color-mix(in srgb, var(--ink) 78%, var(--ground));
+    --cg-carte-trace-l: 2;
+    --cg-voile: color-mix(in srgb, var(--ground) 40%, transparent);
+    --cg-papier: color-mix(in srgb, var(--ink) 3%, var(--ground));   /* panneau posé sur la carte */
+  }
+
+  @media (max-width: 640px) {
+    :root {
+      --cg-arbre-w: 220;
+      --cg-arbre-h: 96;
+      --cg-arbre-gx: 28;
+      --cg-arbre-couple: 44;
+    }
+  }
+
+  /* sombre : relief plus discret, le gris clair d'un fond noir ressort plus vite */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cg-carte-relief: .14; } }
+  :root[data-theme="dark"] { --cg-carte-relief: .14; }
+}

@@ -10,6 +10,7 @@ Archive vivante de la famille de Canongettes de Canecaude : arbre interactif, ca
 - **Chat = CLI Claude Code sur l'abonnement d'Oscar**, lancé côté serveur en ligne (jeton longue durée `claude setup-token`, modèle Sonnet). Oscar est l'utilisateur du CLI ; la famille passe par le site. Si le quota est épuisé ou le CLI échoue, bascule automatique sur l'API payante (convention `project_backend_llm_cli_vs_payant`).
 - **Toute écriture faite par le chat est journalisée et réversible** (historique par fiche, annulation en un clic).
 - **Rien d'inventé dans l'histoire de la famille** : chaque fait porte sa source (document déposé, témoignage daté, URL) ; une déduction est marquée comme telle.
+- **Design = `packages/ui-tokens`** : la maquette en porte une copie dans `maquette/ui-tokens/` (copie permise pour une page publiée hors du meta) ; ce qui manque aux jetons va dans `tokens-canongate.css`, jamais en dur. Statuts des faits par la forme, jamais par la couleur.
 - **Récits = sélection** : on ne raconte que les moments qui ont un enjeu (rupture, choix, perte, déplacement, trace matérielle). Le reste vit dans les fiches.
 
 ## Recherche

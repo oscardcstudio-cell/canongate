@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 24%27%3E%3Cpath d=%27M1 1h18v11c0 6-4 9-9 11C5 21 1 18 1 12z%27 fill=%27%23fff%27 stroke=%27%23000%27 stroke-width=%271.5%27/%3E%3Cpath d=%27M1 1h18v6H1z%27/%3E%3Cpath d=%27M6 7v15M10 7v16M14 7v15%27 stroke=%27%23000%27 stroke-width=%271.6%27/%3E%3C/svg%3E">
+    <title>Canongate, archive de la famille</title>
+<script>
+  /* thème choisi précédemment, appliqué avant le premier rendu */
+  try { var t = localStorage.getItem('cg-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="ui-tokens/tokens.css">
+<link rel="stylesheet" href="ui-tokens/components.css">
+<link rel="stylesheet" href="tokens-canongate.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="cg-saut ui-btn" href="#vue">Aller au contenu</a>
+
+<header class="ui-tete cg-tete">
+  <a class="ui-marque cg-marque" href="#/"><span class="cg-blason-mini" data-blason="mini" aria-hidden="true"></span>Canongate</a>
+  <span class="ui-nom">Archive de la famille</span>
+  <div class="cg-tete-actions">
+    <button type="button" class="ui-btn ui-btn--2 cg-theme" id="theme" aria-pressed="false"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path class="cg-ico-moitie" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg><span class="cg-theme-txt">Clair</span></button>
+    <button type="button" class="ui-btn cg-ouvrir-chat" data-chat-ouvrir aria-controls="chat" aria-expanded="false">
+      <svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg>
+      <span class="cg-ouvrir-chat-long">Demander à l'archive</span><span class="cg-ouvrir-chat-court">Demander</span>
+    </button>
+  </div>
+</header>
+
+<nav class="ui-rail cg-rail" aria-label="Parties de l'archive" style="--rail-n:5">
+  <ol>
+    <li><a href="#/" data-nav=""><span class="ui-num">01</span><span class="ui-rail-nom">Accueil</span></a></li>
+    <li><a href="#/arbre" data-nav="arbre"><span class="ui-num">02</span><span class="ui-rail-nom">L'arbre</span></a></li>
+    <li><a href="#/carte" data-nav="carte"><span class="ui-num">03</span><span class="ui-rail-nom">La carte</span></a></li>
+    <li><a href="#/recits" data-nav="recits"><span class="ui-num">04</span><span class="ui-rail-nom">Récits</span></a></li>
+    <li><a href="#/archives" data-nav="archives"><span class="ui-num">05</span><span class="ui-rail-nom">Archives</span></a></li>
+  </ol>
+</nav>
+
+<main id="vue" tabindex="-1"></main>
+
+<div class="cg-voile" data-chat-fermer hidden></div>
+<aside id="chat" class="cg-chat" aria-label="Demander à l'archive" aria-hidden="true" inert>
+  <div class="cg-chat-tete">
+    <div>
+      <p class="ui-label">Demander à l'archive</p>
+      <p class="cg-chat-qui ui-meta">Vous écrivez en tant que : <b>ton père</b> (éditeur)</p>
+    </div>
+    <button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-chat-fermer aria-label="Fermer">
+      <svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+    </button>
+  </div>
+  <div class="cg-chat-fil" id="chat-fil" role="log" aria-live="polite"></div>
+  <div class="cg-chat-bas">
+    <div class="cg-chat-suggestions" id="chat-suggestions"></div>
+    <form class="cg-chat-form" id="chat-form">
+      <div class="cg-chat-contexte" id="chat-contexte" hidden></div>
+      <label class="ui-sr" for="chat-texte">Votre question ou votre souvenir</label>
+      <textarea class="ui-input cg-chat-texte" id="chat-texte" rows="2" placeholder="Posez une question, ou racontez ce que vous savez."></textarea>
+      <div class="ui-actions cg-chat-actions">
+        <button type="button" class="ui-btn ui-btn--2 cg-dictee" id="chat-dictee" aria-pressed="false">
+          <svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3"/></svg>
+          <span>Dicter</span>
+        </button>
+        <button type="submit" class="ui-btn cg-envoyer">Envoyer</button>
+      </div>
+      <p class="ui-aide">Maquette : la dictée et les réponses sont simulées.</p>
+    </form>
+    <details class="cg-journal" id="journal">
+      <summary class="ui-label">Journal des modifications <span id="journal-n">(0)</span></summary>
+      <ul class="ui-liste" id="journal-liste"></ul>
+    </details>
+  </div>
+</aside>
+
+<div class="cg-bulle" id="bulle" role="dialog" aria-modal="false" hidden></div>
+
+<script src="data.js"></script>
+<script src="recits.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/scrollama@3.2.0/build/scrollama.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/blason.js"></script>
+<script src="js/mapkit.js"></script>
+<script src="js/home.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/person.js"></script>
+<script src="js/place.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/archives.js"></script>
+<script src="js/chat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
