@@ -96,3 +96,32 @@ describe('exportCanonData : suit la base', () => {
 		expect(out.persons.find((p) => p.id === 'henri')!.prenom).toBe('Henri-Jean');
 	});
 });
+
+describe('exportCanonData : données de la base jamais fiables', () => {
+	it('écarte une personne à l’identifiant piégé, et tout ce qui la désigne', async () => {
+		const mal = 'x" onmouseover="a';
+		const xdb = await createTestDb();
+		await importDemo(xdb, canonData);
+		await applyChange(xdb, { table: 'persons', rowId: mal, op: 'insert', values: { given: 'Piège', surname: 'X' } }, 'T', 'chat');
+		await applyChange(xdb, { table: 'filiations', rowId: `henri|${mal}`, op: 'insert', values: { parentId: 'henri', childId: mal, kind: 'naturelle', status: 'fait' } }, 'T', 'chat');
+		await applyChange(xdb, { table: 'residences', rowId: 'res-mal', op: 'insert', values: { personId: mal, placeId: 'beauvais', from: { kind: 'exact', from: '1800' }, to: { kind: 'exact', from: '1810' }, status: 'fait' } }, 'T', 'chat');
+		const out = await exportCanonData(xdb, lecteur);
+		expect(out.persons).toHaveLength(13);
+		expect(JSON.stringify(out)).not.toContain('onmouseover');
+		expect(out.residences).toHaveLength(statique.residences.length);
+		expect(out.persons.find((p) => p.id === 'henri')!.parents).toEqual(['andre', 'reine']);
+	});
+
+	it('une source en javascript: sort sans adresse ; un statut inconnu devient « non vérifié »', async () => {
+		const xdb = await createTestDb();
+		await importDemo(xdb, canonData);
+		await applyChange(xdb, { table: 'sources', rowId: 'mal', op: 'insert', values: { label: 'Piège', url: 'javascript:alert(1)', kind: 'web' } }, 'T', 'chat');
+		await applyChange(xdb, { table: 'events', rowId: 'e1737', op: 'update', values: { status: 'certain' } }, 'T', 'chat');
+		await applyChange(xdb, { table: 'events', rowId: 'e1763', op: 'update', values: { status: 'temoignage' } }, 'T', 'chat');
+		const out = await exportCanonData(xdb, lecteur);
+		expect(out.sources.mal.url).toBeNull();
+		expect(out.sources.chaix.url).toMatch(/^https:/);
+		expect(out.events.find((e) => e.id === 'e1737')!.statut).toBe('non_verifie');
+		expect(out.events.find((e) => e.id === 'e1763')!.statut).toBe('temoignage');
+	});
+});

@@ -86,6 +86,7 @@
   /* Premier rendu : les données de la base si elles arrivent en moins de 2 s, sinon data.js tout de suite,
      puis le rendu se refait à l'arrivée (la carte se met à jour seule, via « donnees »). */
   function demarrer() { if (demarre) return; demarre = true; afficher(); }
+  main.textContent = 'Chargement…';
   var minuteur = setTimeout(demarrer, 2000);
   CG.rechargerDonnees().then(function () { return true; }, function () { return false; }).then(function (arrivee) {
     clearTimeout(minuteur);

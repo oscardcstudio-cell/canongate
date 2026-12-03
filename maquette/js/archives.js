@@ -51,7 +51,7 @@
       var action = d.statut === 'manquant'
         ? '<a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet(d.titre) + '">Je l’ai</a>'
         : (d.statut === 'a_valider' ? '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>' : '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>');
-      return '<tr data-etat="' + etat + '" data-doc="' + d.id + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
+      return '<tr data-etat="' + etat + '" data-doc="' + CG.esc(d.id) + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
         '<td class="titre" data-label="Document"><span class="cg-doc">' +
         (d.vignette ? '<img class="cg-doc-vignette" src="' + d.vignette + '" alt="">' : '<span class="cg-doc-ico" data-type="' + d.type + '" aria-hidden="true">' + ico(d.type) + '</span>') +
         '<span class="cg-doc-titre">' + CG.esc(d.titre) + '<small>' + CG.esc(TYPES[d.type] || d.type) + '</small></span></span></td>' +

@@ -176,11 +176,11 @@
     var montres = gens.length > 3 ? gens.slice(0, 2) : gens;   /* au-delà de trois, deux prénoms et « +n » */
     var pers = montres.map(function (o) {
       var st = o.r.statut || 'fait';
-      return '<a class="cg-m-g-pers" href="#/personne/' + o.p.id + '" data-statut="' + st + '" aria-label="' +
+      return '<a class="cg-m-g-pers" href="#/personne/' + CG.esc(o.p.id) + '" data-statut="' + st + '" aria-label="' +
         CG.esc(CG.nom(o.p) + (st !== 'fait' ? ', ' + CG.STATUTS[st].nom.toLowerCase() : '') + ', ' + l.nom) + '">' +
         CG.voyant(st) + '<span>' + CG.esc(o.p.prenom) + '</span></a>';
     }).join('<span class="cg-m-g-sep" aria-hidden="true">,</span>');
-    if (gens.length > montres.length) pers += '<a class="cg-m-g-plus" href="#/lieu/' + lid + '">+' + (gens.length - montres.length) + '</a>';
+    if (gens.length > montres.length) pers += '<a class="cg-m-g-plus" href="#/lieu/' + CG.esc(lid) + '">+' + (gens.length - montres.length) + '</a>';
     var tous = gens.map(function (o) { return o.p.prenom; }).join(', ');
     return '<a class="cg-m-g-lieu" href="#/lieu/' + lid + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
       '<span class="cg-m-g-gens">' + pers + '</span>' +

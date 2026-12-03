@@ -16,7 +16,7 @@
         '<h1 class="cg-display cg-display--fiche">Récits</h1>' +
         '<p class="cg-lecture cg-intro">On ne raconte ici que les moments où quelque chose a basculé : un achat, un départ, une vente. Le reste vit dans les fiches.</p></header>' +
         '<ol class="cg-recits-liste">' + rs.map(function (r, i) {
-          return '<li style="--i:' + i + '"><a class="cg-recit-ligne" href="#/recit/' + r.id + '">' +
+          return '<li style="--i:' + i + '"><a class="cg-recit-ligne" href="#/recit/' + CG.esc(r.id) + '">' +
             '<span class="cg-recit-num">' + num(r, i) + '</span>' +
             '<span class="cg-recit-corps-l"><span class="ui-label">' + CG.esc(r.periode) + '</span>' +
             '<span class="cg-recit-titre">' + CG.esc(r.titre) + '</span>' +

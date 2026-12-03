@@ -49,7 +49,7 @@
     var rs = CG.recits();
     return '<div class="ui-section-tete"><h2>Récits</h2><a class="ui-meta" href="#/recits">Tous les récits</a></div>' +
       '<ol class="cg-vignettes" aria-label="Récits">' + rs.map(function (r, i) {
-        return '<li style="--i:' + i + '"><a class="cg-vignette" href="#/recit/' + r.id + '">' +
+        return '<li style="--i:' + i + '"><a class="cg-vignette" href="#/recit/' + CG.esc(r.id) + '">' +
           '<span class="cg-vignette-num">' + ('0' + (r.numero || i + 1)).slice(-2) + '</span>' +
           '<span class="ui-label">' + CG.esc(r.periode) + '</span>' +
           '<span class="cg-vignette-titre">' + CG.esc(r.titre) + '</span>' +

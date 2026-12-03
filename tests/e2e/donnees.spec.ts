@@ -15,7 +15,7 @@ test('/api/donnees : la base au format de la maquette, jamais en cache, vivants 
 	expect(d.blason.actuel).toContain('trois pals');
 });
 
-test('la maquette affiche ce que dit la base (nom modifié en base)', async ({ page }) => {
+test('la maquette affiche ce que dit la réponse de l’API (réponse interceptée, Henri renommé)', async ({ page }) => {
 	// Même réponse que le serveur, avec Henri renommé : ce que ferait une écriture en base (le chat, à l'étape suivante).
 	await page.route('**/api/donnees', async (route) => {
 		const reponse = await route.fetch();

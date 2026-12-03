@@ -140,7 +140,7 @@
       var sujet = CG.nom(p);
 
       root.innerHTML = '<article class="ui-page cg-fiche">' +
-        '<nav class="cg-fil" aria-label="Retour"><a href="#/arbre/' + p.id + '">← Retour à l’arbre</a></nav>' +
+        '<nav class="cg-fil" aria-label="Retour"><a href="#/arbre/' + CG.esc(p.id) + '">← Retour à l’arbre</a></nav>' +
         '<header class="cg-fiche-tete">' +
         '<p class="ui-label">Génération ' + CG.romain(p.generation) + (p.placeholder ? ' · à retrouver' : '') + '</p>' +
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(p.prenom) + (p.nom && !(p.vivant && !p.placeholder) ? '<span>' + CG.esc(p.nom) + '</span>' : '') + '</h1>' +

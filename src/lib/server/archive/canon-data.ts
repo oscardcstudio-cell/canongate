@@ -73,6 +73,12 @@ type Statique = Partial<{
 	[K in keyof CanonData]: CanonData[K] extends (infer U)[] ? Partial<U>[] : CanonData[K];
 }> & { persons?: Record<string, any>[]; places?: Record<string, any>[] };
 
+const ID_SAIN = /^[a-z0-9_-]+$/;
+const STATUTS: FactStatus[] = ['fait', 'deduction', 'non_verifie', 'legende', 'temoignage'];
+/** Un statut inconnu n'est pas présenté comme un fait : il devient « non vérifié ». */
+const statutSain = (s: unknown): FactStatus => (STATUTS.includes(s as FactStatus) ? (s as FactStatus) : 'non_verifie');
+const urlSure = (u: string | null): string | null => (u && /^https?:\/\//i.test(u) ? u : null);
+
 const annee = (d: FuzzyDate | null | undefined): number | null => (d ? Number(d.from.slice(0, 4)) : null);
 
 /** Index d'un identifiant dans la liste de data.js, pour garder l'ordre d'origine (les nouveaux passent après). */
@@ -93,7 +99,7 @@ export async function exportCanonData(
 	viewer: Viewer,
 	statique: Statique = loadCanonData() as unknown as Statique
 ): Promise<CanonData> {
-	const [ps, fil, uns, pls, evs, evp, res, fs, srcs] = await Promise.all([
+	const [ps0, fil0, uns0, pls0, evs0, evp0, res0, fs0, srcs0] = await Promise.all([
 		db.select().from(persons),
 		db.select().from(filiations),
 		db.select().from(unions),
@@ -104,6 +110,21 @@ export async function exportCanonData(
 		db.select().from(factSources),
 		db.select().from(sources)
 	]);
+
+	// Les identifiants finissent dans des attributs HTML (href, data-*) : tout ce qui sort de [a-z0-9_-] est écarté, avec ses références.
+	const sain = (id: string | null | undefined): boolean => id == null || ID_SAIN.test(id);
+	const ps = ps0.filter((p) => sain(p.id));
+	const pls = pls0.filter((p) => sain(p.id));
+	const srcs = srcs0.filter((x) => sain(x.id));
+	const idsP = new Set(ps.map((p) => p.id));
+	const idsL = new Set(pls.map((p) => p.id));
+	const idsS = new Set(srcs.map((x) => x.id));
+	const evs = evs0.filter((e) => sain(e.id));
+	const fil = fil0.filter((f) => idsP.has(f.parentId) && idsP.has(f.childId));
+	const uns = uns0.filter((u) => idsP.has(u.aId) && idsP.has(u.bId));
+	const evp = evp0.filter((x) => idsP.has(x.personId) && evs.some((e) => e.id === x.eventId));
+	const res = res0.filter((r) => idsP.has(r.personId) && idsL.has(r.placeId));
+	const fs = fs0.filter((f) => idsS.has(f.sourceId) && sain(f.factId));
 
 	const sPers = new Map((statique.persons ?? []).map((p) => [p.id as string, p]));
 	const sLieux = new Map((statique.places ?? []).map((p) => [p.id as string, p]));
@@ -125,9 +146,9 @@ export async function exportCanonData(
 			(e) => e.kind === kind && evp.some((x) => x.eventId === e.id && x.personId === personId && x.role === 'sujet')
 		);
 		if (!ev?.date) return null;
-		const m: Moment = { annee: annee(ev.date)!, statut: ev.status };
+		const m: Moment = { annee: annee(ev.date)!, statut: statutSain(ev.status) };
 		if (ev.date.from.length > 4) m.date = ev.date.from;
-		if (ev.placeId) m.lieu = ev.placeId;
+		if (ev.placeId && idsL.has(ev.placeId)) m.lieu = ev.placeId;
 		return m;
 	};
 
@@ -150,7 +171,7 @@ export async function exportCanonData(
 				sexe: p.sex || s.sexe || '?',
 				parents,
 				conjoints,
-				statut: s.statut ?? 'fait',
+				statut: statutSain(s.statut ?? 'fait'),
 				sources: cache ? [] : sourcesDe('persons', p.id, s.sources),
 				naissance: cache ? null : vital(p.id, 'naissance'),
 				deces: cache ? null : vital(p.id, 'deces'),
@@ -159,7 +180,7 @@ export async function exportCanonData(
 			if (gen.has(p.id)) o.generation = gen.get(p.id);
 			if (p.living) o.vivant = true;
 			if (s.placeholder) o.placeholder = true;
-			if (hors) o.parentStatut = hors.status;
+			if (hors) o.parentStatut = statutSain(hors.status);
 			if (!cache) {
 				if (s.actif) o.actif = s.actif;
 				// Inverse de l'import : notes = fonction puis note, séparées par un saut de ligne.
@@ -185,7 +206,7 @@ export async function exportCanonData(
 				id: l.id,
 				nom: l.name,
 				type: l.kind,
-				statut: s.statut ?? 'non_verifie',
+				statut: statutSain(s.statut ?? 'non_verifie'),
 				sources: sourcesDe('places', l.id, s.sources)
 			};
 			if (l.historicNames.length) o.nomsHistoriques = l.historicNames;
@@ -212,9 +233,9 @@ export async function exportCanonData(
 				annee: annee(e.date)!,
 				titre: e.title,
 				personnes: personnes.sort(parRang(rangDans(((statique.events ?? []).find((x) => x.id === e.id)?.personnes as string[]) ?? []))),
-				statut: e.status
+				statut: statutSain(e.status)
 			};
-			if (e.placeId) o.lieu = e.placeId;
+			if (e.placeId && idsL.has(e.placeId)) o.lieu = e.placeId;
 			const source = sourcesDe('events', e.id)[0];
 			if (source) o.source = source;
 			return o;
@@ -230,7 +251,7 @@ export async function exportCanonData(
 				lieu: r.placeId,
 				de,
 				a: annee(r.to) ?? Math.max(de, new Date().getFullYear()),
-				statut: r.status
+				statut: statutSain(r.status)
 			};
 		})
 		.sort((a, b) => a.de - b.de || a.personne.localeCompare(b.personne));
@@ -239,7 +260,7 @@ export async function exportCanonData(
 		sources: Object.fromEntries(
 			[...srcs]
 				.sort((a, b) => a.id.localeCompare(b.id))
-				.map((s) => [s.id, { label: s.label, url: s.url }])
+				.map((s) => [s.id, { label: s.label, url: urlSure(s.url) }])
 		),
 		persons: outPersons,
 		places: outPlaces,
