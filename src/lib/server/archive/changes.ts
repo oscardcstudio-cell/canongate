@@ -8,7 +8,7 @@ import { personSearchKey } from './search';
 type AnyTable = PgTable & Record<string, PgColumn>;
 
 /** Tables de faits, avec les colonnes (clés JS) de leur clé primaire. Ni change_log ni users. */
-const TABLES = {
+export const TABLES = {
 	persons: { table: schema.persons, pk: ['id'] },
 	unions: { table: schema.unions, pk: ['id'] },
 	filiations: { table: schema.filiations, pk: ['parentId', 'childId'] },

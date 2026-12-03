@@ -64,8 +64,8 @@ test.describe('avec session', () => {
 	test('fiche de Bongenoult : André et Henri avec leurs périodes', async ({ page }) => {
 		await page.goto('/lieux/bongenoult');
 		const habitants = page.locator('.cg-habitants');
-		await expect(habitants.locator('li', { hasText: 'André' })).toContainText('1774 – 1801');
-		await expect(habitants.locator('li', { hasText: 'Henri' })).toContainText('1775 – 1854');
+		await expect(habitants.locator('li', { hasText: '1774 – 1801' })).toContainText('André');
+		await expect(habitants.locator('li', { hasText: '1775 – 1854' })).toContainText('Henri');
 	});
 
 	test('360, 390, 768, 1024, 1440 px : aucun défilement horizontal, en-tête sur une ligne', async ({ page }) => {

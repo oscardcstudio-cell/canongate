@@ -11,8 +11,8 @@ let instance: Promise<Db> | undefined;
 
 /**
  * Connexion paresseuse : rien ne se connecte à l'import.
- * Avec `DATABASE_URL` : Postgres (migrée, remplie avec la démo si vide). Sans : base PGlite locale (`data/private/dev-db`, ou
- * `CANON_DEV_DB_DIR`), migrée, et remplie avec le jeu de démo si elle est vide.
+ * Avec `DATABASE_URL` : Postgres (migrée, alignée sur la démo). Sans : base PGlite locale (`data/private/dev-db`, ou
+ * `CANON_DEV_DB_DIR`), migrée, et alignée sur le jeu de démo.
  */
 export function getDb(): Promise<Db> {
 	instance ??= open().catch((e) => {
@@ -31,9 +31,9 @@ async function open(): Promise<Db> {
 	return openLocal();
 }
 
-/** Production : migrations de `drizzle/` rejouées au démarrage (idempotent), démo importée si la base est vide. */
+/** Production : migrations de `drizzle/` rejouées au démarrage (idempotent), démo synchronisée (ajouts et mises à jour, jamais d'écrasement). */
 async function openPostgres(url: string): Promise<Db> {
-	const [{ migrate }, { importDemo }, { loadCanonData }] = await Promise.all([
+	const [{ migrate }, { syncDemo }, { loadCanonData }] = await Promise.all([
 		import('drizzle-orm/node-postgres/migrator'),
 		import('../import/demo'),
 		import('../import/load-canon-data')
@@ -42,14 +42,22 @@ async function openPostgres(url: string): Promise<Db> {
 	await migrate(db as never, {
 		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
 	});
-	// En une transaction : un arrêt en plein import ne laisse pas une base à moitié remplie (qui ne serait plus « vide »).
-	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
-		await db.transaction(async (tx) => void (await importDemo(tx as unknown as Db, loadCanonData())));
+	await syncDemoAtStart(db, syncDemo, loadCanonData);
 	return db;
 }
 
+/** À chaque démarrage : aligne la base sur data.js (une transaction, rien d'écrasé de ce que des humains ont écrit). */
+async function syncDemoAtStart(
+	db: Db,
+	syncDemo: typeof import('../import/demo').syncDemo,
+	loadCanonData: typeof import('../import/load-canon-data').loadCanonData
+) {
+	const r = await syncDemo(db, loadCanonData());
+	console.log(`démo : ${r.ajoutes} ajoutés, ${r.misAJour} mis à jour, ${r.supprimes} liens retirés`);
+}
+
 async function openLocal(): Promise<Db> {
-	const [{ PGlite }, { drizzle: pglite }, { migrate }, { importDemo }, { loadCanonData }] =
+	const [{ PGlite }, { drizzle: pglite }, { migrate }, { syncDemo }, { loadCanonData }] =
 		await Promise.all([
 			import('@electric-sql/pglite'),
 			import('drizzle-orm/pglite'),
@@ -63,9 +71,7 @@ async function openLocal(): Promise<Db> {
 	await migrate(db as never, {
 		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
 	});
-	// En une transaction : un arrêt en plein import ne laisse pas une base à moitié remplie (qui ne serait plus « vide »).
-	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
-		await db.transaction(async (tx) => void (await importDemo(tx as unknown as Db, loadCanonData())));
+	await syncDemoAtStart(db, syncDemo, loadCanonData);
 	return db;
 }
 

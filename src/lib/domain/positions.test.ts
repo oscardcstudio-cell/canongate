@@ -29,11 +29,11 @@ describe('positionsAt', () => {
 		expect(lonely.find((p) => p.personId === 'sans-residence')).toBeUndefined();
 	});
 
-	it('place Louis en Écosse en 1590, statut légende', () => {
+	it('place Louis à Canongate (Édimbourg) en 1590, statut témoignage', () => {
 		expect(placeOf(1590, 'louis')).toEqual({
 			personId: 'louis',
 			placeId: 'ecosse',
-			status: 'legende'
+			status: 'temoignage'
 		});
 	});
 

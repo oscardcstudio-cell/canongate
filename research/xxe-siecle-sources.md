@@ -13,7 +13,6 @@ Règle de confidentialité : personnes décédées seulement, ou rôle public. A
 5. **Le « PDG » dit par Oscar [TÉMOIGNAGE]** et le « président du réseau Havas Voyages » de TourMaG [FAIT] tiennent ensemble ; le titre exact en 1976-1979 est « président du directoire d'Havas Tourisme » [NON VÉRIFIÉ]. TourMaG l'appelle président dès l'époque du congrès du SNAV de 1972, avant 1976 : écart de titre non expliqué [DÉDUCTION : terme employé au sens large].
 6. **Guerre 1939-45, décorations, nécrologie : rien trouvé.** Pas de Léonore (base limitée aux décédés avant 1977), pas de Le Monde ouvert (domaine bloqué), pas de Who's Who, pas de Gallica (403).
 7. **Générations 1854-1917** : fils d'Henri jusqu'à Joseph (1872-1935) non établis ; **Joseph de Canecaude, né et mort au château de Bongenoult (1872-1935)** et ses frères d'André (Jacques 1914-1998, Bernard 1922-2003) viennent de résumés Geneanet. [NON VÉRIFIÉ]
-7bis. **Bongenoult reste dans la famille au moins jusqu'en 1917 (naissance d'André)** et probablement 1935 (mort de Joseph). Le souvenir familial « vendu après la guerre de 14 » est **contredit** par ces deux dates [NON VÉRIFIÉ, à confirmer en état civil].
 8. **Un fait racontable que personne ne relie à la famille** : le dirigeable britannique **R101 s'écrase le 5 octobre 1930 à Allonne**, aux Coutumes, à côté du hameau de Bongenoult. Aucune source ne cite la famille ; question à poser à la famille.
 10. Ce qui n'a rien donné : Mémoire des hommes, MemorialGenWeb, Retronews, Léonore, Persée, Google Books (429), annuaires. Les sources utiles existent mais ne sont pas indexées par la recherche web ; voir « Pistes ».
 
@@ -81,7 +80,6 @@ Statut : tout ce qui est sous Henri vient de **résumés de recherche Geneanet/m
 
 **Chaix** : « Elle a fourni des officiers » : pas un seul nom retrouvé (Mémoire des hommes, MemorialGenWeb : aucun résultat par la recherche web).
 
-**Bongenoult au XXe siècle** : né ou mort au château de Bongenoult : Joseph (1872 et 1935) et André (1917), d'après Geneanet. **Aucune source ne documente une vente**. Le souvenir « vendu après la guerre de 14 » n'est pas confirmé ; il est même contredit par 1917 et 1935 [NON VÉRIFIÉ]. Une vente après 1935 (héritage de 1935 ?) reste possible [DÉDUCTION].
 
 ## Lieux XXe
 
