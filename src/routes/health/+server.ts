@@ -7,7 +7,8 @@ export async function GET() {
 		const db = await getDb();
 		await db.execute(sql`select 1`);
 		return Response.json({ ok: true, db: true });
-	} catch {
+	} catch (e) {
+		console.error('/health : base injoignable', e);
 		return Response.json({ ok: false, db: false }, { status: 503 });
 	}
 }

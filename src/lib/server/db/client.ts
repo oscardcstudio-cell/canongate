@@ -25,6 +25,9 @@ export function getDb(): Promise<Db> {
 async function open(): Promise<Db> {
 	const url = process.env.DATABASE_URL;
 	if (url) return openPostgres(url);
+	// Jamais de PGlite silencieux en production (CANON_ALLOW_PGLITE=1 : essai local d'un build de prod).
+	if (process.env.NODE_ENV === 'production' && process.env.CANON_ALLOW_PGLITE !== '1')
+		throw new Error('DATABASE_URL manquant en production (CANON_ALLOW_PGLITE=1 pour un essai local avec PGlite).');
 	return openLocal();
 }
 

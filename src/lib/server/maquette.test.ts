@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { resolveMaquettePath } from './maquette';
 
 const BS = String.fromCharCode(92);
-const root =resolve('/srv/maquette');
+const root = resolve('/srv/maquette');
 
 describe('resolveMaquettePath', () => {
 	it('accepte un fichier ou un sous-dossier', () => {

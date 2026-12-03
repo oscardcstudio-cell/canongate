@@ -4,10 +4,12 @@
 // Sans liste, seuls les chemins sont contrôlés. Usage : node scripts/check-public.mjs [dossier]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
-const BINAIRES = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.woff2']);
-const CHEMINS_INTERDITS = ['data/private/', 'uploads/'];
+const estPrive = (segments) =>
+	segments.includes('uploads') || segments.some((s, i) => s === 'data' && segments[i + 1] === 'private');
+// Binaire = un octet nul dans les 8 premiers Ko.
+const estBinaire = (buf) => buf.subarray(0, 8192).includes(0);
 
 export function verifier(racine, noms = process.env.CANON_PRIVATE_NAMES ?? '') {
 	const liste = noms
@@ -23,23 +25,38 @@ export function verifier(racine, noms = process.env.CANON_PRIVATE_NAMES ?? '') {
 		.filter(Boolean);
 	const erreurs = [];
 	for (const f of fichiers) {
-		if (CHEMINS_INTERDITS.some((p) => f.startsWith(p))) {
+		const bas = f.toLowerCase();
+		if (estPrive(bas.split('/'))) {
 			erreurs.push(`${f} : ce dossier ne doit jamais être versionné (données privées).`);
 			continue;
 		}
-		if (!liste.length || BINAIRES.has(extname(f).toLowerCase())) continue;
-		let texte;
+		if (!liste.length) continue;
+		if (liste.some((n) => bas.includes(n))) {
+			erreurs.push(`${f} : le nom du fichier contient un nom de la liste privée.`);
+			continue;
+		}
+		let buf;
 		try {
-			texte = readFileSync(join(racine, f), 'utf8').toLowerCase();
+			buf = readFileSync(join(racine, f));
 		} catch {
 			continue; // fichier supprimé du disque mais encore suivi
 		}
+		if (estBinaire(buf)) continue;
+		const texte = buf.toString('utf8').toLowerCase();
 		if (liste.some((n) => texte.includes(n))) erreurs.push(`${f} : contient un nom de la liste privée.`);
 	}
 	return erreurs;
 }
 
 if (process.argv[1]?.endsWith('check-public.mjs')) {
+	if (!(process.env.CANON_PRIVATE_NAMES ?? '').split(',').some((n) => n.trim())) {
+		const msg = 'contenu non contrôlé : CANON_PRIVATE_NAMES absent (seuls les chemins sont vérifiés).';
+		if (process.env.CI) {
+			console.error(`Dépôt public : ${msg} En CI, la liste est obligatoire (secret CANON_PRIVATE_NAMES).`);
+			process.exit(1);
+		}
+		console.error(`Attention, ${msg}`);
+	}
 	const erreurs = verifier(resolve(process.argv[2] ?? process.cwd()));
 	if (erreurs.length) {
 		console.error('Dépôt public : fichiers à retirer avant de publier.\n' + erreurs.map((e) => `  - ${e}`).join('\n'));
