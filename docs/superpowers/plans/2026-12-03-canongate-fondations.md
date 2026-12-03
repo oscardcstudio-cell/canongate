@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Une application en ligne qui stocke l'histoire de la famille (personnes, liens, lieux, événements à dates floues, sources, journal réversible), importe un arbre GEDCOM et affiche les fiches personne et lieu en lecture.
+**Goal:** Une application en ligne qui stocke l'histoire de la famille (personnes, liens, lieux, événements à dates floues, sources, journal réversible), importe un arbre GEDCOM, affiche les fiches personne et lieu en lecture, et laisse toute la famille déposer documents et notes (sans limite de taille par fichier) dans une boîte de réception que le CLI d'Oscar traite depuis son ordinateur.
 
 **Architecture:** Une seule application SvelteKit (adaptateur node) déployée sur Railway avec Postgres. Le domaine (dates floues, positions à une année, visibilité des vivants, journal) vit dans `src/lib/domain/` en fonctions pures testées ; l'accès base dans `src/lib/server/db/` via Drizzle. Les tests de base tournent sur PGlite (Postgres en mémoire), sans serveur.
 
@@ -26,6 +26,7 @@
 - Personne sans aucune résidence ni décès connu : la carte ne la place nulle part plutôt que de l'inventer → test dans Task 4.
 - Graphies et accents (`Canongétes`, `Canongettes`, `Canongette`) : la recherche par nom les retrouve toutes → test dans Task 3.
 - Annuler une modification déjà suivie d'une autre sur la même fiche : refus explicite, pas d'écrasement silencieux → test dans Task 3.
+- Vidéo de plusieurs Go envoyée depuis un téléphone dont la connexion coupe : l'envoi reprend où il s'était arrêté, rien n'est perdu ni dupliqué → test de reprise dans Task 7.
 
 ---
 
@@ -157,10 +158,32 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
 - [ ] **Step 4: Run** — PASS.
 - [ ] **Step 5: Commit** `feat: fiches personne et lieu`
 
-### Task 7: Déploiement Railway et garde-fou du repo public
+### Task 7: Dépôt de la famille et boîte de réception
 
 **Files:**
-- Create: `src/routes/maquette/[...path]/+server.ts` (sert les fichiers de `maquette/` derrière la session, `index.html` par défaut, types MIME corrects, refus de `..`), `Dockerfile` (Node 22, `npm i -g @anthropic-ai/claude-code` préinstallé pour l'étape 4), `railway.json`, `src/routes/health/+server.ts`, `scripts/check-public.mjs`, `.github/workflows/ci.yml`
+- Create: `src/lib/server/depot/store.ts` (dossier `CANON_INBOX_DIR`, défaut `data/private/inbox`), `src/lib/server/depot/tus.ts` (serveur `@tus/server` + `@tus/file-store`, monté sur `/api/depot/fichiers` via `handleWeb` dans `hooks.server.ts`), `src/routes/api/depot/+server.ts`, `src/routes/deposer/+page.svelte`, `src/routes/api/inbox/+server.ts`, `src/routes/api/inbox/[id]/[fichier]/+server.ts`, `src/routes/api/inbox/[id]/traite/+server.ts`, `src/lib/ui/BoutonDeposer.svelte` (dans `src/routes/+layout.svelte`), `scripts/inbox.mjs`
+- Modify: `maquette/index.html` (bouton « Déposer » dans l'en-tête, lien vers `/deposer`), `CLAUDE.md` (procédure « traite les dépôts »)
+- Test: `src/lib/server/depot/depot.test.ts`, `tests/e2e/deposer.spec.ts`
+
+**Interfaces:**
+- Consumes: session de Task 6 (`locals.session`), `CANON_ADMIN_TOKEN` (jeton d'Oscar pour la boîte).
+- Produces: `type Depot = { id: string; nom: string; note: string; fichiers: Array<{ uploadId: string; nomFichier: string; taille: number; type: string }>; lien?: { table: 'persons' | 'places' | 'events'; id: string }; recuLe: string; statut: 'nouveau' | 'telecharge' | 'traite' }` ; `creerDepot(input: Omit<Depot, 'id' | 'recuLe' | 'statut'>): Promise<Depot>` (écrit `<inbox>/<id>/depot.json`, déplace les fichiers tus finis dans `<inbox>/<id>/`) ; `listerDepots(statut?: Depot['statut']): Promise<Depot[]>` ; `marquer(id: string, statut: Depot['statut']): Promise<void>` ; CLI `node scripts/inbox.mjs pull` (télécharge les dépôts `nouveau` vers `data/private/inbox/<id>/`, les marque `telecharge`) et `node scripts/inbox.mjs done <id>`.
+
+- [ ] **Step 1: Write the failing tests**
+  - `creerDepot({ nom: '  Tante Marie ', note: 'Photo du mariage de 1952', fichiers: [] })` → `nom === 'Tante Marie'`, `statut === 'nouveau'`, `depot.json` présent ;
+  - nom vide ou blanc → erreur `nom_requis` ; ni note ni fichier → erreur `depot_vide` ;
+  - un fichier de 12 Mo envoyé en 3 morceaux de 4 Mo par `tus-js-client`, coupé après le 2e puis repris → un seul fichier final de 12 Mo, octets identiques (hachage SHA-256 égal) ;
+  - `POST /api/depot` sans cookie de session → 401 ; `GET /api/inbox` sans `Authorization: Bearer <CANON_ADMIN_TOKEN>` → 401 ; `GET /api/inbox/<id>/..%2Fdepot.json` → 400 ;
+  - e2e : bouton « Déposer » visible dans l'en-tête de `/` et de `/personnes/andre` ; dépôt d'une note + une image depuis `/deposer` → message « Merci, c'est bien arrivé » ; le nom saisi est prérempli à la visite suivante (stockage local) ; depuis une fiche, « Je sais quelque chose » ouvre `/deposer?lien=persons:andre`.
+- [ ] **Step 2: Run** `npx vitest run src/lib/server/depot` puis `npx playwright test tests/e2e/deposer.spec.ts` — FAIL.
+- [ ] **Step 3: Implement.** Aucune limite de taille par fichier (tus, morceaux de 8 Mo, reprise automatique) ; `BODY_SIZE_LIMIT=Infinity` pour adapter-node. Page `/deposer` pensée pour un aîné au téléphone : trois champs (nom, note, fichiers ou « Prendre une photo »), corps ≥ 18 px, une barre de progression par fichier, envoi qui continue si on change d'onglet. Jetons repris de `maquette/ui-tokens/`.
+- [ ] **Step 4: Run** — PASS. Puis `node scripts/inbox.mjs pull` contre le serveur de dev → le dépôt de test arrive dans `data/private/inbox/`.
+- [ ] **Step 5: Commit** `feat: dépôt de la famille et boîte de réception`
+
+### Task 8: Déploiement Railway et garde-fou du repo public
+
+**Files:**
+- Create: volume Railway monté sur `/data` (`CANON_INBOX_DIR=/data/inbox`, base PGlite inutile en prod : Postgres Railway), `src/routes/maquette/[...path]/+server.ts` (sert les fichiers de `maquette/` derrière la session, `index.html` par défaut, types MIME corrects, refus de `..`), `Dockerfile` (Node 22, `npm i -g @anthropic-ai/claude-code` préinstallé pour l'étape 4), `railway.json`, `src/routes/health/+server.ts`, `scripts/check-public.mjs`, `.github/workflows/ci.yml`
 - Test: `scripts/check-public.test.mjs`
 
 **Interfaces:**
