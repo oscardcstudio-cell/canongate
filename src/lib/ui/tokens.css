@@ -1,0 +1,6 @@
+/* Jetons de Canongate : ui-tokens (copie de la maquette, noir et blanc, police système),
+   puis ce que Canongate y ajoute (lecture aînée : corps 19 px, cibles 48 px). Aucune
+   couleur, taille ni espace en dur dans les composants : tout se lit ici. */
+@import './ui-tokens/tokens.css';
+@import './ui-tokens/components.css';
+@import './tokens-canongate.css';

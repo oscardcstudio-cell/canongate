@@ -1,0 +1,150 @@
+/* Copie de packages/ui-tokens/tokens.css, ne pas modifier ici : corriger la source puis recopier. */
+/* ui-tokens : jetons des dashboards internes. Source : After TV, how-it-works (interface.css,
+   direction-ui.md), valeurs reprises telles quelles. Noir et blanc, aucune teinte, police système.
+   Sombre par défaut ; clair inversé via [data-theme="light"] ou prefers-color-scheme.
+   Une page ne déclare aucune couleur, taille ou espace en dur : elle lit ces jetons. */
+
+@layer tokens, base, components;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* encre : noir et blanc seulement */
+    --ink: #f2f2f2;
+    --ink-muted: rgba(242, 242, 242, .55);
+    --ink-faint: rgba(242, 242, 242, .32);       /* désactivé, repères : jamais un texte à lire */
+    --ground: #000;
+    --rule: rgba(242, 242, 242, .14);            /* filet courant */
+    --rule-strong: rgba(242, 242, 242, .42);     /* contour d'un contrôle éteint */
+    --fill-hover: rgba(242, 242, 242, .08);
+    --fill-press: rgba(242, 242, 242, .16);
+    --ink-on: #000;                              /* texte posé sur un aplat d'encre */
+    --ink-strong: #fff;                          /* survol d'un aplat d'encre */
+
+    /* typographie : pile système (After TV). Trois tailles de lecture : titre, 14, 12. */
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --t-title: clamp(22px, 1.6vw + 14px, 44px);
+    --t-num: clamp(32px, 2.2vw + 16px, 56px);    /* le chiffre clé : seul point focal d'une carte */
+    --t-body: 14px;
+    --t-meta: 12px;
+    --lh-body: 1.45;
+    --lh-tight: 1.1;
+    --lh-one: 1;
+    --track-title: .2em;
+    --track-label: .2em;
+    --track-col: .12em;                          /* en-têtes de colonnes : plus serré que --track-label */
+    --track-button: .14em;
+    --track-num: .08em;
+    --track-tight: -.02em;
+    --t-code: .9em;
+    --w-light: 300;
+    --w-regular: 400;
+    --w-medium: 500;
+    --w-strong: 600;
+
+    /* espaces : base 4 */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+    --gouttiere: clamp(16px, 2.5vw, 48px);
+    --page-max: 1280px;
+    --bord: max(var(--gouttiere), calc((100% - var(--page-max)) / 2 + var(--gouttiere)));   /* en-tête et rail alignés sur la page */
+
+    /* forme */
+    --radius: 2px;
+    --radius-round: 50%;
+    --hit: 44px;
+    --hit-dense: 32px;
+    --bw: 1px;                                   /* filet */
+    --bw-focus: 2px;
+    --bw-mark: 3px;                              /* repère de rail, ligne bloquée */
+    --focus-offset: 3px;
+    --voyant: 10px;
+    --chevron: 6px;
+
+    /* mouvement */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --d-press: 120ms;
+    --d-fade: 160ms;
+    --press-scale: .97;
+    --d-pouls: 1.4s;
+    --o-skel: .4;
+
+    /* structure */
+    --hdr: 56px;
+    --rail-h: 64px;
+    --haut: calc(var(--hdr) + var(--rail-h));
+    --z-tete: 30;
+    --z-rail: 29;
+
+    /* largeurs de colonnes d'une table dense */
+    --col-id: 10ch;
+    --col-etat: 16ch;
+    --col-date: 14ch;
+    --col-num: 9ch;
+    --col-chiffre: 200px;                        /* largeur mini d'un chiffre clé */
+
+    /* états : forme, plein ou creux, poids, voyant. Jamais une teinte. */
+    --etat-ok-fill: var(--ink);                                              /* disque plein */
+    --etat-attente-fill: linear-gradient(90deg, var(--ink) 50%, transparent 50%);   /* disque à moitié plein */
+    --etat-bloque-fill: var(--ink);                                          /* carré plein, cerclé */
+    --etat-bloque-radius: 0;
+    --etat-bloque-ring: var(--bw) solid var(--ink);
+    --etat-inactif-line: dashed;                                             /* disque creux, pointillé */
+    --etat-inactif-color: var(--rule-strong);
+    --etat-ok-color: var(--ink);
+    --etat-attente-color: var(--ink);
+    --etat-bloque-color: var(--ink);
+    --etat-bloque-weight: var(--w-strong);
+    --etat-inactif-text: var(--ink-muted);
+  }
+
+  @media (max-width: 640px) { :root { --hdr: 52px; } }
+
+  /* clair : l'inverse exact, mêmes noms */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      color-scheme: light;
+      --ink: #0d0d0d;
+      --ink-muted: rgba(13, 13, 13, .62);
+      --ink-faint: rgba(13, 13, 13, .38);
+      --ground: #fff;
+      --rule: rgba(13, 13, 13, .14);
+      --rule-strong: rgba(13, 13, 13, .5);
+      --fill-hover: rgba(13, 13, 13, .06);
+      --fill-press: rgba(13, 13, 13, .12);
+      --ink-on: #fff;
+      --ink-strong: #000;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --ink: #0d0d0d;
+    --ink-muted: rgba(13, 13, 13, .62);
+    --ink-faint: rgba(13, 13, 13, .38);
+    --ground: #fff;
+    --rule: rgba(13, 13, 13, .14);
+    --rule-strong: rgba(13, 13, 13, .5);
+    --fill-hover: rgba(13, 13, 13, .06);
+    --fill-press: rgba(13, 13, 13, .12);
+    --ink-on: #fff;
+    --ink-strong: #000;
+  }
+}
+
+/* ajouts carte de décision : échelles, curseur, nuances de score (mêmes noms, thème clair inclus par color-mix) */
+@layer tokens {
+  :root {
+    --col-option: 280px;                         /* largeur mini d'une option, cartes et données alignées */
+    --bar-h: 12px;                               /* épaisseur d'une barre de valeur */
+    --track-h: 4px;                              /* rail d'un curseur */
+    --thumb: 24px;                               /* poignée d'un curseur (cible 24 px mini) */
+    --hatch: 3px;                                /* pas des hachures : valeur estimée */
+    --d-flip: 280ms;                             /* un classement qui se réordonne */
+    --nuance-1: var(--ink);                      /* segments d'un score : encre à des intensités, jamais une teinte */
+    --nuance-2: color-mix(in srgb, var(--ink) 76%, transparent);
+    --nuance-3: color-mix(in srgb, var(--ink) 58%, transparent);
+    --nuance-4: color-mix(in srgb, var(--ink) 44%, transparent);
+    --nuance-5: color-mix(in srgb, var(--ink) 34%, transparent);
+  }
+}

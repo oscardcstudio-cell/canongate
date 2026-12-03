@@ -1,12 +1,11 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { Role } from './lib/domain/visibility';
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+		interface Locals {
+			/** Présent dès que le cookie `canon_session` est valide. */
+			session?: { role: Role };
+		}
 	}
 }
 

@@ -1,0 +1,105 @@
+/* Fiches et porte d'entrée : règles reprises de maquette/style.css (même noms, pour que la
+   maquette et l'application se rejoignent). Rien en dur : tout vient des jetons. */
+
+body { line-height: var(--cg-lh-lecture); }
+main { outline: none; }
+
+.cg-display {
+  font: var(--w-light) var(--cg-t-display)/var(--lh-tight) var(--font);
+  letter-spacing: var(--track-tight); text-wrap: balance;
+}
+.cg-display span { display: block; color: var(--ink-muted); }
+.cg-display--fiche { font-size: var(--cg-t-fiche); }
+.cg-display--fiche span { font-size: var(--t-title); margin-top: var(--s2); }
+.cg-lecture { font-size: var(--t-body); line-height: var(--cg-lh-lecture); max-width: var(--cg-mesure); text-wrap: pretty; }
+.cg-petit { font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-body); }
+
+.cg-voyant, .cg-frise-evt, .cg-repere {
+  --forme: var(--ink);
+}
+.cg-voyant {
+  flex: none; display: inline-block; vertical-align: middle;
+  width: var(--cg-voyant); height: var(--cg-voyant); border-radius: var(--radius-round);
+  border: var(--bw) solid var(--ink); background: transparent;
+}
+.cg-voyant[data-statut="fait"], .cg-frise-evt[data-statut="fait"] { background: var(--etat-ok-fill); }
+.cg-voyant[data-statut="deduction"], .cg-frise-evt[data-statut="deduction"] { background: var(--etat-attente-fill); }
+.cg-voyant[data-statut="non_verifie"], .cg-frise-evt[data-statut="non_verifie"] { border-style: dotted; border-width: var(--bw-focus); }
+.cg-voyant[data-statut="legende"], .cg-frise-evt[data-statut="legende"] { border-style: double; border-width: var(--bw-mark); }
+
+.cg-statut {
+  display: inline-flex; align-items: center; gap: var(--s2); vertical-align: middle;
+  min-height: var(--hit-dense); padding: 0 var(--s2); cursor: pointer;
+  background: transparent; color: var(--ink-muted); border: var(--bw) solid var(--rule); border-radius: var(--radius);
+  font: var(--w-medium) var(--t-meta)/var(--lh-one) var(--font); letter-spacing: var(--track-button); text-transform: uppercase;
+  transition: transform var(--d-press) var(--ease-out), border-color var(--d-fade) ease, color var(--d-fade) ease;
+}
+.cg-statut--seul { padding: 0; width: var(--hit-dense); justify-content: center; }
+.cg-statut:active { transform: scale(var(--press-scale)); }
+.cg-statut[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .cg-statut:hover { border-color: var(--ink); color: var(--ink); } }
+
+.cg-val, .cg-u {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration-line: underline; text-decoration-thickness: var(--bw-focus); text-underline-offset: var(--s1);
+}
+.cg-u { cursor: inherit; }
+.cg-val[data-statut="deduction"], .cg-u[data-statut="deduction"] { text-decoration-style: dashed; }
+.cg-val[data-statut="non_verifie"], .cg-u[data-statut="non_verifie"] { text-decoration-style: dotted; }
+.cg-val[data-statut="legende"], .cg-u[data-statut="legende"] { text-decoration-style: double; text-decoration-thickness: var(--bw); }
+
+.cg-fil { padding-top: var(--s5); }
+.cg-fil a { display: inline-flex; align-items: center; min-height: var(--hit); font-size: var(--cg-t-petit); }
+.cg-fiche-tete { display: grid; gap: var(--s4); justify-items: start; padding: var(--s5) 0 var(--s6); }
+.cg-fiche-chiffres { margin-bottom: var(--s6); }
+.cg-fiche-chiffres .ui-chiffre-periode { font-size: var(--cg-t-petit); }
+.cg-inconnu-val { color: var(--ink-muted); }
+.cg-fiche-grille { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 var(--s7); align-items: start; }
+.cg-fiche-grille--egal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cg-fiche-principal > .ui-section:first-child, .cg-fiche-cote > .ui-section:first-child { border-top: var(--bw) solid var(--rule); }
+.cg-note { display: flex; gap: var(--s2); align-items: baseline; margin-top: var(--s4); font-size: var(--cg-t-petit); color: var(--ink-muted); max-width: var(--cg-mesure); }
+
+.cg-inconnus { list-style: none; margin: 0; padding: 0; }
+.cg-inconnus li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); align-items: center;
+  padding: var(--s3) 0; border-bottom: var(--bw) dashed var(--rule-strong);
+}
+.cg-carte-mini { position: relative; height: var(--cg-carte-mini-h); border: var(--bw) solid var(--rule); background: var(--cg-carte-fond); }
+.cg-note { display: flex; gap: var(--s2); align-items: baseline; margin-top: var(--s4); font-size: var(--cg-t-petit); color: var(--ink-muted); max-width: var(--cg-mesure); }
+.cg-chrono .ui-ligne { grid-template-columns: var(--col-date) minmax(0, 1fr) auto; }
+.cg-chrono-an { font-family: var(--font-mono); font-size: var(--cg-t-petit); color: var(--ink-muted); }
+.cg-chrono-txt { min-width: 0; overflow-wrap: anywhere; }
+.cg-chrono-txt b { font-weight: var(--w-medium); }
+.cg-num, .cg-src-ico { font-family: var(--font-mono); font-size: var(--t-meta); color: var(--ink-muted); }
+
+/* cinquième forme : le témoignage est un carré */
+.cg-voyant[data-statut="temoignage"] { border-radius: 0; }
+.cg-statut { cursor: default; white-space: nowrap; }
+.cg-statut[data-statut="fait"] .cg-statut-nom { color: var(--ink-muted); }
+
+.cg-habitants { list-style: none; margin: 0; padding: 0; }
+.cg-habitants li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s4); align-items: center;
+  min-height: var(--hit); padding: var(--s2) 0; border-bottom: var(--bw) solid var(--rule);
+}
+.cg-hab-nom small { display: block; font-family: var(--font-mono); font-size: var(--t-meta); color: var(--ink-muted); }
+
+.cg-lieu-grille { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s6); margin-bottom: var(--s6); }
+.cg-lieu-texte { display: grid; gap: var(--s4); align-content: start; }
+.cg-periode { font: var(--w-light) var(--t-title)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); }
+.cg-lieux-liens { margin-top: var(--s3); }
+
+/* porte d'entrée */
+.cg-porte { display: grid; place-items: center; min-height: 100vh; padding: var(--gouttiere); }
+.cg-porte form { display: grid; gap: var(--s4); width: min(100%, var(--cg-panneau-l)); }
+.cg-alerte { font-weight: var(--w-medium); border: var(--bw-focus) dotted var(--ink); padding: var(--s3); }
+
+@media (max-width: 1100px) {
+  .cg-fiche-grille, .cg-fiche-grille--egal, .cg-lieu-grille { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .cg-inconnus li { grid-template-columns: auto minmax(0, 1fr); }
+  .cg-chrono .ui-ligne { grid-template-columns: minmax(0, 1fr) auto; }
+  .cg-chrono .cg-chrono-an { grid-column: 1 / -1; }
+  .cg-habitants li { grid-template-columns: minmax(0, 1fr) auto; }
+}

@@ -1,3 +1,5 @@
+import { mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema';
@@ -5,13 +7,44 @@ import * as schema from './schema';
 /** Base de données typée, commune à PGlite (tests, dev) et node-postgres (prod). */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
-let instance: Db | undefined;
+let instance: Promise<Db> | undefined;
 
-/** Connexion paresseuse : rien ne se connecte à l'import. */
-export function getDb(): Db {
-	if (instance) return instance;
-	const url = process.env.DATABASE_URL;
-	if (!url) throw new Error('DATABASE_URL manquante');
-	instance = drizzle(url, { schema }) as unknown as Db;
+/**
+ * Connexion paresseuse : rien ne se connecte à l'import.
+ * Avec `DATABASE_URL` : Postgres. Sans : base PGlite locale (`data/private/dev-db`, ou
+ * `CANON_DEV_DB_DIR`), migrée, et remplie avec le jeu de démo si elle est vide.
+ */
+export function getDb(): Promise<Db> {
+	instance ??= open().catch((e) => {
+		instance = undefined;
+		throw e;
+	});
 	return instance;
 }
+
+async function open(): Promise<Db> {
+	const url = process.env.DATABASE_URL;
+	if (url) return drizzle(url, { schema }) as unknown as Db;
+	return openLocal();
+}
+
+async function openLocal(): Promise<Db> {
+	const [{ PGlite }, { drizzle: pglite }, { migrate }, { importDemo }, { loadCanonData }] =
+		await Promise.all([
+			import('@electric-sql/pglite'),
+			import('drizzle-orm/pglite'),
+			import('drizzle-orm/pglite/migrator'),
+			import('../import/demo'),
+			import('../import/load-canon-data')
+		]);
+	const dir = process.env.CANON_DEV_DB_DIR ?? join(process.cwd(), 'data', 'private', 'dev-db');
+	mkdirSync(dirname(dir), { recursive: true }); // PGlite crée le dossier de la base, pas ses parents
+	const db = pglite(new PGlite(dir), { schema }) as unknown as Db;
+	await migrate(db as never, {
+		migrationsFolder: process.env.CANON_MIGRATIONS_DIR ?? join(process.cwd(), 'drizzle')
+	});
+	if ((await db.select({ id: schema.persons.id }).from(schema.persons).limit(1)).length === 0)
+		await importDemo(db, loadCanonData());
+	return db;
+}
+
