@@ -13,12 +13,12 @@ import { jetonGroupe, journaliser, purger } from './securite';
 
 export { dansLeDossier } from './garde';
 
-export type Entree = { message: string; nom?: string; conversation?: string; depotId?: string };
+export type Entree = { message: string; nom?: string; conversation?: string; depotIds?: string[] };
 
 export type Evenement =
 	| { type: 'texte'; delta: string }
 	| { type: 'outil'; nom: string }
-	| { type: 'modification'; groupe: number; logIds: number[]; resume: string; jeton: string }
+	| { type: 'modification'; groupe: number; logIds: number[]; resume: string; jeton: string; avant?: Record<string, string>; apres?: Record<string, string> }
 	| { type: 'note'; message: string }
 	| { type: 'fin'; conversation: string }
 	| { type: 'erreur'; message: string };
@@ -110,7 +110,7 @@ export function creerOptions(opts: {
 	env: NodeJS.ProcessEnv;
 	credential: Credential;
 	outils: ReturnType<typeof creerOutilsArchive>;
-	depotId?: string;
+	depotIds?: string[];
 	reprise?: string;
 	signal?: AbortSignal;
 }): Options {
@@ -136,7 +136,7 @@ export function creerOptions(opts: {
 		env,
 		includePartialMessages: true,
 		maxBudgetUsd: 0.5,
-		mcpServers: { archive: opts.outils.serveur, ...(opts.depotId ? { depot: creerServeurDepot(opts.depotId) } : {}) },
+		mcpServers: { archive: opts.outils.serveur, ...(opts.depotIds?.length ? { depot: creerServeurDepot(opts.depotIds) } : {}) },
 		// Aucun outil natif : les fichiers du dépôt se lisent par l'outil `lire_fichier`, côté serveur.
 		tools: [],
 		allowedTools: [`${PREFIXE_OUTILS}*`, `${PREFIXE_DEPOT}*`],
@@ -164,12 +164,15 @@ function groupes(nouvelles: Modif[], suivant: () => number, secret: string): Ext
 	return [...parGroupe.entries()].map(([g, liste]) => {
 		const principales = liste.filter((m) => !m.secondaire);
 		const logIds = liste.map((m) => m.logId);
+		const diff = principales.find((m) => m.apres);
 		return {
 			type: 'modification' as const,
 			groupe: g || suivant(),
 			logIds,
 			jeton: secret ? jetonGroupe(logIds, secret) : '',
-			resume: (principales.length ? principales : liste).map((m) => m.resume).join(' ; ')
+			resume: (principales.length ? principales : liste).map((m) => m.resume).join(' ; '),
+			...(diff?.avant ? { avant: diff.avant } : {}),
+			...(diff?.apres ? { apres: diff.apres } : {})
 		};
 	});
 }
@@ -217,7 +220,7 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 	let session = sessionInitiale;
 
 	const auteur = (entree.nom ?? '').trim() || 'Anonyme';
-	const depotId = entree.depotId && idDepotValide(entree.depotId) ? entree.depotId : undefined;
+	const depotIds = [...new Set(entree.depotIds ?? [])].filter((id) => idDepotValide(id)).slice(0, 3);
 	const secret = deps.secret ?? env.CANON_SESSION_SECRET ?? '';
 	menageTemporaire();
 	const essais: (Credential | null)[] = faux ? [null] : creds;
@@ -226,13 +229,13 @@ export async function* repondre(entree: Entree, deps: Deps): AsyncGenerator<Even
 	const suivant = () => groupeSuivant++;
 
 	for (let i = 0; i < essais.length; i++) {
-		const outils = creerOutilsArchive(deps.db, { auteur, depotId });
+		const outils = creerOutilsArchive(deps.db, { auteur, depotIds });
 		const q: QueryFn = faux ? creerFauxQuery(outils, auteur) : (deps.query ?? (queryReel as unknown as QueryFn));
 		const options = creerOptions({
 			env,
 			credential: essais[i] ?? { nom: 'ANTHROPIC_API_KEY', valeur: 'faux' },
 			outils,
-			depotId,
+			depotIds,
 			reprise: session,
 			signal: deps.signal
 		});

@@ -88,9 +88,9 @@ describe('moteur du chat', () => {
 			opts = options;
 			yield ok;
 		};
-		await collecter(repondre({ message: 'x', depotId: '20261203-101010-abcdef' }, { db, query, env: ENV_JETON }));
+		await collecter(repondre({ message: 'x', depotIds: ['20261203-101010-abcdef'] }, { db, query, env: ENV_JETON }));
 		expect(opts.mcpServers.depot.name).toBe('depot');
-		await collecter(repondre({ message: 'x', depotId: '../etc' }, { db, query, env: ENV_JETON }));
+		await collecter(repondre({ message: 'x', depotIds: ['../etc'] }, { db, query, env: ENV_JETON }));
 		expect(opts.mcpServers.depot).toBeUndefined();
 	});
 
@@ -155,6 +155,8 @@ describe('moteur du chat', () => {
 		expect(m.logIds.length).toBeGreaterThanOrEqual(1);
 		expect(m.resume).toMatch(/Zoé/);
 		expect(m.jeton).toBe(jetonGroupe(m.logIds, 'secret-de-test'));
+		expect(m.avant).toBeUndefined();
+		expect(m.apres).toMatchObject({ prenom: 'Zoé', nom: 'Testeur' });
 		expect((await db.select().from(persons)).some((p) => p.given === 'Zoé')).toBe(true);
 	});
 });

@@ -363,7 +363,7 @@ describe('lire_depot', () => {
 			join(dir, id, 'depot.json'),
 			JSON.stringify({ id, nom: 'Sarah', note: 'lettre ancienne', fichiers: [{ uploadId: 'u1', nomFichier: 'lettre.pdf', taille: 10, type: 'application/pdf' }], recuLe: 'x', statut: 'nouveau' })
 		);
-		const o = creerOutilsArchive(db, { auteur: 'Marie', depotId: id });
+		const o = creerOutilsArchive(db, { auteur: 'Marie', depotIds: [id] });
 		const t = texte(await o.gestionnaires.lire_depot({}));
 		expect(t).toContain('lettre.pdf');
 		expect(t).toContain('lire_fichier');
@@ -371,5 +371,71 @@ describe('lire_depot', () => {
 		expect(t).not.toMatch(/Read/);
 		const sans = creerOutilsArchive(db, { auteur: 'Marie' });
 		expect((await sans.gestionnaires.lire_depot({})).isError).toBe(true);
+	});
+});
+
+describe('lire_depot, plusieurs dépôts', () => {
+	it('liste chaque dépôt ; les noms en double portent l’id court du dépôt', async () => {
+		const dir = await mkdtemp(join(tmpdir(), 'canon-inbox2-'));
+		const ancien = process.env.CANON_INBOX_DIR;
+		process.env.CANON_INBOX_DIR = dir;
+		const ids = ['20261203-101010-abcdef', '20261203-111111-123456'];
+		for (const [i, id] of ids.entries()) {
+			await mkdir(join(dir, id), { recursive: true });
+			const fichiers = [{ uploadId: 'u1', nomFichier: 'lettre.pdf', taille: 10, type: 'application/pdf' }, ...(i === 0 ? [{ uploadId: 'u2', nomFichier: 'seule.png', taille: 3, type: 'image/png' }] : [])];
+			await writeFile(join(dir, id, 'depot.json'), JSON.stringify({ id, nom: i ? 'Léa' : 'Sarah', note: 'n', fichiers, recuLe: 'x', statut: 'nouveau' }));
+		}
+		const o = creerOutilsArchive(db, { auteur: 'Marie', depotIds: ids });
+		const t = texte(await o.gestionnaires.lire_depot({}));
+		expect(t).toContain('abcdef/lettre.pdf');
+		expect(t).toContain('123456/lettre.pdf');
+		expect(t).toContain('- seule.png');
+		expect(t).toContain('Sarah');
+		expect(t).toContain('Léa');
+		if (ancien === undefined) delete process.env.CANON_INBOX_DIR;
+		else process.env.CANON_INBOX_DIR = ancien;
+		await rm(dir, { recursive: true, force: true });
+	});
+});
+
+describe('avant / après des modifications', () => {
+	it('modifier_personne : anciennes et nouvelles valeurs des seuls champs changés, ≤ 200 caractères', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const [p] = await db.select().from(persons).where(eq(persons.id, 'andre'));
+		await o.gestionnaires.modifier_personne({ id: 'andre', champs: { notes: 'x'.repeat(500), prenom: p.given }, source: 'témoignage de Marie' });
+		const m = o.modifications.find((x) => x.table === 'persons')!;
+		expect(Object.keys(m.apres!)).toEqual(['notes']);
+		expect(m.avant!.notes.length).toBeLessThanOrEqual(200);
+		expect(m.apres!.notes.length).toBe(200);
+		expect(m.apres!.notes.endsWith('…')).toBe(true);
+	});
+	it('ajouter_personne : pas d’avant, un après qui résume les champs écrits', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Zoé', nom: 'Test', vivant: false, naissance: '1920', source: 'témoignage de Marie' });
+		const m = o.modifications.find((x) => x.table === 'persons')!;
+		expect(m.avant).toBeUndefined();
+		expect(m.apres).toMatchObject({ prenom: 'Zoé', nom: 'Test', vivant: 'non', naissance: '1920' });
+		expect(o.modifications.filter((x) => x !== m).every((x) => x.apres === undefined)).toBe(true);
+	});
+	it('un vivant : prénom seul, ni nom de famille, ni dates, ni notes — avant comme après', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		await o.gestionnaires.ajouter_personne({ prenom: 'Paul', nom: 'Secretnom', vivant: true, naissance: '1980', note: 'né à Lyon, Secretnom', source: 'témoignage de Marie' });
+		const ajout = o.modifications.find((x) => x.table === 'persons')!;
+		expect(ajout.apres).toEqual({ prenom: 'Paul', vivant: 'oui' });
+		const id = ajout.rowId;
+		await o.gestionnaires.modifier_personne({ id, champs: { prenom: 'Pauline', nom: 'Autrenom', notes: 'Secretnom' }, source: 'témoignage de Marie' });
+		const maj = o.modifications.filter((x) => x.table === 'persons').at(-1)!;
+		expect(maj.avant).toEqual({ prenom: 'Paul' });
+		expect(maj.apres).toEqual({ prenom: 'Pauline' });
+		expect(JSON.stringify(o.modifications.map((x) => [x.avant, x.apres]))).not.toMatch(/Secretnom|Autrenom|1980/);
+	});
+	it('un défunt devenu vivant par le chat : l’ancien nom de famille ne ressort pas', async () => {
+		const o = creerOutilsArchive(db, { auteur: 'Marie' });
+		const [p] = await db.select().from(persons).where(eq(persons.id, 'andre'));
+		await o.gestionnaires.modifier_personne({ id: 'andre', champs: { vivant: true }, source: 'témoignage de Marie' });
+		const m = o.modifications.find((x) => x.table === 'persons')!;
+		expect(JSON.stringify(m)).not.toContain(p.surname || 'sans-nom-impossible');
+		expect(m.avant).toEqual({ vivant: 'non' });
+		expect(m.apres).toEqual({ vivant: 'oui' });
 	});
 });

@@ -2,7 +2,7 @@ import type { Db } from '../db/client';
 import { idDepotValide, lireDepot } from '../depot/store';
 import { annulerGroupe } from './annuler';
 import { controleurChat, MESSAGE_DEJA_EN_COURS, MESSAGE_OCCUPE, type creerControleur } from './concurrence';
-import { limiteChat, MESSAGE_LIMITE, type creerLimiteur } from './limite';
+import { limiteAnnulation, limiteChat, MESSAGE_LIMITE, type creerLimiteur } from './limite';
 import { chatBranche, NON_BRANCHE, repondre, type Deps } from './moteur';
 import { cleIp, egalConstant, jetonValide } from './securite';
 
@@ -41,14 +41,37 @@ export async function lireCorps(request: Request, max = CORPS_MAX): Promise<{ co
 	}
 }
 
-/** Le dépôt joint doit exister, être « nouveau » et porter la clé que le navigateur a générée à sa création. */
-async function depotJoint(depotId: unknown, depotCle: unknown): Promise<{ id?: string; note?: string }> {
-	if (depotId === undefined || depotId === null || depotId === '') return {};
-	const ignore = { note: "Le dépôt n'a pas pu être joint à cette conversation ; je continue sans lui." };
-	if (typeof depotId !== 'string' || !idDepotValide(depotId) || typeof depotCle !== 'string' || !depotCle) return ignore;
-	const d = await lireDepot(depotId);
-	if (!d || !d.cle || !egalConstant(d.cle, depotCle) || d.statut !== 'nouveau') return ignore;
-	return { id: depotId };
+export const DEPOTS_MAX = 3;
+const NOTE_DEPOT = "Le dépôt n'a pas pu être joint à cette conversation ; je continue sans lui.";
+
+/** Un dépôt joint doit exister, être « nouveau » et porter la clé que le navigateur a générée à sa création. */
+async function depotValide(id: unknown, cle: unknown): Promise<boolean> {
+	if (typeof id !== 'string' || !idDepotValide(id) || typeof cle !== 'string' || !cle) return false;
+	const d = await lireDepot(id);
+	return !!d && !!d.cle && egalConstant(d.cle, cle) && d.statut === 'nouveau';
+}
+
+/** Les dépôts demandés : `depots: [{ id, cle }]` (3 au plus), ou `depotId`/`depotCle` converti en un seul. `null` = demande invalide. */
+function depotsDemandes(c: Record<string, unknown>): { id: unknown; cle: unknown }[] | null {
+	if (c.depots !== undefined && c.depots !== null) {
+		if (!Array.isArray(c.depots) || c.depots.length > DEPOTS_MAX) return null;
+		return c.depots.map((d) => ({ id: (d as Record<string, unknown> | null)?.id, cle: (d as Record<string, unknown> | null)?.cle }));
+	}
+	if (c.depotId === undefined || c.depotId === null || c.depotId === '') return [];
+	return [{ id: c.depotId, cle: c.depotCle }];
+}
+
+async function depotsJoints(demandes: { id: unknown; cle: unknown }[]): Promise<{ ids: string[]; notes: string[] }> {
+	const ids: string[] = [];
+	const notes: string[] = [];
+	const vus = new Set<unknown>();
+	for (const d of demandes) {
+		if (typeof d.id === 'string' && vus.has(d.id)) continue;
+		vus.add(d.id);
+		if (await depotValide(d.id, d.cle)) ids.push(d.id as string);
+		else notes.push(NOTE_DEPOT);
+	}
+	return { ids, notes };
 }
 
 /** Corps de `POST /api/chat` : valide, vérifie identifiants, limite et concurrence, puis relaie le flux SSE. */
@@ -68,6 +91,8 @@ export async function traiterChat(opts: {
 	if (message.length > MESSAGE_MAX) return json({ erreur: 'message_trop_long', message: `Le message est trop long (${MESSAGE_MAX} caractères au plus).` }, 400);
 	const nom = typeof c.nom === 'string' ? c.nom.trim().slice(0, 80) : undefined;
 	const conversation = typeof c.conversation === 'string' ? c.conversation.slice(0, 80) : undefined;
+	const demandes = depotsDemandes(c);
+	if (!demandes) return json({ erreur: 'trop_de_depots', message: `Trois dépôts au plus peuvent être joints (${DEPOTS_MAX}).` }, 400);
 
 	const env = opts.deps?.env ?? process.env;
 	if (!chatBranche(env)) return json({ erreur: 'non_branche', message: NON_BRANCHE }, 503);
@@ -85,9 +110,9 @@ export async function traiterChat(opts: {
 	const arret = new AbortController(); // fermeture du flux par le client
 	const signal = AbortSignal.any([delai, arret.signal, ...(opts.signal ? [opts.signal] : [])]);
 
-	let depot: Awaited<ReturnType<typeof depotJoint>> = {};
+	let depots: Awaited<ReturnType<typeof depotsJoints>> = { ids: [], notes: [] };
 	try {
-		depot = await depotJoint(c.depotId, c.depotCle);
+		depots = await depotsJoints(demandes);
 	} catch {
 		prise.liberer();
 		throw new Error('lecture du dépôt');
@@ -108,8 +133,8 @@ export async function traiterChat(opts: {
 	const flux = new ReadableStream<Uint8Array>({
 		async start(ctrl) {
 			try {
-				if (depot.note) envoyer(ctrl, { type: 'note', message: depot.note });
-				for await (const e of repondre({ message, nom, conversation, depotId: depot.id }, { db: opts.db, ...opts.deps, signal })) envoyer(ctrl, e);
+				for (const note of depots.notes) envoyer(ctrl, { type: 'note', message: note });
+				for await (const e of repondre({ message, nom, conversation, depotIds: depots.ids }, { db: opts.db, ...opts.deps, signal })) envoyer(ctrl, e);
 				if (delai.aborted && !opts.signal?.aborted && !arret.signal.aborted) envoyer(ctrl, { type: 'erreur', message: 'La réponse a pris trop de temps, réessayez avec une question plus courte.' });
 			} catch {
 				envoyer(ctrl, { type: 'erreur', message: 'Le chat ne répond pas pour le moment, réessayez dans un moment.' });
@@ -140,7 +165,7 @@ export async function traiterAnnulation(corps: unknown, db: Db, opts: { ip?: str
 	const ids = c.logIds;
 	if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50 || !ids.every((x) => Number.isSafeInteger(x) && (x as number) > 0))
 		return json({ erreur: 'corps_invalide' }, 400);
-	if (!(opts.limiteur ?? limiteChat).essayer(cleIp(opts.ip ?? 'inconnue'))) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
+	if (!(opts.limiteur ?? limiteAnnulation).essayer(cleIp(opts.ip ?? 'inconnue'))) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	if (!jetonValide(ids as number[], c.jeton, secret)) return json({ erreur: 'jeton_invalide', message: "Cette annulation n'est pas valable." }, 403);
 	const nom = typeof c.nom === 'string' && c.nom.trim() ? c.nom.trim().slice(0, 80) : 'Anonyme';
 	return json(await annulerGroupe(db, ids as number[], nom), 200);

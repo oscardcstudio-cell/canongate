@@ -10,7 +10,8 @@ import { importDemo } from '../import/demo';
 import { applyChange } from '../archive/changes';
 import { changeLog, persons } from '../db/schema';
 import { creerOutilsArchive } from './outils';
-import { creerLimiteur } from './limite';
+import { creerLimiteur, limiteAnnulation, limiteChat } from './limite';
+import { cleIp } from './securite';
 import { creerControleur } from './concurrence';
 import { jetonGroupe } from './securite';
 import type { QueryFn } from './moteur';
@@ -168,6 +169,74 @@ describe('POST /api/chat', () => {
 			expect(v.texte).toMatch(/event: note/);
 			await rm(racine, { recursive: true, force: true });
 		});
+
+		describe('plusieurs dépôts', () => {
+			const ID2 = '20261203-111111-123456';
+			const ID3 = '20261203-121212-aaaaaa';
+			const ID4 = '20261203-131313-bbbbbb';
+			let dossier: string;
+			const ecrireTous = async (liste: { id: string; statut?: string; cle?: string; fichiers: string[] }[]) => {
+				dossier = await mkdtemp(join(tmpdir(), 'canon-apidepots-'));
+				process.env.CANON_INBOX_DIR = dossier;
+				for (const d of liste) {
+					await mkdir(join(dossier, d.id), { recursive: true });
+					for (const f of d.fichiers) await writeFile(join(dossier, d.id, f), 'contenu ' + d.id);
+					await writeFile(
+						join(dossier, d.id, 'depot.json'),
+						JSON.stringify({ id: d.id, nom: 'M', note: 'n', fichiers: d.fichiers.map((n) => ({ uploadId: 'u' + n, nomFichier: n, taille: 1, type: '' })), recuLe: 'x', statut: d.statut ?? 'nouveau', cle: d.cle ?? 'cle-' + d.id })
+					);
+				}
+			};
+			const lancer = async (corps: Record<string, unknown>) => {
+				let serveur: any;
+				const query: QueryFn = async function* ({ options }) {
+					serveur = (options!.mcpServers as any)?.depot;
+					yield { type: 'result', subtype: 'success', is_error: false, result: '', session_id: 's' };
+				};
+				const r = await chat({ message: 'x', ...corps }, { deps: { env: { CLAUDE_CODE_OAUTH_TOKEN: 'j', PATH: '/bin' } as NodeJS.ProcessEnv, query } });
+				return { r, texte: await r.text(), serveur };
+			};
+			const lire = async (serveur: any, nom: string) => (await serveur.instance._registeredTools.lire_fichier.handler({ nom }, {})).content[0].text as string;
+
+			it('deux dépôts valides : le serveur depot expose les fichiers des deux, noms en double préfixés par l’id court', async () => {
+				await ecrireTous([
+					{ id: ID, fichiers: ['lettre.txt', 'seul-a.txt'] },
+					{ id: ID2, fichiers: ['lettre.txt'] }
+				]);
+				const v = await lancer({ depots: [{ id: ID, cle: 'cle-' + ID }, { id: ID2, cle: 'cle-' + ID2 }] });
+				expect(v.texte).not.toMatch(/event: note/);
+				expect(await lire(v.serveur, 'seul-a.txt')).toContain('contenu ' + ID);
+				expect(await lire(v.serveur, 'abcdef/lettre.txt')).toContain('contenu ' + ID);
+				expect(await lire(v.serveur, '123456/lettre.txt')).toContain('contenu ' + ID2);
+				expect(await lire(v.serveur, 'lettre.txt')).toMatch(/ne figure pas/);
+				await rm(dossier, { recursive: true, force: true });
+			});
+			it('un dépôt refusé = une note, les autres restent joints ; un id répété ne compte qu’une fois', async () => {
+				await ecrireTous([
+					{ id: ID, fichiers: ['a.txt'] },
+					{ id: ID2, fichiers: ['b.txt'], statut: 'traite' },
+					{ id: ID3, fichiers: ['c.txt'] }
+				]);
+				const v = await lancer({
+					depots: [{ id: ID, cle: 'cle-' + ID }, { id: ID2, cle: 'cle-' + ID2 }, { id: ID3, cle: 'mauvaise-cle-xx' }]
+				});
+				expect((v.texte.match(/event: note/g) ?? []).length).toBe(2);
+				expect(await lire(v.serveur, 'a.txt')).toContain('contenu ' + ID);
+				expect(await lire(v.serveur, 'c.txt')).toMatch(/ne figure pas/);
+				const dbl = await lancer({ depots: [{ id: ID, cle: 'cle-' + ID }, { id: ID, cle: 'cle-' + ID }] });
+				expect(dbl.texte).not.toMatch(/event: note/);
+				await rm(dossier, { recursive: true, force: true });
+			});
+			it('plus de 3 dépôts → 400 ; depotId/depotCle reste accepté', async () => {
+				await ecrireTous([{ id: ID, fichiers: ['a.txt'] }]);
+				const quatre = [ID, ID2, ID3, ID4].map((id) => ({ id, cle: 'cle-' + id }));
+				expect((await chat({ message: 'x', depots: quatre })).status).toBe(400);
+				expect((await chat({ message: 'x', depots: 'pas un tableau' })).status).toBe(400);
+				const v = await lancer({ depotId: ID, depotCle: 'cle-' + ID });
+				expect(await lire(v.serveur, 'a.txt')).toContain('contenu ' + ID);
+				await rm(dossier, { recursive: true, force: true });
+			});
+		});
 	});
 });
 
@@ -242,6 +311,18 @@ describe('POST /api/journal/annuler', () => {
 		const r = await (await annuler({ logIds: ids, jeton: jetonGroupe(ids, S) })).json();
 		expect(r.ok).toBe(false);
 		expect((await db.select().from(persons).where(eq(persons.given, 'Zoé'))).length).toBe(1);
+	});
+	it('compteur d’annulations à part : 60 par heure, distinct des 30 messages du chat', async () => {
+		const g = await ajouter();
+		const ip = '8.8.4.4';
+		const avantChat = limiteChat.essayer(cleIp('7.7.7.7'));
+		expect(avantChat).toBe(true);
+		for (let i = 0; i < 60; i++) expect((await traiterAnnulation({ ...g, jeton: 'x' }, db, { secret: S, ip })).status).toBe(403);
+		expect((await traiterAnnulation({ ...g, jeton: 'x' }, db, { secret: S, ip })).status).toBe(429);
+		// le chat de la même adresse n'a pas été entamé
+		for (let i = 0; i < 30; i++) expect(limiteChat.essayer(cleIp(ip))).toBe(true);
+		expect(limiteChat.essayer(cleIp(ip))).toBe(false);
+		expect(limiteAnnulation).not.toBe(limiteChat);
 	});
 	it('même limiteur par adresse : un appel compte pour un', async () => {
 		const g = await ajouter();
