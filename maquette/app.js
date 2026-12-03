@@ -3,8 +3,8 @@
   'use strict';
   var CG = window.CG;
   /* « archives » reste lu pour les anciens liens : la vue s'appelle Documents */
-  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents' };
-  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents' };
+  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents', document: 'document' };
+  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents', document: 'documents' };
   var main = document.getElementById('vue');
   var courante = null, nomCourant = null, demarre = false;
 
@@ -58,7 +58,7 @@
   /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
     if (!demarre) return;
-    if (['lieu', 'personne', 'accueil'].indexOf(nomCourant) >= 0) afficher({ garder: true });
+    if (['lieu', 'personne', 'accueil', 'document'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
 
   /* thème : sombre par défaut (ui-tokens), clair inversé, choix mémorisé */

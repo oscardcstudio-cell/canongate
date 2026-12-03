@@ -160,14 +160,14 @@ window.CANON_DATA = {
     { annee: 1939, titre: "Seconde Guerre mondiale" }
   ],
 
-  // Documents fictifs de démonstration (vignettes à remplacer par les vrais dépôts).
+  // Documents : url = page d'origine consultable en ligne ; fichier = /documents/<id>/fichier quand la base en sert un ;
+  // source = clé de sources ; manquant = cherché, pas encore déposé. Rien d'inventé : un document qu'on n'a pas n'est pas listé.
   documents: [
-    { id: "d1", titre: "Notice Chaix d'Est-Ange, t. 8", type: "livre", annee: 1910, personnes: ["louis", "andre", "henri"], lieux: ["canecaude"], depose_par: "Oscar", statut: "valide" },
+    { id: "d1", titre: "Notice Chaix d'Est-Ange, t. 8", type: "livre", annee: 1910, personnes: ["louis", "andre", "henri"], lieux: ["canecaude"], depose_par: "Oscar", statut: "valide", source: "chaix", url: "https://archive.org/details/dictionnairedesf08chai" },
     { id: "d2", titre: "Acte de mariage, Beauvais, 24 mars 1772", type: "acte", annee: 1772, personnes: ["andre", "reine"], lieux: ["beauvais"], depose_par: "à déposer", statut: "manquant" },
-    { id: "d3", titre: "Liste des maires d'Allonne", type: "registre", annee: 1848, personnes: ["henri"], lieux: ["bongenoult"], depose_par: "Oscar", statut: "valide" },
+    { id: "d3", titre: "Liste des maires d'Allonne", type: "registre", annee: 1848, personnes: ["henri"], lieux: ["bongenoult"], depose_par: "Oscar", statut: "valide", source: "wiki_allonne", url: "https://fr.wikipedia.org/wiki/Allonne_(Oise)" },
     { id: "d4", titre: "Photo du château de Bongenoult", type: "photo", annee: null, personnes: [], lieux: ["bongenoult"], depose_par: "à déposer", statut: "manquant" },
-    { id: "d5", titre: "Armoiries : d'argent à trois pals de gueules", type: "blason", annee: null, personnes: [], lieux: [], depose_par: "Oscar", statut: "valide" },
-    { id: "d6", titre: "Souvenir enregistré : la légende écossaise", type: "audio", annee: 2026, personnes: ["louis"], lieux: ["ecosse"], depose_par: "Ton père", statut: "a_valider" }
+    { id: "d5", titre: "Armoiries : d'argent à trois pals de gueules", type: "blason", annee: null, personnes: [], lieux: [], depose_par: "Oscar", statut: "valide", source: "chaix" }
   ],
 
   blason: {

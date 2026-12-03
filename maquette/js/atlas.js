@@ -100,6 +100,8 @@
   function majFaits(y) {
     var faits = S.racine.querySelector('.cg-atlas-faits');
     faits.innerHTML = faitsHTML(y);
+    /* au téléphone, « Dans le monde » se lit dans le bandeau déplié, pas sous la frise (style.css) */
+    faits.querySelector('.cg-faits-detail').insertAdjacentHTML('beforeend', '<p class="cg-monde cg-monde--faits"></p>');
     faits.classList.toggle('est-ouvert', !!S.faitsOuvert);
     faits.querySelector('.cg-faits-resume').setAttribute('aria-expanded', String(!!S.faitsOuvert));
   }
@@ -108,6 +110,9 @@
     var m = D.monde.filter(function (x) { return x.annee <= y; }).pop();
     if (!m || y - m.annee > 40) return '<span class="ui-label">Dans le monde</span> <span class="cg-monde-vide">rien de noté</span>';
     return '<span class="ui-label">Dans le monde</span> <span>' + m.annee + ', ' + CG.esc(m.titre) + '</span>';
+  }
+  function majMonde(y) {
+    CG.$$('.cg-monde', S.racine).forEach(function (p) { p.innerHTML = mondeTexte(y); });
   }
 
   /* ---------- carte ----------
@@ -133,9 +138,9 @@
     var cur = S.racine.querySelector('.cg-curseur');
     if (+cur.value !== y) cur.value = y;
     cur.style.setProperty('--p', pct(y));
-    S.racine.querySelector('.cg-monde').innerHTML = mondeTexte(y);
     var cle = CG.evenements(function (e) { return e.annee <= y && e.annee >= MIN; }).slice(-2).map(function (e) { return e.id; }).join() + (y - (CG.evenements(function (e) { return e.annee <= y; }).slice(-1)[0] || { annee: 0 }).annee <= 3);
     if (cle !== S.cleFaits || opts.force) { majFaits(y); S.cleFaits = cle; }
+    majMonde(y);
 
     /* un événement franchi fait vibrer son lieu */
     if (precedent != null && !opts.silence) {
@@ -405,8 +410,8 @@
       var etat = S;
       dessinerReperes(root);
       root.querySelector('.cg-curseur').style.setProperty('--p', pct(y0));
-      root.querySelector('.cg-monde').innerHTML = mondeTexte(y0);
       majFaits(y0);
+      majMonde(y0);
 
       /* téléphone : le bandeau des faits se déplie au toucher, les étiquettes se replacent */
       root.querySelector('.cg-atlas-faits').addEventListener('click', function (e) {
@@ -442,9 +447,12 @@
 
       S.offDonnees = CG.on('donnees', function () { if (S && S.map) { dessinerReperes(root); S.cleTraces = null; maj(S.annee, { force: true, silence: true }); } });
 
-      CG.creerCarte(root.querySelector('.cg-atlas-carte'), { center: [1.2, 46.5], zoom: 4.4, navPos: 'bottom-right', attribution: false }).then(function (map) {
+      CG.creerCarte(root.querySelector('.cg-atlas-carte'), { center: [1.2, 46.5], zoom: 4.4, navPos: 'bottom-right', attribution: { compact: true } }).then(function (map) {
         if (!map) return;
         if (S !== etat || !map.getContainer().isConnected) { CG.detruireCarte(map); return; }
+        /* crédits du fond : un « i » replié dans le coin de la carte au téléphone (en clair sous la frise au bureau) */
+        var attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+        if (attrib) attrib.classList.toggle('maplibregl-compact-show', false);
         S.map = map;
         preparerLieux();
         maj(y0, { silence: true });

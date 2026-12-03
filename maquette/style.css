@@ -2,7 +2,8 @@
    Règle : aucune couleur, taille ni espace en dur ici. Tout vient de ui-tokens/tokens.css et de tokens-canongate.css.
    Seuls les @media sont en clair. Hors couche : gagne sur les composants ui- sans !important.
    Composants inventés (absents du kit ui-) : statut de fait (cg-statut, cg-val, cg-voyant à quatre formes),
-   nœud d'arbre, marqueurs de carte, frise, piste du temps, panneau de chat, proposition avant / après. */
+   nœud d'arbre, marqueurs de carte, frise, piste du temps, panneau de chat, proposition avant / après,
+   page d'un document (cg-docv : l'objet en grand, son cartel ; zoom au toucher). */
 
 /* ---------- base ---------- */
 body { line-height: var(--cg-lh-lecture); }
@@ -126,7 +127,8 @@ main.est-entree { animation: cg-entree var(--cg-d-vue) var(--ease-out); }
 .cg-une-texte { display: grid; gap: var(--s5); justify-items: start; }
 .cg-intro { color: var(--ink); }
 .cg-blason { margin: 0; display: grid; justify-items: center; gap: var(--s4); text-align: center; }
-.cg-blason figcaption { display: grid; gap: var(--s3); justify-items: center; }
+/* sous l'écu, le blasonnement en clair, à voix basse : rien à toucher */
+.cg-blason-legende { max-width: var(--cg-mesure-courte); font-size: var(--cg-t-petit); line-height: var(--lh-body); color: var(--ink-muted); text-wrap: balance; }
 .cg-blason-svg { width: var(--cg-blason); height: auto; display: block; overflow: visible; }
 .cg-bl-argent { fill: var(--ground); }
 .cg-bl-plein { fill: var(--ink); }
@@ -135,15 +137,6 @@ main.est-entree { animation: cg-entree var(--cg-d-vue) var(--ease-out); }
 .cg-bl-trace path { stroke: var(--ink); stroke-width: var(--bw-focus); }
 .cg-bl-contour { fill: none; stroke: var(--ink); stroke-width: var(--bw-mark); }
 .cg-blason-svg--mini .cg-bl-contour { stroke-width: var(--s3); }
-.cg-bl-partie { transition: opacity var(--d-fade) ease; cursor: pointer; }
-.a-eclairage .cg-bl-partie:not(.est-eclaire) { opacity: var(--cg-o-eteint); }
-.cg-blasonnement { font-size: var(--t-body); max-width: var(--cg-mesure-courte); text-wrap: balance; line-height: var(--cg-lh-lecture); }
-.cg-bl-mot {
-  cursor: pointer; border-radius: var(--radius); padding: 0 var(--s1); -webkit-box-decoration-break: clone; box-decoration-break: clone;
-  text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: var(--s1);
-}
-.cg-bl-mot.est-eclaire { background: var(--fill-press); text-decoration-color: var(--ink); }
-.cg-blason-source { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s2); }
 
 /* ce jour-là : une bande, le chiffre à gauche, la phrase à droite */
 .cg-cejour { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4) var(--s6); align-items: start; }
@@ -433,10 +426,15 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .maplibregl-ctrl-group button + button { border-top: var(--bw) solid var(--rule); }
 .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: none; }
 :root[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(1); }
+/* le « i » des crédits est dessiné en noir : en sombre, on l'inverse avec son fond */
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button { background-color: var(--ink); filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maplibregl-ctrl-attrib-button { background-color: var(--ink); filter: invert(1); } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(1); } }
 .maplibregl-ctrl.maplibregl-ctrl-attrib, .maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact { background: var(--ground); color: var(--ink-muted); font-size: var(--t-meta); }
 .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--ink-muted); }
 .maplibregl-ctrl-attrib-button { background-color: var(--ground); }
+/* carte du temps : au bureau, crédits et monde en clair sous la frise ; le « i » de la carte et la copie du bandeau ne servent qu'au téléphone */
+.cg-atlas .maplibregl-ctrl-attrib, .cg-monde--faits { display: none; }
 
 /* ---------- fiches ---------- */
 .cg-fil { padding-top: var(--s5); }
@@ -569,6 +567,70 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .cg-archives .cg-fiche-tete, .cg-recits .cg-fiche-tete { padding-top: var(--s7); }
 .cg-table-docs tr.est-vise td, .cg-table-docs tr[data-nouveau] td { animation: cg-surligne calc(var(--d-pouls) * 2) var(--ease-out); }
 @keyframes cg-surligne { from { background: var(--fill-press); } }
+/* toute la ligne ouvre le document ; le titre est le lien (clavier, lecteur d'écran) */
+.cg-table-docs tbody tr[data-doc] { cursor: pointer; }
+a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
+.cg-doc-titre { font-weight: var(--w-medium); }
+.cg-doc-titre small { font-weight: var(--w-regular); }
+.cg-doc-an { display: none; }
+.cg-doc-ico { transition: border-color var(--d-fade) ease; }
+@media (hover: hover) and (pointer: fine) {
+  .cg-table-docs tbody tr[data-doc]:hover .cg-doc-ico { border-color: var(--ink); }
+  .cg-table-docs tbody tr[data-doc]:hover .cg-doc-titre { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: var(--s1); }
+}
+
+/* ---------- page d'un document : l'objet en grand, puis son cartel ----------
+   Téléphone : titre, objet, cartel. Bureau : l'objet à gauche, le cartel à droite. */
+.cg-docv-grille { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tete" "objet" "infos"; gap: 0 var(--s7); align-items: start; padding-bottom: var(--s8); }
+.cg-docv-tete { grid-area: tete; gap: var(--s3); padding-bottom: var(--s5); }
+.cg-docv-titre { font: var(--w-light) var(--cg-t-doc)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); text-wrap: balance; }
+.cg-docv-objet { grid-area: objet; margin: 0; min-width: 0; }
+.cg-docv-infos { grid-area: infos; margin-top: var(--s5); border-top: var(--bw) solid var(--rule); }
+.cg-docv-infos .ui-ligne { grid-template-columns: var(--cg-docv-cle) minmax(0, 1fr); align-items: baseline; padding: var(--s3) 0; }
+.cg-docv-cle { color: var(--ink-muted); }
+
+/* les faces de l'objet : même cadre, même hauteur, une seule ombre (aucune) */
+.cg-docv-lien, .cg-docv-blason, .cg-docv-son, .cg-docv-manque {
+  min-height: var(--cg-objet-h); border-radius: var(--radius); padding: var(--s6);
+}
+.cg-docv-lien, .cg-docv-blason, .cg-docv-son { background: var(--cg-papier); border: var(--bw) solid var(--rule-strong); }
+.cg-docv-lien {
+  min-height: var(--cg-objet-lien-h); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s5);
+  color: inherit; text-decoration: none; transition: border-color var(--d-fade) ease;
+}
+.cg-docv-lien-texte { display: grid; gap: var(--s3); align-content: end; }
+/* ce qu'on va lire en grand, l'adresse en petit */
+.cg-docv-lien-titre { font: var(--w-light) var(--cg-t-hote)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); max-width: 22ch; text-wrap: balance; overflow-wrap: anywhere; }
+.cg-docv-hote { font-family: var(--font-mono); font-size: var(--t-meta); color: var(--ink-muted); overflow-wrap: anywhere; }
+.cg-docv-lien .ui-btn { justify-self: start; }
+.cg-docv-lien .ui-btn .cg-ico { width: var(--s4); height: var(--s4); }
+.cg-docv-lien:active .ui-btn { transform: scale(var(--press-scale)); }
+@media (hover: hover) and (pointer: fine) {
+  .cg-docv-lien:hover { border-color: var(--ink); }
+  .cg-docv-lien:hover .ui-btn { background: var(--ink-strong); border-color: var(--ink-strong); }
+}
+.cg-docv-blason { display: grid; place-content: center; justify-items: center; gap: var(--s5); }
+.cg-docv-blason .cg-blason-svg { width: var(--cg-objet-blason); }
+.cg-docv-legende { max-width: var(--cg-mesure-courte); text-align: center; text-wrap: balance; color: var(--ink-muted); font-size: var(--cg-t-petit); line-height: var(--lh-body); }
+.cg-docv-son { min-height: var(--cg-objet-lien-h); display: grid; align-content: center; justify-items: start; gap: var(--s5); }
+.cg-docv-son audio { width: 100%; }
+.cg-docv-manque { align-content: center; }
+.cg-docv-manque .cg-doc-ico { border-style: dashed; }
+.cg-docv-absent { margin-top: var(--s7); }
+.cg-docv-absent .ui-vide-titre { margin: 0; font-size: var(--t-body); }
+
+/* image : entière d'abord ; un appui l'agrandit à l'endroit touché, un second la rend entière */
+.cg-docv-image {
+  display: grid; place-items: center; overflow: hidden; cursor: zoom-in;
+  background: var(--cg-papier); border: var(--bw) solid var(--rule); border-radius: var(--radius);
+}
+.cg-docv-image img { display: block; width: 100%; height: auto; max-height: var(--cg-pdf-h); object-fit: contain; user-select: none; }
+.cg-docv-image.est-zoome { display: block; height: var(--cg-objet-h); overflow: auto; cursor: zoom-out; overscroll-behavior: contain; }
+.cg-docv-image.est-zoome img { width: var(--cg-zoom); max-width: none; max-height: none; }
+
+/* PDF : intégré au bureau ; au téléphone, une carte qui l'ouvre en plein écran */
+.cg-docv-pdf { display: block; width: 100%; height: var(--cg-pdf-h); min-height: var(--cg-objet-h); border: var(--bw) solid var(--rule-strong); border-radius: var(--radius); background: var(--cg-papier); }
+.cg-docv-lien--pdf { display: none; }
 
 /* ---------- chat ---------- */
 .cg-voile {
@@ -663,17 +725,20 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 /* table des documents : six colonnes ne tiennent pas sous 900 px, on reprend la forme téléphone du kit (une rangée = un bloc) */
 @media (max-width: 900px) {
   .cg-table-docs thead { position: absolute; clip-path: inset(50%); width: var(--bw); height: var(--bw); overflow: hidden; }
-  .cg-table-docs, .cg-table-docs tbody, .cg-table-docs tr, .cg-table-docs td { display: block; }
-  .cg-table-docs tr { padding: var(--s3) 0; border-bottom: var(--bw) solid var(--rule); }
-  .cg-table-docs td {
-    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4);
-    padding: var(--s1) 0; border: 0; text-align: right;
+  .cg-table-docs, .cg-table-docs tbody { display: block; }
+  /* une rangée = une carte : l'icône et le titre, puis qui et où, puis l'état et le geste */
+  .cg-table-docs tr {
+    display: grid; grid-template-columns: var(--hit) minmax(0, 1fr) auto; gap: var(--s1) var(--s3);
+    padding: var(--s4) 0; border-bottom: var(--bw) solid var(--rule);
   }
-  .cg-table-docs td::before {
-    content: attr(data-label); flex: none; text-align: left;
-    font: var(--w-medium) var(--t-meta)/var(--lh-tight) var(--font);
-    letter-spacing: var(--track-col); text-transform: uppercase; color: var(--ink-muted);
-  }
+  .cg-table-docs td { display: block; grid-column: 2 / -1; padding: 0; border: 0; text-align: left; }
+  .cg-table-docs td::before { content: none; }
+  .cg-table-docs td.titre { grid-column: 1 / -1; padding-bottom: var(--s1); }
+  .cg-table-docs td.date, .cg-table-docs td.est-vide { display: none; }
+  .cg-doc-an { display: inline; }
+  .cg-table-docs td[data-label="Personnes"], .cg-table-docs td[data-label="Lieux"] { font-size: var(--cg-t-petit); }
+  .cg-table-docs td[data-label="État"] { grid-column: 2; align-self: center; padding-top: var(--s2); }
+  .cg-table-docs td:last-child { grid-column: 3; justify-self: end; align-self: center; padding-top: var(--s2); }
 }
 
 /* ---------- carte du temps, jusqu'à la tablette debout : le fait de l'année en une ligne, les boutons en bas à gauche ---------- */
@@ -700,6 +765,20 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   .cg-atlas .cg-court { display: inline; }
   .cg-atlas .maplibregl-ctrl-group { display: none; }
   .cg-atlas-legende { order: 3; flex-basis: 100%; }
+  /* la carte d'abord : « Dans le monde » rejoint le bandeau déplié, les crédits passent dans le « i » du coin */
+  .cg-temps > .cg-monde, .cg-temps > .cg-credits { display: none; }
+  .cg-atlas .maplibregl-ctrl-attrib { display: block; }
+  .cg-atlas .maplibregl-ctrl-bottom-right { z-index: calc(var(--cg-z-carte-ui) + 1); }   /* déplié, le crédit passe au-dessus des boutons */
+  .cg-atlas .maplibregl-ctrl-attrib.maplibregl-compact {
+    min-height: var(--hit-dense); margin: 0 var(--s2) var(--s2) 0; padding: 0 var(--hit-dense) 0 0;
+    background: var(--ground); border: var(--bw) solid var(--rule-strong); border-radius: calc(var(--hit-dense) / 2);
+  }
+  .cg-atlas .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(100vw - var(--s4)); padding: var(--s1) var(--hit-dense) var(--s1) var(--s3); }
+  .cg-atlas .maplibregl-ctrl-attrib-inner { white-space: normal; line-height: var(--lh-body); }
+  .cg-atlas .maplibregl-ctrl-attrib-button { width: var(--hit-dense); height: var(--hit-dense); top: calc(var(--bw) * -1); right: calc(var(--bw) * -1); background-position: center; border-radius: var(--radius-round); }
+  .cg-atlas .maplibregl-ctrl-attrib-button:focus { box-shadow: none; }
+  .cg-atlas .maplibregl-ctrl-attrib:has(.maplibregl-ctrl-attrib-button:focus-visible) { outline: var(--bw-focus) solid var(--ink); outline-offset: var(--bw); }
+  .cg-atlas-faits .cg-monde--faits { display: flex; padding-top: var(--s2); border-top: var(--bw) solid var(--rule); }
 }
 
 /* ---------- téléphone et petite tablette ---------- */
@@ -716,17 +795,17 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   .cg-rail a .ui-rail-nom { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .cg-rail a[aria-current]::after { left: var(--s3); right: var(--s3); }
 
-  /* accueil : une page de titre, l'écu en tête, centrée ; les armes se lisent sous les boutons */
+  /* accueil : une page de titre, l'écu en tête, centrée */
   .cg-une {
-    grid-template-columns: minmax(0, 1fr); grid-template-areas: "ecu" "texte" "armes";
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "ecu" "texte";
     gap: var(--s5); padding: var(--s5) 0 var(--s6); justify-items: center; text-align: center;
   }
   .cg-blason { display: contents; }
-  .cg-blason-svg { grid-area: ecu; width: var(--cg-blason-mob); }
+  .cg-une .cg-blason-svg { grid-area: ecu; width: var(--cg-blason-mob); }
   .cg-une-texte { grid-area: texte; justify-items: center; gap: var(--s4); }
   .cg-une-actions { width: 100%; margin-top: var(--s2); }
   .cg-une-actions .ui-btn { flex: 1 1 100%; padding: 0 var(--s4); }
-  .cg-blason figcaption { grid-area: armes; width: 100%; padding-top: var(--s5); border-top: var(--bw) solid var(--rule); }
+  .cg-blason-legende { display: none; }   /* au téléphone, l'écu est un emblème : le blasonnement se lit sur la page du document */
 
   /* récits : un défilé de cartes, la suivante dépasse pour dire qu'il y en a d'autres */
   .cg-vignettes, .cg-lacunes {
@@ -789,11 +868,25 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
   .cg-deposer-btn .cg-ico { display: none; }
 }
 
+/* ---------- page d'un document, selon la largeur ---------- */
+@media (min-width: 1025px) {
+  .cg-docv-grille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "objet tete" "objet infos"; grid-template-rows: auto minmax(0, 1fr); padding-top: var(--s5); }
+  .cg-docv-tete { padding-top: 0; }
+  .cg-docv-infos { margin-top: 0; }
+}
+@media (max-width: 760px) {
+  .cg-docv-lien, .cg-docv-blason, .cg-docv-son, .cg-docv-manque { padding: var(--s5); }
+  .cg-docv-pdf { display: none; }
+  .cg-docv-lien--pdf { display: grid; }
+  .cg-docv-lien .ui-btn { justify-self: stretch; }
+  .cg-docv-infos .ui-ligne { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+}
+
 /* ---------- mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
   main.est-entree, .cg-vignettes li, .cg-recits-liste li, .cg-fait.est-recent, .cg-arbre-fiche, .cg-msg,
   .cg-m-pers-in, .cg-depot-zone.est-flash, .cg-table-docs tr td { animation: none; }
   .cg-m-lieu.est-evenement::after { animation: none; opacity: 0; }
   .cg-ondes i { animation: none; }
-  .cg-chat, .cg-chat.est-ouvert, .cg-voile, .cg-bulle, .cg-etape, .cg-statut, .cg-bl-partie { transition: none; }
+  .cg-chat, .cg-chat.est-ouvert, .cg-voile, .cg-bulle, .cg-etape, .cg-statut, .cg-doc-ico, .cg-docv-lien { transition: none; }
 }

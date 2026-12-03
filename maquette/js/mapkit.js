@@ -86,7 +86,7 @@
         container: conteneur, style: style,
         center: opts.center || [2.3, 46.5], zoom: opts.zoom != null ? opts.zoom : 4.6,
         interactive: opts.interactive !== false,
-        attributionControl: opts.attribution === false ? false : { compact: false },
+        attributionControl: opts.attribution === false ? false : (opts.attribution || { compact: false }),
         dragRotate: false, pitchWithRotate: false, touchPitch: false,
         fadeDuration: 0, maxZoom: 15, minZoom: 2
       });

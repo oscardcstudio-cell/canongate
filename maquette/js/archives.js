@@ -52,12 +52,12 @@
         ? '<a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet(d.titre) + '">Je l’ai</a>'
         : (d.statut === 'a_valider' ? '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>' : '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>');
       return '<tr data-etat="' + etat + '" data-doc="' + CG.esc(d.id) + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
-        '<td class="titre" data-label="Document"><span class="cg-doc">' +
+        '<td class="titre" data-label="Document"><a class="cg-doc" href="#/document/' + encodeURIComponent(d.id) + '">' +
         (d.vignette ? '<img class="cg-doc-vignette" src="' + d.vignette + '" alt="">' : '<span class="cg-doc-ico" data-type="' + d.type + '" aria-hidden="true">' + ico(d.type) + '</span>') +
-        '<span class="cg-doc-titre">' + CG.esc(d.titre) + '<small>' + CG.esc(TYPES[d.type] || d.type) + '</small></span></span></td>' +
+        '<span class="cg-doc-titre">' + CG.esc(d.titre) + '<small>' + CG.esc(TYPES[d.type] || d.type) + (d.annee ? '<span class="cg-doc-an"> · ' + d.annee + '</span>' : '') + '</small></span></a></td>' +
         '<td class="date" data-label="Année">' + (d.annee || '—') + '</td>' +
-        '<td data-label="Personnes"><span>' + qui + '</span></td>' +
-        '<td data-label="Lieux"><span>' + ou + '</span></td>' +
+        '<td data-label="Personnes"' + ((d.personnes || []).length ? '' : ' class="est-vide"') + '><span>' + qui + '</span></td>' +
+        '<td data-label="Lieux"' + ((d.lieux || []).length ? '' : ' class="est-vide"') + '><span>' + ou + '</span></td>' +
         '<td data-label="État"><span class="ui-etat" data-etat="' + etat + '"><span class="ui-voyant" aria-hidden="true"></span>' + CG.NOM_ETAT_DOC[d.statut] + '</span></td>' +
         '<td data-label="">' + action + '</td></tr>';
     }).join('');
@@ -75,6 +75,8 @@
     }[t] || '<path d="M5 2.5h7l3 3v12H5z"/><path d="M8 9h4M8 12h4"/>';
     return '<svg class="cg-ico" viewBox="0 0 20 20">' + p + '</svg>';
   }
+  CG.TYPES_DOC = TYPES;
+  CG.icoDoc = ico;
 
   function deposer(fichiers, simule) {
     var ctx = S.ctx;
@@ -179,6 +181,9 @@
       });
       zone.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) deposer(e.dataTransfer.files); });
       root.addEventListener('click', function (e) {
+        /* toute la ligne ouvre le document ; un lien ou un bouton de la ligne garde son propre geste */
+        var tr = e.target.closest('tr[data-doc]');
+        if (tr && !e.target.closest('a, button, input, select, label')) { location.hash = '#/document/' + encodeURIComponent(tr.getAttribute('data-doc')); return; }
         var j = e.target.closest('[data-jai]');
         if (j) { S.pour = j.getAttribute('data-jai'); window.addEventListener('focus', oublierSiAnnule); input.click(); return; }
         if (e.target.closest('[data-raz]')) {
