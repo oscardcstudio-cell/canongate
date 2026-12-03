@@ -19,16 +19,20 @@
     opts = opts || {};
     var r = lire();
     var vue = CG.views[r.nom];
+    var memeVue = nomCourant === r.nom && opts.garder;
+    /* même vue redessinée (données nouvelles) : elle garde ce que la personne regardait (zoom de l'arbre…) */
+    var memoire = memeVue && courante && courante.memoire ? courante.memoire() : null;
     if (courante && courante.destroy) courante.destroy();
     CG.fermerBulle();
     courante = vue;
-    var memeVue = nomCourant === r.nom && opts.garder;
+    vue.reprise = memoire;
     nomCourant = r.nom;
     var y = window.scrollY;
     document.body.classList.toggle('vue-pleine', !!vue.plein);
     document.body.setAttribute('data-vue', r.nom);
     main.classList.remove('est-entree');
     vue.render(main, r.args);
+    vue.reprise = null;
     if (!memeVue) {
       void main.offsetWidth;
       main.classList.add('est-entree');
@@ -58,7 +62,7 @@
   /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
     if (!demarre) return;
-    if (['lieu', 'personne', 'accueil', 'document'].indexOf(nomCourant) >= 0) afficher({ garder: true });
+    if (['lieu', 'personne', 'accueil', 'document', 'arbre', 'recits'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
 
   /* thème : sombre par défaut (ui-tokens), clair inversé, choix mémorisé */

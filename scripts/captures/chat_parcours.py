@@ -11,7 +11,7 @@ def debord(pg):
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome')
-    for w, h in [(360, 740), (1440, 900)]:
+    for w, h in [(320, 640), (360, 740), (1440, 900)]:
         for theme in ['dark', 'light']:
             tag = f'{w}-{theme}'
             pg = b.new_page(viewport={'width': w, 'height': h})
@@ -20,7 +20,7 @@ with sync_playwright() as p:
             print(tag, 'débordement page', debord(pg))
             pg.get_by_role('button', name='Demander').click(); time.sleep(0.6)
             pg.screenshot(path=str(OUT / f'ouvert-{tag}.png'))
-            pg.fill('#chat-nom', 'Paul E2E')
+            pg.click('#chat-signe'); pg.fill('#chat-nom', 'Paul E2E'); pg.press('#chat-nom', 'Enter')
             pg.fill('#chat-texte', 'Bonjour')
             pg.click('#chat-envoyer'); pg.wait_for_selector('.cg-msg--site >> text=Bonjour, je suis', timeout=15000); time.sleep(0.3)
             pg.fill('#chat-texte', 'ajoute Marie Test')
@@ -56,4 +56,23 @@ with sync_playwright() as p:
         pg.fill('#chat-texte', 'Bonjour'); pg.click('#chat-envoyer'); time.sleep(1)
         pg.screenshot(path=str(OUT / f'erreurs-{w}-dark.png'))
         pg.close()
+    b.close()
+
+# carte avant / après (l'événement est simulé : le faux moteur n'en émet pas)
+import json
+MODIF = {'type': 'modification', 'groupe': 1, 'logIds': [1], 'jeton': 'x', 'resume': 'Modifié : Henri de Canongettes de Canecaude (prenom, notes)',
+         'avant': {'prenom': 'Henri', 'notes': ''}, 'apres': {'prenom': 'Henri-Jean', 'notes': 'Appelé Jean dans la famille'}}
+def sse(e): return 'event: ' + e['type'] + '\ndata: ' + json.dumps(e) + '\n\n'
+CORPS = sse({'type': 'outil', 'nom': 'lire_personne'}) + sse(MODIF) + sse({'type': 'texte', 'delta': 'C’est corrigé sur la fiche d’Henri.'}) + sse({'type': 'fin', 'conversation': 'c1'})
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome')
+    for w, h in [(360, 740), (1440, 900)]:
+        for theme in ['dark', 'light']:
+            pg = b.new_page(viewport={'width': w, 'height': h})
+            pg.goto(f'{BASE}/maquette/?theme={theme}#/', wait_until='networkidle'); time.sleep(1)
+            pg.get_by_role('button', name='Demander').click(); time.sleep(0.5)
+            pg.route('**/api/chat', lambda r: r.fulfill(status=200, headers={'content-type': 'text/event-stream'}, body=CORPS))
+            pg.fill('#chat-texte', 'Henri s’appelait Henri-Jean, on l’appelait Jean'); pg.click('#chat-envoyer'); time.sleep(1)
+            pg.screenshot(path=str(OUT / f'avant-apres-{w}-{theme}.png'))
+            pg.close()
     b.close()

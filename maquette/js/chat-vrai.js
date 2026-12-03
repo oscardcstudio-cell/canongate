@@ -2,18 +2,22 @@
    Événements reçus : texte{delta}, outil{nom}, modification{groupe, logIds, resume, jeton}, note{message},
    fin{conversation}, erreur{message}. Une modification s'annule par /api/journal/annuler avec ce qu'on a reçu.
    Un document joint part par tus (/api/depot/fichiers, morceaux de 8 Mo) puis devient un dépôt (/api/depot),
-   dont l'id et la clé partent avec le message suivant. Rien ici n'écrit de HTML venu du serveur sans l'échapper. */
+   Tous les dépôts joints depuis le dernier message partent avec le suivant (`depots`, trois au plus). Rien ici n'écrit de HTML venu du serveur sans l'échapper. */
 (function () {
   'use strict';
   var CG = window.CG;
   var CLE_NOM = 'canon_nom';
   var MORCEAU = 8 * 1024 * 1024;
+  var DEPOTS_MAX = 3;
 
   var el = {
     panneau: document.getElementById('chat'),
     voile: CG.$('.cg-voile'),
     fil: document.getElementById('chat-fil'),
     nom: document.getElementById('chat-nom'),
+    qui: document.getElementById('chat-qui'),
+    signe: document.getElementById('chat-signe'),
+    signeNom: document.getElementById('chat-signe-nom'),
     form: document.getElementById('chat-form'),
     texte: document.getElementById('chat-texte'),
     envoyer: document.getElementById('chat-envoyer'),
@@ -35,7 +39,7 @@
     enCours: false,
     conversation: null,
     lot: [],          /* fichiers du lot en cours d'envoi ou prêts, pas encore dans un dépôt */
-    depot: null,      /* { id, cle, noms } : dépôt créé, part avec le prochain message */
+    depots: [],       /* [{ id, cle, noms }] : dépôts créés depuis le dernier message, partent avec le prochain */
     lotPromesse: null,
     journal: [],
     suite: 0
@@ -123,6 +127,27 @@
     });
   }
 
+  /* avant / après, si l'événement les porte (objets champ → texte) : une rangée par champ changé */
+  function libelleChamp(k) { var t = CHAMPS[k] || String(k).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function vide(v) { return v === undefined || v === null || v === ''; }
+  function valeur(v) {
+    var t = vide(v) ? 'rien' : v === true ? 'oui' : v === false ? 'non' : CG.esc(typeof v === 'object' ? JSON.stringify(v) : v);
+    return '<span class="cg-aa-v' + (vide(v) ? ' est-vide' : '') + '">' + t + '</span>';
+  }
+  function avantApres(e, lignes) {
+    var av = e.avant && typeof e.avant === 'object' ? e.avant : {};
+    var ap = e.apres && typeof e.apres === 'object' ? e.apres : {};
+    var champs = Object.keys(ap).concat(Object.keys(av).filter(function (k) { return !(k in ap); }));
+    if (!champs.length) return '';
+    var sujet = lignes[0] ? lignes[0].quoi.replace(/\s*\([^)]*\)\s*$/, '') : '';
+    return (sujet ? '<p class="cg-aa-sujet">' + CG.esc(sujet) + '</p>' : '') +
+      '<dl class="cg-aa">' + champs.map(function (k) {
+        return '<div><dt>' + CG.esc(libelleChamp(k)) + '</dt>' +
+          '<dd class="cg-aa-avant"><span class="cg-aa-cle">Avant</span>' + valeur(av[k]) + '</dd>' +
+          '<dd class="cg-aa-apres"><span class="cg-aa-cle">Après</span>' + valeur(ap[k]) + '</dd></div>';
+      }).join('') + '</dl>';
+  }
+
   var ETATS = { ok: 'Enregistré', attente: 'Annulation…', inactif: 'Annulé', bloque: 'Pas annulé' };
   function carteModif(rep, e) {
     var id = 'modif-' + (++etat.suite);
@@ -134,9 +159,9 @@
     c.setAttribute('data-etat', 'ok');
     c.innerHTML =
       '<p class="cg-modif-tete"><span class="ui-voyant" aria-hidden="true"></span><span class="cg-modif-etat">' + ETATS.ok + '</span><span class="cg-modif-heure">' + heure() + '</span></p>' +
-      '<dl class="cg-modif-lignes">' + lignes.map(function (l) {
+      (avantApres(e, lignes) || '<dl class="cg-modif-lignes">' + lignes.map(function (l) {
         return '<div><dt>' + CG.esc(l.verbe) + '</dt><dd>' + CG.esc(l.quoi) + '</dd></div>';
-      }).join('') + '</dl>' +
+      }).join('') + '</dl>') +
       '<p class="cg-modif-fin" role="status"></p>' +
       '<div class="cg-modif-actions"><button type="button" class="ui-btn ui-btn--2" data-annuler>' + ico('<path d="M7.5 5.5L4 9l3.5 3.5"/><path d="M4 9h8a4 4 0 0 1 0 8H9"/>') + '<span>Annuler</span></button></div>';
     rep.corps.appendChild(c);
@@ -228,14 +253,11 @@
   /* ---------- pièces jointes ---------- */
   function rendreJoints() {
     var tout = etat.lot.slice();
-    el.joints.hidden = !tout.length && !etat.depot;
-    var html = '';
-    if (etat.depot) {
-      html += etat.depot.noms.map(function (n) {
-        return '<li class="cg-joint" data-etat="ok"><span class="ui-voyant" aria-hidden="true"></span><span class="cg-joint-nom">' + CG.esc(n) +
-          '</span><span class="cg-joint-etat">Prêt</span></li>';
-      }).join('');
-    }
+    el.joints.hidden = !tout.length && !etat.depots.length;
+    var html = nomsDe(etat.depots).map(function (n) {
+      return '<li class="cg-joint" data-etat="ok"><span class="ui-voyant" aria-hidden="true"></span><span class="cg-joint-nom">' + CG.esc(n) +
+        '</span><span class="cg-joint-etat">Prêt</span></li>';
+    }).join('');
     html += tout.map(function (f) {
       var e = f.etat === 'ok' ? 'ok' : f.etat === 'erreur' ? 'bloque' : 'attente';
       var dit = f.etat === 'ok' ? 'Envoyé' : f.etat === 'erreur' ? (f.refus || 'Pas envoyé') : f.pct + ' %';
@@ -249,11 +271,17 @@
     el.joints.innerHTML = html;
     majEnvoyer();
   }
+  function nomsDe(depots) { return depots.reduce(function (t, d) { return t.concat(d.noms); }, []); }
   function fichierDe(id) { return etat.lot.filter(function (f) { return f.id === id; })[0]; }
 
   function ajouterFichier(blob, nomFichier) {
     if (!window.tus) {
       bloc('site', '<p class="cg-msg-texte">L’envoi de fichiers n’a pas pu se charger. Vous pouvez passer par <a href="/deposer">Déposer</a>.</p>', 'cg-msg--erreur');
+      return;
+    }
+    /* un nouveau lot deviendra un dépôt de plus : trois au plus par message */
+    if (!etat.lot.length && etat.depots.length >= DEPOTS_MAX) {
+      bloc('site', '<p class="cg-msg-texte">Trois envois de documents au plus avec un même message. Envoyez d’abord votre message, puis joignez la suite.</p>', 'cg-msg--erreur');
       return;
     }
     var f = { id: ++etat.suite, nom: nomFichier, taille: blob.size, type: blob.type || 'application/octet-stream', pct: 0, etat: 'envoi' };
@@ -311,10 +339,8 @@
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
     }).then(function (j) {
-      var noms = prets.map(function (f) { return f.nom; });
       etat.lot = etat.lot.filter(function (f) { return prets.indexOf(f) < 0; });
-      if (etat.depot) noms = etat.depot.noms.concat(noms);   /* un second lot avant d'écrire : le dernier dépôt les porte */
-      etat.depot = { id: j.id, cle: c, noms: noms };
+      etat.depots.push({ id: j.id, cle: c, noms: prets.map(function (f) { return f.nom; }) });
       bloc('site', '<p class="cg-msg-texte">' + (prets.length > 1 ? 'Bien reçu : ' + prets.length + ' fichiers. Ils partent' : 'Bien reçu : ' + CG.esc(prets[0].nom) + '. Il part') +
         ' avec votre prochain message ; dites-moi ce que c’est, ou ce que vous voulez en faire.</p>', 'cg-msg--note');
       rendreJoints();
@@ -436,7 +462,7 @@
     rep.el.classList.add('est-probleme');
     if (opts.reessayer) p.querySelector('[data-reessayer]').addEventListener('click', function () {
       p.querySelector('.ui-actions').remove();
-      envoyer(opts.reessayer.message, { depot: opts.reessayer.depot, relance: true });
+      envoyer(opts.reessayer.message, { depots: opts.reessayer.depots, relance: true });
     });
     auBas(true);
   }
@@ -469,6 +495,7 @@
         if (e.conversation) etat.conversation = e.conversation;
       } else if (type === 'erreur') {
         fini = true;
+        rep.erreur = true;
         probleme(rep, CG.esc(e.message || 'Le chat ne répond pas pour le moment.'), { reessayer: demande });
       }
     }
@@ -488,7 +515,7 @@
     }
     return pas().then(function (ok) {
       if (!ok) coupure(rep, demande);
-      else { finAttente(rep); rep.el.removeAttribute('aria-busy'); if (!rep.texte && !rep.corps.querySelector('.cg-modif, .cg-msg-note')) ecrire(rep, 'C’est fait.'); }
+      else if (!rep.erreur) { finAttente(rep); rep.el.removeAttribute('aria-busy'); if (!rep.texte && !rep.corps.querySelector('.cg-modif, .cg-msg-note')) ecrire(rep, 'C’est fait.'); }
     }, function () { coupure(rep, demande); });
   }
   function coupure(rep, demande) {
@@ -500,7 +527,7 @@
     texte = (texte || '').trim();
     if (etat.enCours) return;
     var attendre = etat.lot.length ? (etat.lotPromesse || Promise.resolve()) : Promise.resolve();
-    if (!texte && !etat.depot && !etat.lot.length) { el.texte.focus(); return; }
+    if (!texte && !etat.depots.length && !etat.lot.length) { el.texte.focus(); return; }
     retirerSuggestions();
     memoriserNom();
     etat.enCours = true;
@@ -520,25 +547,26 @@
         bloc('site', '<p class="cg-msg-texte">Un fichier n’est pas parti. Réessayez-le ou retirez-le, puis envoyez de nouveau.</p>', 'cg-msg--erreur');
         return;
       }
-      var depot = opts.depot || etat.depot;
-      if (depot && monBloc) {
+      var depots = opts.depots || etat.depots.slice(0, DEPOTS_MAX);
+      if (depots.length && monBloc) {
         var j = document.createElement('p');
         j.className = 'cg-msg-joint';
-        j.innerHTML = ico('<path d="M13.5 7.5l-5.6 5.6a1.8 1.8 0 0 1-2.5-2.5l6-6a3.2 3.2 0 0 1 4.5 4.5l-6.2 6.2a4.6 4.6 0 0 1-6.5-6.5L8.5 3.5"/>') + '<span>' + CG.esc(depot.noms.join(', ')) + '</span>';
+        j.innerHTML = ico('<path d="M13.5 7.5l-5.6 5.6a1.8 1.8 0 0 1-2.5-2.5l6-6a3.2 3.2 0 0 1 4.5 4.5l-6.2 6.2a4.6 4.6 0 0 1-6.5-6.5L8.5 3.5"/>') + '<span>' + CG.esc(nomsDe(depots).join(', ')) + '</span>';
         monBloc.appendChild(j);
       }
-      if (depot === etat.depot) etat.depot = null;   /* une relance garde le dépôt joint depuis */
+      /* ce qui part avec ce message quitte la liste ; une relance garde ce qui a été joint depuis */
+      etat.depots = etat.depots.filter(function (d) { return depots.indexOf(d) < 0; });
       rendreJoints();
       var message = texte || 'Je vous envoie ce document.';
-      var demande = { message: message, depot: depot };
+      var demande = { message: message, depots: depots };
       var corps = { message: message, nom: nom() || undefined, conversation: etat.conversation || undefined };
-      if (depot) { corps.depotId = depot.id; corps.depotCle = depot.cle; }
+      if (depots.length) corps.depots = depots.map(function (d) { return { id: d.id, cle: d.cle }; });
       return fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) }).then(function (r) {
         var type = r.headers.get('content-type') || '';
         if (r.ok && type.indexOf('text/event-stream') >= 0 && r.body) return lireFlux(r, rep, demande);
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (r.status === 503 && j.erreur === 'non_branche')
-            probleme(rep, 'Le chat n’est pas encore branché. ' + (depot ? 'Votre document est bien arrivé : Oscar le lira. ' : '') + 'En attendant, vous pouvez déposer un souvenir ou un document, Oscar le range.', { deposer: true });
+            probleme(rep, 'Le chat n’est pas encore branché. ' + (depots.length ? 'Vos documents sont bien arrivés : Oscar les lira. ' : '') + 'En attendant, vous pouvez déposer un souvenir ou un document, Oscar le range.', { deposer: true });
           else if (r.status === 429 && j.erreur === 'limite')
             probleme(rep, CG.esc(j.message || 'Beaucoup de messages en peu de temps, réessayez dans un moment.'), { reessayer: demande });
           else if (r.status === 401)
@@ -569,7 +597,30 @@
     var q = e.target.closest('[data-q]');
     if (q) envoyer(q.getAttribute('data-q'));
   });
+  /* la signature : repliée sur une ligne dans l'en-tête, un appui la déplie */
+  function majSigne() {
+    var n = nom();
+    el.signeNom.textContent = n || 'Votre nom';
+    el.signe.classList.toggle('est-signe', !!n);
+    el.signe.setAttribute('aria-label', n ? 'Signé ' + n + ', changer le nom' : 'Indiquer votre nom');
+  }
+  function deplierNom(ouvrir) {
+    el.qui.hidden = !ouvrir;
+    el.signe.setAttribute('aria-expanded', String(ouvrir));
+    if (ouvrir) el.nom.focus();
+  }
+  el.signe.addEventListener('click', function () { deplierNom(el.qui.hidden); });
+  el.nom.addEventListener('input', majSigne);
   el.nom.addEventListener('change', memoriserNom);
+  el.nom.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      memoriserNom();
+      deplierNom(false);
+      el.signe.focus();
+    }
+  });
   el.fil.addEventListener('scroll', function () {
     colle = el.fil.scrollHeight - el.fil.scrollTop - el.fil.clientHeight < 48;
   }, { passive: true });
@@ -615,6 +666,7 @@
     if (etat.ouvert) { el.texte.focus(); return; }
     etat.ouvert = true;
     if (!el.nom.value) { try { el.nom.value = localStorage.getItem(CLE_NOM) || ''; } catch (e) { /* stockage refusé */ } }
+    majSigne();
     CG.fermerBulle && CG.fermerBulle();
     dehors = Array.prototype.filter.call(document.body.children, function (n) {
       return n !== el.panneau && n !== el.voile && n.tagName !== 'SCRIPT' && !n.hasAttribute('inert');
@@ -626,7 +678,7 @@
     document.body.classList.add('chat-ouvert');
     requestAnimationFrame(function () { el.panneau.classList.add('est-ouvert'); el.voile.classList.add('est-ouvert'); });
     CG.$$('[data-chat-ouvrir]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
-    setTimeout(function () { (el.nom.value ? el.texte : el.nom).focus({ preventScroll: true }); }, CG.reduit() ? 0 : 60);
+    setTimeout(function () { el.texte.focus({ preventScroll: true }); }, CG.reduit() ? 0 : 60);
   }
   function fermer() {
     if (!etat.ouvert) return;
@@ -675,5 +727,6 @@
   window.addEventListener('online', function () { etat.lot.forEach(function (f) { if (f.etat === 'envoi') f.upload.start(); }); });
 
   try { el.nom.value = localStorage.getItem(CLE_NOM) || ''; } catch (e) { /* stockage refusé */ }
+  majSigne();
   majEnvoyer();
 })();

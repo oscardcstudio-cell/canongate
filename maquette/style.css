@@ -649,12 +649,24 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 }
 .cg-chat.est-ouvert { transform: none; visibility: visible; transition: transform var(--cg-d-panneau) var(--cg-ease-tiroir), visibility 0s; }
 
+/* en-tête du panneau, une ligne : le titre, la signature repliée (un appui la déplie), fermer */
 .cg-chat-tete {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s3);
-  padding: var(--s2) var(--s2) var(--s3) var(--s4); border-bottom: var(--bw) solid var(--rule);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s3);
+  padding: var(--s2) var(--s2) var(--s2) var(--s4); border-bottom: var(--bw) solid var(--rule);
 }
+.cg-chat-signe {
+  justify-self: end; display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; min-width: 0; min-height: var(--hit);
+  padding: 0 var(--s2); background: none; border: 0; border-radius: var(--radius); cursor: pointer;
+  font-size: var(--cg-t-petit); line-height: var(--lh-body); color: var(--ink-muted);
+}
+.cg-chat-signe-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-chat-signe.est-signe { color: var(--ink); }
+.cg-chat-signe .cg-ico { width: var(--s4); height: var(--s4); }
+.cg-chat-signe[aria-expanded="true"] { background: var(--fill-press); }
+@media (hover: hover) and (pointer: fine) { .cg-chat-signe:hover { background: var(--fill-hover); color: var(--ink); } }
 .cg-chat-titre { font: var(--w-light) var(--t-title)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); }
-.cg-chat-qui { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding-right: var(--s2); }
+.cg-chat-qui { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3); padding: 0 var(--s2) var(--s1) 0; }
+.cg-chat-qui[hidden] { display: none; }
 .cg-chat-qui-lbl { font-size: var(--cg-t-petit); color: var(--ink-muted); white-space: nowrap; }
 .cg-chat-qui .ui-input { font-size: var(--t-body); }
 
@@ -709,6 +721,19 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 .cg-modif-fin { font-size: var(--cg-t-petit); color: var(--ink-muted); }
 .cg-modif-fin:empty { display: none; }
 .cg-modif-actions { display: flex; justify-content: flex-end; }
+/* avant / après : l'ancienne valeur barrée, la nouvelle en appui ; une fois annulé, l'inverse */
+.cg-aa-sujet { font-weight: var(--w-medium); overflow-wrap: anywhere; }
+.cg-aa { margin: 0; display: grid; gap: var(--s3); }
+.cg-aa > div { display: grid; gap: var(--s1); }
+.cg-aa dt { font-size: var(--t-meta); color: var(--ink-muted); }
+.cg-aa dd { margin: 0; display: grid; grid-template-columns: var(--cg-modif-verbe) minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
+.cg-aa-cle { font-size: var(--t-meta); color: var(--ink-muted); }
+.cg-aa-v { overflow-wrap: anywhere; }
+.cg-aa-avant .cg-aa-v { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+.cg-aa-apres .cg-aa-v { font-weight: var(--w-medium); }
+.cg-modif[data-etat="inactif"] .cg-aa-avant .cg-aa-v { color: var(--ink); text-decoration: none; font-weight: var(--w-medium); }
+.cg-modif[data-etat="inactif"] .cg-aa-apres .cg-aa-v { color: var(--ink-muted); text-decoration: line-through; font-weight: var(--w-regular); }
+.cg-modif .cg-aa-v.est-vide { font-style: italic; font-weight: var(--w-regular); color: var(--ink-muted); text-decoration: none; }
 /* la forme du voyant suit l'état de la carte (le kit ne la règle que pour un parent direct) */
 .cg-modif[data-etat="ok"] .ui-voyant { background: var(--etat-ok-fill); }
 .cg-modif[data-etat="attente"] .ui-voyant { background: var(--etat-attente-fill); }
@@ -756,7 +781,7 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 .cg-joint[data-etat="ok"] .cg-joint-piste { display: none; }
 
 .cg-chat-form { display: grid; gap: var(--s2); }
-.cg-chat-texte { font-size: var(--cg-t-chat); line-height: var(--lh-body); min-height: calc(var(--hit) * 1.6); max-height: 30vh; resize: none; }
+.cg-chat-texte { font-size: var(--cg-t-chat); line-height: var(--lh-body); min-height: calc(var(--hit) * 1.25); max-height: 30vh; resize: none; }
 .cg-chat-actions { display: flex; align-items: center; gap: var(--s2); }
 .cg-chat-actions .ui-btn { flex: none; padding: 0 var(--s4); }
 .cg-chat-actions .cg-icone-btn { padding: 0; }
@@ -941,6 +966,17 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 }
 @media (max-width: 380px) {
   .cg-tete-actions .cg-demander-btn, .cg-tete-actions .cg-deposer-btn { padding: 0 var(--s2); }
+}
+/* sous 360 px : l'écu cède sa place (l'onglet « Accueil » du rail mène au même endroit), les deux mots restent */
+@media (max-width: 359px) {
+  .cg-marque { display: none; }
+  /* accueil : le plus long libellé (« Voir la famille se déplacer ») tient sur une ligne */
+  .cg-une-texte { grid-template-columns: minmax(0, 1fr); }
+  .cg-une-actions .ui-btn { padding: 0 var(--s2); letter-spacing: var(--track-num); }
+  /* chat : « Joindre », la dictée et « Envoyer » sur une ligne */
+  .cg-chat-actions .ui-btn { padding: 0 var(--s3); letter-spacing: var(--track-num); }
+  .cg-chat-actions .cg-icone-btn { padding: 0; }
+  #chat-joindre .cg-ico { display: none; }
 }
 
 /* ---------- page d'un document, selon la largeur ---------- */

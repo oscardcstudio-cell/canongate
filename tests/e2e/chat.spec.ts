@@ -20,6 +20,19 @@ async function ouvrir(page: Page, base = CHAT) {
 	return panneau;
 }
 
+async function signer(page: Page, nom: string) {
+	await page.locator('#chat-signe').click();
+	await page.locator('#chat-nom').fill(nom);
+	await page.locator('#chat-nom').press('Enter');
+	await expect(page.locator('#chat-signe-nom')).toHaveText(nom);
+}
+
+async function joindre(page: Page, nom: string) {
+	const avant = await page.locator('.cg-msg--note').count();
+	await page.locator('#chat-fichiers').setInputFiles({ name: nom, mimeType: 'image/png', buffer: PNG });
+	await expect(page.locator('.cg-msg--note')).toHaveCount(avant + 1);
+}
+
 async function envoyer(page: Page, texte: string) {
 	await page.locator('#chat-texte').fill(texte);
 	await page.locator('#chat-envoyer').click();
@@ -52,7 +65,7 @@ test('« Demander » ouvre le panneau, Échap le ferme, le focus reste dedans', 
 
 test('un message : la réponse arrive en flux, le nom est retenu', async ({ page }) => {
 	await ouvrir(page);
-	await page.getByLabel('Votre nom').fill('Paul E2E');
+	await signer(page, 'Paul E2E');
 	const reponse = page.waitForResponse((r) => r.url().endsWith('/api/chat'));
 	await envoyer(page, 'Bonjour');
 	expect((await reponse).headers()['content-type']).toContain('text/event-stream');
@@ -61,12 +74,13 @@ test('un message : la réponse arrive en flux, le nom est retenu', async ({ page
 	expect(await page.evaluate(() => localStorage.getItem('canon_nom'))).toBe('Paul E2E');
 	await page.reload();
 	await page.getByRole('button', { name: 'Demander' }).click();
-	await expect(page.getByLabel('Votre nom')).toHaveValue('Paul E2E');
+	await expect(page.locator('#chat-signe-nom')).toHaveText('Paul E2E');
+	await expect(page.locator('#chat-qui')).toBeHidden();
 });
 
 test('« ajoute Marie Test » : carte, la page la montre ; Annuler : la donnée revient', async ({ page, request }) => {
 	await ouvrir(page);
-	await page.getByLabel('Votre nom').fill('Paul E2E');
+	await signer(page, 'Paul E2E');
 	const avant = await nbPersonnes(page, 'Marie', 'Test');
 	await envoyer(page, 'ajoute Marie Test');
 	const carte = page.locator('.cg-modif').last();
@@ -84,27 +98,96 @@ test('« ajoute Marie Test » : carte, la page la montre ; Annuler : la donnée 
 	await expect(page.locator('#journal-titre')).toContainText('1 annulé');
 });
 
-test('une pièce jointe : dépôt créé, son id et sa clé partent avec le message', async ({ page, request }) => {
+test('pièces jointes : chaque envoi devient un dépôt, tous partent avec le message (`depots`)', async ({ page, request }) => {
 	await ouvrir(page);
-	await page.getByLabel('Votre nom').fill('Joint E2E');
-	await page.locator('#chat-fichiers').setInputFiles({ name: 'mariage 1952.png', mimeType: 'image/png', buffer: PNG });
-	await expect(page.locator('.cg-msg--note')).toContainText('Bien reçu : mariage 1952.png');
-	await expect(page.locator('.cg-joint')).toContainText('Prêt');
+	await signer(page, 'Joint E2E');
+	await joindre(page, 'mariage 1952.png');
+	await expect(page.locator('.cg-msg--note').last()).toContainText('Bien reçu : mariage 1952.png');
+	await joindre(page, 'maison 1960.png');
+	await expect(page.locator('.cg-joint')).toHaveCount(2);
 
 	const demande = page.waitForRequest((r) => r.url().endsWith('/api/chat') && r.method() === 'POST');
-	await envoyer(page, 'C’est le mariage de mes grands-parents');
+	await envoyer(page, 'Ce sont les photos de mes grands-parents');
 	const corps = (await demande).postDataJSON();
-	expect(corps.depotId).toMatch(/\S/);
-	expect(corps.depotCle).toMatch(/^[A-Za-z0-9-]{8,64}$/);
-	await expect(page.locator('.cg-msg--moi').last()).toContainText('mariage 1952.png');
+	expect(corps.depotId).toBeUndefined();
+	expect(corps.depots).toHaveLength(2);
+	for (const d of corps.depots) {
+		expect(d.id).toMatch(/\S/);
+		expect(d.cle).toMatch(/^[A-Za-z0-9-]{8,64}$/);
+	}
+	await expect(page.locator('.cg-msg--moi').last()).toContainText('mariage 1952.png, maison 1960.png');
 	await expect(page.locator('.cg-joint')).toHaveCount(0);
 
 	const tous = (await (await request.get(`${CHAT}/api/inbox`, { headers: BEARER })).json()) as any[];
-	const depot = tous.find((x) => x.id === corps.depotId);
-	expect(depot).toBeTruthy();
-	expect(depot.nom).toBe('Joint E2E');
-	expect(depot.note).toBe('Joint au chat');
-	expect(depot.fichiers).toHaveLength(1);
+	for (const d of corps.depots) {
+		const depot = tous.find((x) => x.id === d.id);
+		expect(depot).toBeTruthy();
+		expect(depot.nom).toBe('Joint E2E');
+		expect(depot.note).toBe('Joint au chat');
+		expect(depot.fichiers).toHaveLength(1);
+	}
+});
+
+test('pièces jointes : au-delà de trois envois avant un message, un message clair', async ({ page }) => {
+	await ouvrir(page);
+	for (const n of ['a.png', 'b.png', 'c.png']) await joindre(page, n);
+	await page.locator('#chat-fichiers').setInputFiles({ name: 'd.png', mimeType: 'image/png', buffer: PNG });
+	await expect(page.locator('.cg-msg--erreur').last()).toContainText('Trois envois de documents au plus');
+	await expect(page.locator('.cg-joint')).toHaveCount(3);
+});
+
+test('une modification qui porte avant et après : une rangée par champ', async ({ page }) => {
+	await ouvrir(page);
+	const modif = {
+		type: 'modification',
+		groupe: 1,
+		logIds: [1],
+		jeton: 'x',
+		resume: 'Modifié : Henri de Canongettes de Canecaude (prenom)',
+		avant: { prenom: 'Henri' },
+		apres: { prenom: 'Henri-Jean' }
+	};
+	await page.route('**/api/chat', (route) =>
+		route.fulfill({
+			status: 200,
+			headers: { 'content-type': 'text/event-stream; charset=utf-8' },
+			body: `event: modification
+data: ${JSON.stringify(modif)}
+
+event: fin
+data: {"type":"fin","conversation":"c1"}
+
+`
+		})
+	);
+	await envoyer(page, 'Henri s’appelait Henri-Jean');
+	const carte = page.locator('.cg-modif').last();
+	await expect(carte.locator('.cg-aa-sujet')).toHaveText('Henri de Canongettes de Canecaude');
+	await expect(carte.locator('.cg-aa dt')).toHaveText('Prénom');
+	await expect(carte.locator('.cg-aa-avant')).toContainText('Henri');
+	await expect(carte.locator('.cg-aa-apres')).toContainText('Henri-Jean');
+});
+
+test('l’arbre se redessine quand le chat écrit, sans perdre le zoom', async ({ page }) => {
+	await page.goto(`${CHAT}/maquette/#/arbre`);
+	const monde = page.locator('.cg-arbre-monde');
+	await expect(monde).toHaveAttribute('transform', /scale/);
+	await page.locator('[data-z="plus"]').click();
+	await page.waitForTimeout(800);
+	const zoom = await monde.getAttribute('transform');
+	const avant = await page.locator('.cg-arbre-svg [data-id]').count();
+
+	await page.getByRole('button', { name: 'Demander' }).click();
+	await envoyer(page, 'ajoute Lucie Arbre');
+	const carte = page.locator('.cg-modif').last();
+	await expect(carte).toContainText('Lucie Arbre');
+	await expect.poll(() => page.locator('.cg-arbre-svg [data-id]').count()).toBe(avant + 1);
+	await expect(page.locator('.cg-arbre-monde')).toHaveAttribute('transform', zoom!);
+
+	await carte.getByRole('button', { name: 'Annuler' }).click();
+	await expect(carte).toHaveAttribute('data-etat', 'inactif');
+	await expect.poll(() => page.locator('.cg-arbre-svg [data-id]').count()).toBe(avant);
+	await expect(page.locator('.cg-arbre-monde')).toHaveAttribute('transform', zoom!);
 });
 
 test('le flux se coupe : le début reste, « Réessayer » relance', async ({ page }) => {
@@ -135,7 +218,7 @@ test('sans identifiants ni faux moteur : « pas encore branché », avec un lien
 	await expect(rep.getByRole('link', { name: 'Déposer' })).toHaveAttribute('href', '/deposer');
 });
 
-for (const largeur of [360, 768, 1024, 1440]) {
+for (const largeur of [320, 360, 768, 1024, 1440]) {
 	test(`aucun débordement à ${largeur} px, panneau ouvert`, async ({ page }) => {
 		await page.setViewportSize({ width: largeur, height: 800 });
 		await page.goto(`${CHAT}/maquette/#/`);

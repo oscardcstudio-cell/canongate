@@ -153,6 +153,9 @@
       var zoom = d3.zoom().scaleExtent([0.25, 2.2]).clickDistance(6)
         .on('zoom', function (e) { monde.attr('transform', e.transform); svgEl.classList.toggle('est-loin', e.transform.k < CG.jetonNum('--cg-arbre-loin')); });
       svg.call(zoom).on('dblclick.zoom', null);
+      /* redessiné après un changement de données : même zoom, même centrage, même personne ouverte */
+      var reprise = this.reprise;
+      if (reprise) svg.call(zoom.transform, reprise.t);
 
       var d = CG.reduit() ? 0 : 650;
       function taille() { var r = svgEl.getBoundingClientRect(); return { w: r.width, h: r.height }; }
@@ -228,12 +231,19 @@
       root.querySelector('[data-z="moins"]').addEventListener('click', function () { svg.transition().duration(d / 2).call(zoom.scaleBy, 1 / 1.3); });
       root.querySelector('[data-z="tout"]').addEventListener('click', function () { toutVoir(true); });
 
-      etat = { choisi: null };
+      etat = { choisi: null, svgEl: svgEl };
+      if (reprise) {
+        if (reprise.choisi && pos[reprise.choisi]) choisir(reprise.choisi, true);
+        return;
+      }
       requestAnimationFrame(function () {
         if (!svgEl.isConnected) return;
         debut();
         if (args[0] && pos[args[0]]) choisir(args[0]);
       });
+    },
+    memoire: function () {
+      return etat && etat.svgEl ? { t: d3.zoomTransform(etat.svgEl), choisi: etat.choisi } : null;
     },
     destroy: function () { etat = null; }
   };
