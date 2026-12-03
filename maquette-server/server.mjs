@@ -1,5 +1,5 @@
 // Serveur provisoire : sert la maquette derrière le code familial, en attendant l'application (étape 1).
-// Aucune dépendance. Variables : CANON_ACCESS_CODE (code familial), CANON_SESSION_SECRET (signature du cookie), PORT.
+// Aucune dépendance. Variables : PORT ; CANON_ACCESS_CODE + CANON_SESSION_SECRET seulement pour réactiver un code d'accès.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { createHmac, timingSafeEqual } from 'node:crypto';
@@ -10,10 +10,8 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', 'maquette');
 const CODE = process.env.CANON_ACCESS_CODE;
 const SECRET = process.env.CANON_SESSION_SECRET;
 const PORT = Number(process.env.PORT || 4518);
-if (!CODE || !SECRET) {
-  console.error('CANON_ACCESS_CODE et CANON_SESSION_SECRET sont requis');
-  process.exit(1);
-}
+// Sans CANON_ACCESS_CODE, le site est ouvert (choix d'Oscar) ; le code n'est actif que si la variable existe.
+const PORTE = Boolean(CODE && SECRET);
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -64,6 +62,9 @@ async function servirFichier(res, chemin) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/robots.txt') return res.writeHead(200, { 'content-type': 'text/plain' }).end('User-agent: *
+Disallow: /
+');
   if (url.pathname === '/health') return res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
   if (url.pathname.startsWith('/ui-tokens/')) return servirFichier(res, url.pathname);
   if (url.pathname === '/connexion' && req.method === 'POST') {
@@ -79,7 +80,8 @@ createServer(async (req, res) => {
     }
     return res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' }).end(pageConnexion(true));
   }
-  if (!sessionValide(req.headers.cookie)) {
+  res.setHeader('x-robots-tag', 'noindex');
+  if (PORTE && !sessionValide(req.headers.cookie)) {
     return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex' }).end(pageConnexion(false));
   }
   return servirFichier(res, url.pathname);
