@@ -175,6 +175,8 @@ expect(order).toEqual(['vers 1750', '1er juin 1750', 'avant 1790', '1790']);
   - un fichier de 12 Mo envoyé en 3 morceaux de 4 Mo par `tus-js-client`, coupé après le 2e puis repris → un seul fichier final de 12 Mo, octets identiques (hachage SHA-256 égal) ;
   - `POST /api/depot` sans cookie de session → 401 ; `GET /api/inbox` sans `Authorization: Bearer <CANON_ADMIN_TOKEN>` → 401 ; `GET /api/inbox/<id>/..%2Fdepot.json` → 400 ;
   - e2e : bouton « Déposer » visible dans l'en-tête de `/` et de `/personnes/andre` ; dépôt d'une note + une image depuis `/deposer` → message « Merci, c'est bien arrivé » ; le nom saisi est prérempli à la visite suivante (stockage local) ; depuis une fiche, « Je sais quelque chose » ouvre `/deposer?lien=persons:andre`.
+  - D1 : le bouton « Raconter à voix haute » enregistre avec `MediaRecorder` (arrêt manuel, durée affichée) et ajoute le son au dépôt comme un fichier `audio/webm` ;
+  - D4 : sur `/personnes/andre`, chaque fait daté porte un lien « C'est faux ou incomplet ? » vers `/deposer?lien=events:<id>` ; le dépôt garde ce `lien`.
 - [ ] **Step 2: Run** `npx vitest run src/lib/server/depot` puis `npx playwright test tests/e2e/deposer.spec.ts` — FAIL.
 - [ ] **Step 3: Implement.** Aucune limite de taille par fichier (tus, morceaux de 8 Mo, reprise automatique) ; `BODY_SIZE_LIMIT=Infinity` pour adapter-node. Page `/deposer` pensée pour un aîné au téléphone : trois champs (nom, note, fichiers ou « Prendre une photo »), corps ≥ 18 px, une barre de progression par fichier, envoi qui continue si on change d'onglet. Jetons repris de `maquette/ui-tokens/`.
 - [ ] **Step 4: Run** — PASS. Puis `node scripts/inbox.mjs pull` contre le serveur de dev → le dépôt de test arrive dans `data/private/inbox/`.

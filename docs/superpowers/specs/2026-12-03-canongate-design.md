@@ -22,6 +22,15 @@ Succès : la famille s'en sert sans qu'Oscar l'y pousse ; le père ajoute des é
 
 Un bouton « Déposer » dans l'en-tête de chaque page : nom (retenu d'une visite à l'autre, il dit d'où vient la source), une note, des fichiers de toute taille (photos, scans, vidéos, sons), envoi qui reprend après une coupure. Tout arrive dans une boîte de réception ; rien n'entre dans l'archive tant que le CLI d'Oscar ne l'a pas traité depuis son ordinateur (téléchargement, lecture, transcription, propositions de faits, rattachement aux fiches, source = « dépôt de <nom>, <date> »).
 
+Récolte retenue par Oscar le 2026-12-03 (identifiants stables) — tout arrive dans la même boîte :
+- **D1 Souvenir à la voix** : bouton micro sur la page de dépôt ; le CLI transcrit et propose les faits. Étape 1.
+- **D4 C'est faux / je sais** : sur chaque fait d'une fiche, un lien qui ouvre le dépôt rattaché à ce fait. Étape 1.
+- **D2 Qui est sur la photo ?** : poser des prénoms sur les visages d'une photo déposée. Étape « Récolte ».
+- **D3 Question de la semaine** : le CLI tire une question des trous de l'archive, la famille répond en un geste. Étape « Récolte ».
+- **D5 Scanner un album** : mode rafale au téléphone, le CLI découpe, redresse et date chaque photo. Étape « Récolte ».
+- **D8 Objets de famille** : photo d'un objet + son histoire et qui l'a eu, rattaché aux fiches. Étape « Récolte ».
+Écartées : D6 lien perso par membre, D7 dépôt par WhatsApp ou mail.
+
 ## Propositions au-delà des exemples d'Oscar
 
 - **Ce qu'on ne sait pas** : chaque fiche affiche ses trous (« date de mariage inconnue », « aucune photo ») ; la page d'accueil liste les plus importants comme appels à témoignage pour la famille.
@@ -95,6 +104,7 @@ Choix du fond de carte, détail des composants, format exact du MCP, stratégie 
 0. Maquette statique cliquable avec données historiques sourcées (ce tour).
 1. Modèle de données, import GEDCOM, fiches personne et lieu en lecture.
 2. Arbre et carte-timeline sur les vraies données.
-3. Comptes, invitations, dépôt de documents, file de validation.
+3. Comptes, invitations, file de validation.
+3 bis. Récolte : D2, D3, D5, D8.
 4. Chat sur l'abonnement + journal et annulation.
 5. Récits, témoignage vocal, livre PDF, propositions bonus.
