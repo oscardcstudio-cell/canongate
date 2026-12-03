@@ -24,7 +24,9 @@ export const persons = pgTable('persons', {
 	portraitDocId: text('portrait_doc_id'),
 	notes: text('notes').notNull().default(''),
 	/** Clé de recherche normalisée (voir archive/search.ts), remplie par applyChange. */
-	searchKey: text('search_key').notNull().default('')
+	searchKey: text('search_key').notNull().default(''),
+	/** Identifiant dans le fichier GEDCOM d'origine (`@I1@`) ; sert à ne pas importer deux fois. */
+	externalId: text('external_id').unique()
 });
 
 export const unions = pgTable('unions', {
@@ -60,7 +62,9 @@ export const places = pgTable('places', {
 	historicNames: text('historic_names').array().notNull().default([]),
 	lat: real('lat'),
 	lng: real('lng'),
-	kind: text('kind').notNull().default('')
+	kind: text('kind').notNull().default(''),
+	/** Clé stable d'un lieu importé (nom normalisé) ; sert à ne pas le créer deux fois. */
+	externalId: text('external_id').unique()
 });
 
 export const events = pgTable('events', {
