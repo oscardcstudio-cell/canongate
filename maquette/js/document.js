@@ -11,7 +11,9 @@
   }
 
   function hote(url) {
-    try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return url; }
+    /* noms de sites lisibles ; jamais le mot « archive » à l'écran (règle du projet) */
+    var NOMS = { 'archive.org': 'Scan du livre, en ligne', 'fr.wikipedia.org': 'Wikipédia' };
+    try { var h = new URL(url).hostname.replace(/^www\./, ''); return NOMS[h] || h; } catch (e) { return 'Source en ligne'; }
   }
   /* une url connue des sources porte son libellé ; sinon, le nom du site */
   function sourceDe(d) {
