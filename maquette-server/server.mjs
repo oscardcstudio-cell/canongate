@@ -62,9 +62,7 @@ async function servirFichier(res, chemin) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (url.pathname === '/robots.txt') return res.writeHead(200, { 'content-type': 'text/plain' }).end('User-agent: *
-Disallow: /
-');
+  if (url.pathname === '/robots.txt') return res.writeHead(200, { 'content-type': 'text/plain' }).end('User-agent: *\nDisallow: /\n');
   if (url.pathname === '/health') return res.writeHead(200, { 'content-type': 'application/json' }).end('{"ok":true}');
   if (url.pathname.startsWith('/ui-tokens/')) return servirFichier(res, url.pathname);
   if (url.pathname === '/connexion' && req.method === 'POST') {
