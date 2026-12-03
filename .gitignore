@@ -11,3 +11,13 @@ uploads/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+.superpowers/
+
+# SvelteKit / Vite
+.output
+/.svelte-kit
+/build
+.DS_Store
+Thumbs.db
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
