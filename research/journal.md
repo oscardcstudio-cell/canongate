@@ -48,3 +48,17 @@ Piste
 Recherche vide
 
 - [FAIT NÉGATIF] archive.org, recherche de titres « mahul cartulaire carcassonne » : seul le tome 2 (1857, `bub_gb_5hhDAAAAcAAJ`) remonte ; le tome III, qui porte la généalogie citée par Chaix, n'est pas sur archive.org sous ces mots. Prochaine étape : Gallica et Google Books, par Oscar dans son navigateur.
+
+### Documents envoyés par Thibault : Mahul, tome III, et fichier maçonnique de la BnF
+
+Nouveau document, Découverte · Fichiers : data/private/documents/2026-12-04-jerphanion/ (photos et TRANSCRIPTION.md, non versionnés)
+
+- [FAIT, relu sur la photo] Mahul, *Cartulaire et archives des communes de l'ancien diocèse de Carcassonne*, t. III (réédition Lacour), pp. 192-203, « Canecaude (annexe de Villardonnel) » : généalogie de la « Maison de Canongettes, seigneurs de Canecaude », la source que Chaix cite. Vérifié sur l'image p. 196 :
+  - Gabriel-Melchior et Françoise de Belissens de Milhegrand ont dix enfants : Jean-Pierre-Hyacinthe (6 juillet 1726), Rose (7 juin 1728), André (VI), Pierre-Victor (21-27 août 1732), Louis-Jacob de Cumiès (garde du corps du roi, 1789), Anne (15 août 1734), Henri-Constans (1er août 1736, chanoine de Carcassonne), Jean-François (19 juillet 1740), Jeanne-Rose (13 juillet 1740 [sic]), Jeanne (5 février 1742).
+  - André, né à Villardonnel le 22 août 1730, épouse à Beauvais le 24 mars 1772 Reine-Alexandrine **Langlès** (Chaix : Langlois) ; contrat Petit et Gauchès, notaires à Beauvais ; « capitaine de cavalerie, ancien garde du corps du Roi, chevalier de l'ordre royal et militaire de Saint Louis ».
+  - Henri, mort en son château de Bongenoult le 29 juillet 1854, à 75 ans (donc né vers 1779).
+  - E. de Canongettes de Canecaude, capitaine d'artillerie, marié en 1860 à Mlle Dubois d'Enemont.
+- [FAIT, Mahul p. 194-201, transcription de l'agent] Vente de Canecaude, Villardonnel, Seriès et La Galiberne par André à Antoine Mahul le **6 février 1786** (Plauzolles, notaire à Carcassonne). Chaix dit 1785. Pierre II né en 1659 (épitaphe), mort le 12 septembre 1737.
+- [FAIT, photos des fiches] BnF, fichier maçonnique (FM2 18) : Jean-François de Canecaude, né à Carcassonne le 9-12-1741 (Mahul : 19 juillet 1740, écart à résoudre), gouverneur des pages de la Chambre du roi, garde du corps compagnie écossaise (27-3-1779), chevalier de Saint-Louis, loges « Les Trois Frères unis » et « L'Héroïsme ».
+
+> Pages à redemander : Mahul t. III pp. 164-191 (Villardonnel, Maison Mahul p. 181), p. 237 environ (Belissens), le volume qui couvre Cuxac-Cabardès ; les fiches BnF après la (6) ; la cote complète `btv1b…` ; les 11 autres pages de résultats Gallica « Canecaude » (192 résultats). Contexte historique à relever pour 1786 (vente quatre ans avant 1789) et 1779 (compagnie écossaise des gardes du corps).
