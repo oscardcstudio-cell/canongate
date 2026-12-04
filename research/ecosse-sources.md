@@ -88,3 +88,11 @@ Conclusion honnête : **je ne peux ni confirmer ni exclure** un patronyme Canong
 - **AD Hérault / Haute-Garonne** : matricules des universités de Montpellier et Toulouse (étudiants écossais, XVIe siècle).
 - **BnF / Archives nationales** : rôles de la Garde écossaise (BnF, fr. 8000-8001) ; lettres de naturalité du Languedoc.
 - **Généalogistes spécialisés** dans les familles écossaises en France (ex. Société généalogique d'Écosse, Scottish Genealogy Society), pour une expertise sur la forme Canongate.
+
+## Mise à jour du 4 décembre 2026
+
+- **[FAIT, relu sur l'image]** Deux dictionnaires de la noblesse, antérieurs à Chaix, donnent déjà l'origine écossaise et la manière d'arriver : Bachelin-Deflorenne, *État présent de la noblesse française*, 1886, p. 620 : « Venue en France à la suite des Stuart. N'a cessé depuis de servir dans les armées. » ; Mailhol, *Dictionnaire historique et héraldique de la noblesse française*, 1895, p. 680 : « Cette famille, originaire d'Ecosse, est venue en France à la suite des Stuart. » Extraits : `research/img/1886-bachelin-p620-canongetes.jpg`, `research/img/1895-mailhol-p680-canongetes.jpg`.
+- **[DÉDUCTION]** La famille est dans l'Aude dès 1618 : « à la suite des Stuart » renvoie donc au XVIe siècle (Auld Alliance, Garde écossaise, suite de Marie Stuart reine de France en 1558-1560, Stuart d'Aubigny), pas à l'exil de 1689.
+- **[FAIT NÉGATIF, OCR]** Rien sous le nom Canongate comme nom de personne avant 1650 dans Forbes-Leith, Francisque-Michel, registres du Canongate et d'Édimbourg, testaments 1514-1600, Privy Council 1569-1635 : rapport `research/agents/2026-12-04-canongate-imprimes.md`.
+- **Fonds à demander** (inventaire `research/agents/2026-12-04-inventaire-ecosse.md`) : Edinburgh City Archives SL150 (Canongate Burgh Court, 1569-1853) et SL141 (bourgeois, 1487-) ; kirk session du Canongate (ScotlandsPeople) ; registre du conseil du bourg 1561-1588 (Maitland Miscellany II).
+- La « compagnie écossaise » des gardes du corps où sert Jean-François en 1779 est le nom de la première compagnie du corps : une coïncidence parlante, pas une preuve.

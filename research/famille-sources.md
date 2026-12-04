@@ -104,3 +104,22 @@ Personnes nées après 1925 ou vivantes : **non relevées**. Un André de Canong
 8. **Papiers de famille** : acte de mariage, tableau, cachet armorié, livre de raison, photos de Bongenoult, récit oral sur l'Écosse, devise éventuelle. Sans devise trouvée, c'est la question à poser en premier.
 9. **Lieu-dit « Canongettes »** : cherché (cadastre, toponymie), rien trouvé en ligne ; à vérifier sur Géoportail/cadastre autour de Cuxac et de Canecaude.
 10. **Scénario du dossier** : pas d'exil, pas de ruine ni d'événement militaire documenté pour l'instant ; la matière narrative actuelle est l'ascension sociale puis la migration vers le nord.
+
+## Mise à jour du 4 décembre 2026 (Mahul t. III, BnF, imprimés 1801-1917)
+
+Détail, citations et liens : `research/journal.md` (entrées du 2026-12-04) et `research/agents/2026-12-04-*.md`. Ce qui corrige ou complète ce fichier :
+
+- **Mahul, Cartulaire de Carcassonne, t. III, pp. 192-203** (photos envoyées par Thibault, transcription dans `data/private/documents/2026-12-04-jerphanion/`) : c'est la généalogie que Chaix cite.
+  - Cuxac = **Cuxac-Cabardès** [FAIT]. En 1632, « Jean et Pierre de Canongettes, frères, de Cuxac » possèdent la Galiberne [FAIT].
+  - Jean, seigneur par adjudication le 23 janvier 1676, mort en 1718 [FAIT].
+  - Pierre II : **né en 1659** (épitaphe), mort le 12 septembre 1737 [FAIT] (remplace « 1650 » de Geneanet).
+  - Gabriel-Melchior : mort à Villardonnel le 4 octobre 1763 ; **dix enfants** (1726-1742), avec parrains et marraines [FAIT, p. 196, relu sur la photo].
+  - André : né le 22 août 1730 ; épouse le 24 mars 1772 **Reine-Alexandrine Langlès** (Chaix : Langlois) ; « ancien garde du corps du Roi » dès 1772 [FAIT].
+  - **Vente du 6 février 1786** (et non 1785) de Canecaude, Villardonnel, Seriès et la Galiberne par André à Antoine Mahul (Plauzolles, notaire) [FAIT]. Les Mahul sont parrains et témoins de la famille dès 1732.
+  - Henri : mort au château de Bongenoult le 29 juillet 1854, à 75 ans [FAIT].
+  - « E. de Canongettes de Canecaude », capitaine d'artillerie, marié en 1860 à Mlle Dubois d'Enemont [FAIT].
+  - Canecaude est cité en **1248** (et non 1218, erreur d'OCR) [FAIT].
+- **BnF, fichier maçonnique (FM2 18)** : Jean-François, garde du corps du roi (compagnie écossaise, 1779), gouverneur des pages de la Chambre, chevalier de Saint-Louis, à Versailles [FAIT]. Naissance : 9 décembre 1741 (fiche) contre 19 juillet 1740 (Mahul), à trancher par l'acte.
+- **Henri-Emmanuel** (le « E. » de Mahul) : officier d'artillerie (lieutenant 1841, Solférino 1859 [DÉDUCTION], mobiles de l'Oise 1870 [NON VÉRIFIÉ], lieutenant-colonel 1872) ; épouse Charlotte-Aimée-Cécile Dubois d'Ernemont ; leur fille Marie-Cécile (née le 7 février 1863) épouse à Beauvais le 28 juin 1883 Albert Aronio de Romblay [FAIT, *Généalogies lilloises* p. 212]. Fils d'Henri : [DÉDUCTION]. Père de Joseph (1872) : [DÉDUCTION].
+- **1789-1790** : Louis-Jacob « de Cumiès » (La Roque, assemblée de Carcassonne) ; « M. de Canecaude » au banquet des gardes du corps du 1er octobre 1789 (Chateaubriand) ; une demoiselle de Canecaude, femme de chambre de Madame Adélaïde, pensionnée (Archives parlementaires, 21 avril 1790) [FAIT].
+- **Pistes 1 et 9 ci-dessus** : Mahul t. III est trouvé (pp. 192-203) ; restent les pp. 164-191 (Villardonnel, maison Mahul p. 181).
