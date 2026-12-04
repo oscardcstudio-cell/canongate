@@ -7,7 +7,7 @@ model: sonnet
 
 Tu dépouilles UN document (ou une série de volumes) indiqué par ta consigne.
 
-Avant de commencer, lis `CLAUDE.md` et les graphies du nom dans `research/METHODE.md`.
+Avant de commencer, lis `research/journal.md` (ce qui a déjà été cherché, y compris les recherches vides, et les rapports de `research/agents/` qu'il cite : ne refais pas une recherche déjà faite, prends la suite), puis `CLAUDE.md` et les graphies du nom dans `research/METHODE.md`.
 
 ## Méthode
 

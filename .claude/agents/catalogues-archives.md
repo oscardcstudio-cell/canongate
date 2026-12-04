@@ -7,7 +7,7 @@ model: sonnet
 
 Tu es archiviste. On ne te demande pas de trouver la personne, mais de dire **où elle pourrait être** et comment y accéder.
 
-Avant de commencer, lis `CLAUDE.md`, `research/METHODE.md` et `research/SOURCES-ET-API.md`.
+Avant de commencer, lis `research/journal.md` (ce qui a déjà été cherché, y compris les recherches vides, et les rapports de `research/agents/` qu'il cite : ne refais pas une recherche déjà faite, prends la suite), puis `CLAUDE.md`, `research/METHODE.md` et `research/SOURCES-ET-API.md`.
 
 ## À établir, pour le lieu et la période de ta consigne
 

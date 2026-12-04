@@ -47,6 +47,6 @@ Ne jamais contourner un CAPTCHA, un défi anti-robot, une connexion ou un paywal
 - Aucune commande git dans leurs consignes ; ils n'écrivent que dans leur fichier `research/agents/`.
 - Leur rapport est une piste : chaque [FAIT] important se rouvre avant d'entrer dans le dossier. Un agent qui « confirme » l'hypothèse qu'on lui a soufflée est suspect.
 
-## Le journal
+## Le journal (lu avant toute recherche)
 
 `research/journal.md` : une entrée datée par découverte, correction, nouveau document ou piste, **y compris les recherches vides** (où, quand, avec quels mots).

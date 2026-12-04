@@ -62,3 +62,15 @@ Nouveau document, Découverte · Fichiers : data/private/documents/2026-12-04-je
 - [FAIT, photos des fiches] BnF, fichier maçonnique (FM2 18) : Jean-François de Canecaude, né à Carcassonne le 9-12-1741 (Mahul : 19 juillet 1740, écart à résoudre), gouverneur des pages de la Chambre du roi, garde du corps compagnie écossaise (27-3-1779), chevalier de Saint-Louis, loges « Les Trois Frères unis » et « L'Héroïsme ».
 
 > Pages à redemander : Mahul t. III pp. 164-191 (Villardonnel, Maison Mahul p. 181), p. 237 environ (Belissens), le volume qui couvre Cuxac-Cabardès ; les fiches BnF après la (6) ; la cote complète `btv1b…` ; les 11 autres pages de résultats Gallica « Canecaude » (192 résultats). Contexte historique à relever pour 1786 (vente quatre ans avant 1789) et 1779 (compagnie écossaise des gardes du corps).
+
+### Recherches du 2026-12-04 consignées (Écosse, France)
+
+Recherche vide, Piste · Fichiers : research/agents/2026-12-04-canongate-imprimes.md, 2026-12-04-inventaire-ecosse.md, 2026-12-04-inventaire-france.md
+
+- [FAIT NÉGATIF, OCR] « Canongate » (Cannongate, Cannongaite, Canongait, Cannogait) comme nom de personne avant 1650 : absent de Forbes-Leith (Garde écossaise, 2 vol.), Francisque-Michel 1862, registres de mariages du Canongate (parties M-R et suivantes), mariages et apprentis d'Édimbourg, testaments d'Édimbourg 1514-1600, Maitland Club 1840, Register of the Privy Council 1569-1619 et 1627-1635, cartulaire de Holyrood. Partout un nom de lieu. Faux positif : « James Canongate Adamsoun » (Privy Council IX, p. 443) = manchette marginale.
+- [FAIT] Fonds écossais à demander : Edinburgh City Archives SL150 (Canongate Burgh Court, 1569-1853) et SL141 (bourgeois, 1487-) ; kirk session du Canongate (ScotlandsPeople, lacune 1567-1613). Registre du conseil du bourg 1561-1588 : Maitland Miscellany II (`miscellanyofmait02mait`), non encore relu.
+- [FAIT, relu sur l'image] La Roque, *Catalogue des gentilshommes* (1789) : « Louis de Canecaude de Cumies, ancien garde du corps du roi, demeurant à Carcassonne » ; « De Canecaude (Canongète), Sgr de Bongenoult ». Archives parlementaires, 21 avril 1790, p. 402 : « Canongètes de Canecaude (Dlle La Mort) », femme de chambre de Madame Adélaïde, pension de 4 000 livres (place dans l'arbre : [DÉDUCTION] à faire). Procédure du Châtelet (5-6 octobre 1789) : « le sieur de Canecaude » au repas des gardes du corps.
+- [FAIT] Médiathèque de Carcassonne, fonds Mahul : manuscrits n° 218 (Reconnoissances de Canecaude, 1779) et n° 212 (Lieve de Villardonnel, 1680).
+- [FAIT NÉGATIF, OCR] Mazas (ordre de Saint-Louis, t. 3) ; cotes en ligne des pages de la Chambre, de Royal-Roussillon cavalerie, des notaires de Beauvais : rien.
+
+> Restent à faire, sans refaire ce qui précède : Maitland II relu sur l'image ; Registrum Magni Sigilli ; Privy Council vol. I et XII-XIV ; testaments d'Édimbourg 1601-1700 (Colt à Zuitt) ; AD Oise (licence du portail à accepter par Oscar) ; AD Aude, Gallica, Léonore, FranceArchives dans le navigateur d'Oscar.

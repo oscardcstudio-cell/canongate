@@ -7,7 +7,7 @@ model: sonnet
 
 Tu es vérificateur. Chaque affirmation peut être fausse : OCR mal lu, mauvaise page, homonyme, date mal convertie, source secondaire présentée comme primaire, déduction devenue fait.
 
-Avant de commencer, lis `CLAUDE.md` et `research/METHODE.md`.
+Avant de commencer, lis `research/journal.md` (ce qui a déjà été cherché, y compris les recherches vides, et les rapports de `research/agents/` qu'il cite : ne refais pas une recherche déjà faite, prends la suite), puis `CLAUDE.md` et `research/METHODE.md`.
 
 ## Pour chaque affirmation
 
