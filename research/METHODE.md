@@ -20,7 +20,7 @@ Une déduction ne devient jamais un fait par répétition. Une déduction fausse
 2. **Inventaire des sources** : quelles archives couvrent ce lieu à cette époque, ce qui est numérisé, détruit, bloqué. Agent `catalogues-archives`.
 3. **Recherche en parallèle**, un agent `chercheur-sources` par famille de sources (registres, notaires, imprimés anciens, armée, presse), chacun dans son fichier `research/agents/AAAA-MM-JJ-<sujet>.md`.
 4. **Vérification** sur l'image de la page : agent `verificateur`, puis relecture par l'agent principal avant d'écrire dans `research/` ou sur le site.
-5. **Écriture** : fichier de recherche du sujet, entrée dans `research/journal.md`, puis le site (passe par `applyChange` ou la démo, jamais une donnée de vivant dans le repo).
+5. **Écriture** : chaque fait daté porte aussi son contexte historique sourcé (ce qui se passe à la même date : règne, guerre, révolution, événement local), pour situer le moment plus tard dans le récit. Fichier de recherche du sujet, entrée dans `research/journal.md`, puis le site (passe par `applyChange` ou la démo, jamais une donnée de vivant dans le repo).
 6. **Demandes** : ce qui n'est pas en ligne → demande de copie (`research/modeles/demande-de-copie.md`), rédigée par Claude, envoyée par Oscar.
 7. **Approfondir** : quand une vague semble finie, une seconde cherche ailleurs (autres graphies, autres types de sources, sources citées en note, témoins, parrains, alliés).
 

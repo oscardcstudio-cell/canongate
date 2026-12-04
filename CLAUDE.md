@@ -17,7 +17,8 @@ Le site de la famille de Canongettes de Canecaude (Canongate à Édimbourg avant
 - **L'arbre va jusqu'à aujourd'hui** : tous les Canecaude, vivants compris (Oscar, son père, ses cousins), avec toutes leurs infos sur le site ; leurs données vivent en base, jamais dans le repo public.
 - **Rien d'inventé dans l'histoire de la famille** : chaque fait porte sa source (document déposé, témoignage daté, URL) ; une déduction est marquée comme telle.
 - **Design = `packages/ui-tokens`** : la maquette en porte une copie dans `maquette/ui-tokens/` (copie permise pour une page publiée hors du meta) ; ce qui manque aux jetons va dans `tokens-canongate.css`, jamais en dur. Statuts des faits par la forme, jamais par la couleur.
-- **Récits = sélection** : on ne raconte que les moments qui ont un enjeu (rupture, choix, perte, déplacement, trace matérielle). Le reste vit dans les fiches.
+- **Collecter d'abord, raconter ensuite** (`#collecter-avant-raconter`) : tant que la collecte des documents de la famille n'est pas faite (archives, imprimés, documents reçus, arbre jusqu'à aujourd'hui), on ne touche ni aux récits ni à leurs textes ; tout ce qui est trouvé va dans `research/` (ou `data/private/` pour les documents reçus et les vivants).
+- **Récits = sélection, dans leur contexte historique** (`#contexte-historique`) : on ne raconte que les moments qui ont un enjeu (rupture, choix, perte, déplacement, trace matérielle), et chaque moment de la famille se montre avec ce qui se passe autour à la même date (règne, guerre, révolution, événement local), pour que le lecteur se repère. La collecte note donc aussi ce contexte, sourcé. Le reste vit dans les fiches.
 
 ## Recherche
 
