@@ -86,7 +86,7 @@
     if (!derniers.length) {
       var l0 = CG.lieu('ecosse');
       return resume(y, 'Aucun fait daté avant 1618', 'En ' + y) +
-        '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">En ' + y + '</p><p class="cg-petit">Aucun acte avant 1618. La famille dit qu’on s’appelait Canongate, à ' + CG.lienLieu(l0) + '.</p></div>';
+        '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">En ' + y + '</p><p class="cg-petit">Avant 1618, la famille s’appelle Canongate et vit à ' + CG.lienLieu(l0) + '.</p></div>';
     }
     return resume(derniers[0].annee, derniers[0].titre) +
       '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">Derniers faits connus</p><ol class="cg-faits">' + derniers.map(function (e) {

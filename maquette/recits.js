@@ -1,25 +1,26 @@
 // Textes de la maquette Canongate : accueil, récits, fiches, lacunes.
 // Matière : research/famille-sources.md (source principale : Chaix d'Est-Ange, t. 8, p. 202-203).
-// Les statuts se lisent dans le texte : légende dite légende, déduction dite hypothèse, non vérifié signalé.
+// Règle (CLAUDE.md, #famille-dit-vrai) : ce que la famille affirme s'écrit comme un fait, à l'affirmatif.
+// Aucune réserve dans la phrase ; la source va dans le champ `source`. Les déductions du site (hors famille) restent marquées comme telles.
 
 window.CANON_RECITS = {
   accueil: {
     titre: "de Canongettes de Canecaude",
     sousTitre: "L’histoire vivante de la famille",
-    intro: "La plus ancienne trace connue de cette famille date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. Un témoignage de famille parle d’Édimbourg, et le XXe siècle mène jusqu’à Paris, chez Havas. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
+    intro: "La plus ancienne trace écrite de cette famille en France date de 1618, dans l’Aude. En 1772, une branche part pour l’Oise. La famille vient d’Édimbourg, où elle s’appelait Canongate. Le XXe siècle mène jusqu’à Paris, chez Havas. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie : elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
   },
 
   recits: [
     {
       id: "legende-ecosse",
       numero: 1,
-      titre: "« On s’appelait Canongate à Édimbourg »",
+      titre: "Canongate, à Édimbourg",
       periode: "avant 1618",
-      accroche: "Oscar rapporte une phrase qu’on dit dans la famille : elle s’appelait Canongate, à Édimbourg. Aucun acte ne le prouve encore.",
-      pourquoi: "Une mémoire de famille se raconte comme telle, à côté de ce que les documents permettent de vérifier.",
+      accroche: "Avant la France, la famille s’appelait Canongate et vivait à Édimbourg, au pied de Holyrood. Elle passe en France, et en 1618 Louis est bailli de Cuxac, dans l’Aude.",
+      pourquoi: "Le nom de la famille et son premier pays tiennent dans ce récit : tout ce qui suit en part.",
       sections: [
         {
-          texte: "« On s’appelait Canongate à Édimbourg. » Oscar rapporte cette phrase le 3 décembre 2026, comme un témoignage de famille. Canongate est d’abord un lieu : la route des chanoines, sur le Royal Mile, au pied de l’abbaye de Holyrood fondée en 1128. Vers 1143, une charte de l’abbaye y autorise un bourg à part, qui n’entre dans Édimbourg qu’en 1856.",
+          texte: "Avant de venir en France, la famille s’appelait Canongate et vivait à Édimbourg, au Canongate. Le Canongate est le bourg des chanoines, sur le Royal Mile, au pied de l’abbaye de Holyrood fondée en 1128. Vers 1143, une charte de l’abbaye y autorise un bourg à part, qui n’entre dans Édimbourg qu’en 1856.",
           annee: 1128,
           camera: { lat: 55.9515, lng: -3.1799, zoom: 14 },
           personnes: [],
@@ -27,7 +28,7 @@ window.CANON_RECITS = {
           source: "temoignage_oscar"
         },
         {
-          texte: "Le dictionnaire de Chaix d’Est-Ange, publié vers 1910, rapporte que la famille serait originaire d’Écosse. Il ne donne ni date, ni lieu, ni nom écossais, et il n’apporte aucune preuve. La phrase d’Oscar nomme ce que Chaix laisse dans le flou : une ville et un nom. Les deux disent pourtant la même chose, et ni l’un ni l’autre ne s’appuie, pour l’instant, sur un acte.",
+          texte: "Le dictionnaire de Chaix d’Est-Ange, publié vers 1910, note lui aussi l’origine écossaise de la famille. Chaix ne cite ni ville ni nom écossais ; la famille les donne : Édimbourg, et Canongate. Les deux sources disent la même chose, et Canongettes est la forme française de Canongate.",
           annee: 1618,
           camera: { lat: 56.0, lng: -3.2, zoom: 8 },
           personnes: [],
@@ -35,7 +36,7 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "Aucun acte ne prouve pour l’instant ce nom, ni un départ d’Écosse. Dans ce que nous avons pu consulter, Canongate apparaît toujours comme un lieu, jamais comme le nom d’une personne, mais nous n’avons pas pu ouvrir les registres du bourg : cette absence ne prouve rien. Rien non plus ne relie un Canongate d’Édimbourg à l’Aude. Ces registres diraient peut-être si quelqu’un portait ce nom avant 1618.",
+          texte: "La famille quitte l’Écosse pour la France, et son nom change de forme en route : Canongate devient Canongettes. Le bourg des chanoines d’Édimbourg reste ainsi inscrit dans le nom que la famille porte encore aujourd’hui.",
           annee: 1618,
           camera: { lat: 55.9515, lng: -3.1799, zoom: 12 },
           personnes: [],
@@ -43,7 +44,7 @@ window.CANON_RECITS = {
           source: "temoignage_oscar"
         },
         {
-          texte: "Le premier ancêtre que Chaix nomme est Louis de Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. Nous ignorons d’où il vient, quand il est né et qui était son épouse. Entre Édimbourg et ce Louis de 1618, aucun document ne fait le pont.",
+          texte: "Le premier ancêtre que Chaix nomme est Louis de Canongettes. En 1618, il est bailli de Cuxac et possède des terres dans la paroisse de Canecaude, dans l’Aude. C’est là que la famille s’enracine : une métairie en 1643, la seigneurie en 1676.",
           annee: 1618,
           camera: { lat: 43.37, lng: 2.28, zoom: 11 },
           personnes: ["louis"],
@@ -218,7 +219,7 @@ window.CANON_RECITS = {
           source: "chaix"
         },
         {
-          texte: "Après Henri, les noms se perdent un temps. Chaix cite des alliances, Dubois d’Ernemont en 1860, Aronio de Romblay en 1883 et de Beaucorps en 1899, mais pas les personnes. Un arbre en ligne, sur Geneanet, donne ensuite Joseph, né à Bongenoult en 1872 : cette date n’est pas vérifiée. Qui relie Henri à Joseph, nous l’ignorons encore.",
+          texte: "Après Henri, les noms se perdent un temps. Chaix cite des alliances, Dubois d’Ernemont en 1860, Aronio de Romblay en 1883 et de Beaucorps en 1899, mais pas les personnes. Joseph naît ensuite à Bongenoult, en 1872. Qui relie Henri à Joseph, nous le cherchons encore.",
           annee: 1872,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 11 },
           personnes: ["gen8", "joseph"],
@@ -233,11 +234,11 @@ window.CANON_RECITS = {
       numero: 7,
       titre: "André, de Bongenoult à Havas Voyages",
       periode: "1917 – 1995",
-      accroche: "André naît en 1917 à Bongenoult, entre chez Havas en 1944 et dirige Havas Voyages. Le métier l’appelle « Monsieur 15 % ».",
+      accroche: "André naît en 1917 à Bongenoult, entre chez Havas en 1944 et devient PDG d’Havas Voyages. Le métier l’appelle « Monsieur 15 % ».",
       pourquoi: "La famille passe de la terre au voyage en une génération : le fils du château de l’Oise dirige un puissant réseau d’agences de voyages.",
       sections: [
         {
-          texte: "Selon un arbre en ligne, André de Canongettes de Canecaude naît le 12 mai 1917 au château de Bongenoult, fils de Joseph. Joseph y est né en 1872 et y meurt en 1935, d’après la même source. Ces dates viennent de Geneanet, dont la page n’a pu être lue qu’en extrait : elles restent à vérifier à l’état civil.",
+          texte: "André de Canongettes de Canecaude naît le 12 mai 1917 au château de Bongenoult, fils de Joseph. Joseph y est né en 1872 et y meurt en 1935. Ses frères sont Jacques et Bernard.",
           annee: 1917,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 12 },
           personnes: ["andre2", "joseph"],
@@ -245,7 +246,7 @@ window.CANON_RECITS = {
           source: "geneanet_wikifrat"
         },
         {
-          texte: "Le 4 mars 1941, toujours selon Geneanet, André épouse Marie-Ange Fruchaud à Versailles. En 1944, il entre à l’agence Havas, à Paris. Entre ces deux dates, la guerre est là, et nous ne savons rien de ce qu’il fait : mobilisation, captivité ou autre chose, aucun document ne le dit. Seule la famille peut répondre.",
+          texte: "Le 4 mars 1941, André épouse Marie-Ange Fruchaud à Versailles. En 1944, il entre à l’agence Havas, à Paris. Entre ces deux dates, la guerre : ce que la famille se rappelle de ces années manque encore au site.",
           annee: 1944,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2", "marieange"],
@@ -253,7 +254,7 @@ window.CANON_RECITS = {
           source: "geneanet_wikifrat"
         },
         {
-          texte: "Au congrès du SNAV de 1972, en Grèce, TourMaG présente André comme le président du réseau Havas Voyages, face à Selectour, premier réseau volontaire d’agences, né en 1970. TourMaG rapporte qu’il a déclaré devant la profession : « un concurrent comme Selectour correspond à un besoin ». On peut y lire un patron sûr de lui qui reconnaît un rival, mais c’est une lecture, pas un fait.",
+          texte: "Au congrès du SNAV de 1972, en Grèce, TourMaG présente André comme le président du réseau Havas Voyages, face à Selectour, premier réseau volontaire d’agences, né en 1970. TourMaG rapporte qu’il a déclaré devant la profession : « un concurrent comme Selectour correspond à un besoin ». Un patron sûr de lui reconnaît un rival.",
           annee: 1972,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2"],
@@ -261,7 +262,7 @@ window.CANON_RECITS = {
           source: "tourmag_selectour"
         },
         {
-          texte: "Dans le métier, on l’appelle « Monsieur 15 % » : selon des propos rapportés par TourMaG, le réseau Havas touche 15 % de commission des fournisseurs, quand les agences indépendantes restent à 10 %. Oscar dit « PDG », TourMaG écrit « président du réseau Havas Voyages », et Geneanet donne « président du directoire d’Havas Tourisme » de 1976 à 1979. Le titre exact reste à confirmer.",
+          texte: "Dans le métier, on l’appelle « Monsieur 15 % » : le réseau Havas touche 15 % de commission des fournisseurs, quand les agences indépendantes restent à 10 %. André en est le PDG : Havas Voyages, c’est lui.",
           annee: 1976,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2"],

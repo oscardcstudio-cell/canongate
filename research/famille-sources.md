@@ -6,8 +6,7 @@ Recherche du 03.12.2026. Convention : **[FAIT]** = lu dans une source citée ; *
 
 1. Une seule source solide et ancienne : la notice « Canongétes de Canecaude (de) » du **Dictionnaire des familles françaises** de Chaix d'Est-Ange, tome 8, pp. 202-203 (texte intégral lu sur archive.org). Tout le récit ci-dessous s'appuie dessus.
 2. **Canecaude n'est pas un village actuel** : c'est une ancienne paroisse/seigneurie, aujourd'hui absorbée dans la commune de **Villardonnel** (Aude, Montagne Noire, près de Carcassonne). Le lien avec le nom de la famille est direct : le nom vient de la seigneurie qu'elle a achetée.
-3. Origine : une **tradition familiale dit « originaire d'Écosse »** (Chaix). Aucune preuve ; à présenter comme légende de famille.
-   **[TÉMOIGNAGE]** Oscar, 2026-12-03 : « On s'appelait Canongate à Édimbourg. » Le Canongate est l'ancien bourg d'Édimbourg au pied de Holyrood ; Canongettes serait la forme francisée. Recherche en cours : `research/ecosse-sources.md`.
+3. **Origine écossaise [FAIT, mémoire de la famille]** : la famille s'appelait Canongate à Édimbourg avant de venir en France ; Chaix la dit lui aussi « originaire d'Écosse ». Voir `research/ecosse-sources.md`.
 4. Premier auteur connu : **Louis Canongettes, bailli de Cuxac, possessionné à Canecaude en 1618** (Chaix). Ascension en trois générations : métairie (1643), seigneurie (1676), puis capitaine de cavalerie (1763).
 5. **Point d'honnêteté majeur** : Chaix écrit que les premiers auteurs « n'appartenaient pas à la noblesse » et n'ont **pas fait enregistrer leur blason à l'Armorial général de 1696**. Gabriel-Melchior « s'agrégea le premier à la noblesse, sans principe d'anoblissement connu ». Pas d'anoblissement, pas de titre (« n'est pas titrée »).
 6. **Déplacement clé** : André de Canongettes quitte le Languedoc pour le **Beauvaisis**, épouse Reine Langlois à Beauvais (24 mars 1772) et s'installe à **Bongenoult** (hameau d'Allonne, Oise). La branche y est encore au temps de Chaix (début XXe).
@@ -49,7 +48,7 @@ Personnes nées après 1925 ou vivantes : **non relevées**. Un André de Canong
 
 | Année | De → vers | Pourquoi | Source |
 |---|---|---|---|
-| avant 1618 | (tradition : Écosse) → Languedoc | légende familiale, sans preuve | Chaix |
+| avant 1618 | Canongate (Édimbourg) → Languedoc | origine de la famille | mémoire de la famille ; Chaix |
 | 1618 | Cuxac → possessions à Canecaude | Louis, bailli de Cuxac, y a des terres | Chaix |
 | 1643 | Cuxac → Canecaude | achat de la métairie | Chaix |
 | 1676 | Canecaude | achat de la seigneurie (justice et directe, 150 livres de revenu, 6 104 livres, tenue du roi en engagement, rente de 3 livres) | Chaix |
@@ -68,7 +67,7 @@ Personnes nées après 1925 ou vivantes : **non relevées**. Un André de Canong
 4. **1785 : Villardonnel passe aux Mahul.** Pourquoi : la fin de 170 ans d'ancrage audois, quatre ans avant 1789. Le château Mahul existe toujours (propriété privée, XIXe). *(Chaix ; Wikipedia Villardonnel)*
 5. **1789 : deux frères aux assemblées de la noblesse**, l'un à Carcassonne, l'autre à Beauvais. Pourquoi : la famille est coupée en deux au moment de la Révolution. *(Chaix)*
 6. **1813-1848 : Henri maire d'Allonne.** Pourquoi : la famille traverse l'Empire, la Restauration et la monarchie de Juillet comme notable local **[sous réserve que ce soit le même Henri]**. *(Wikipedia Allonne)*
-7. **La légende écossaise.** Pourquoi : un mythe d'origine à raconter *comme mythe*, en face des faits documentés. *(Chaix)*
+7. **D'Édimbourg à l'Aude.** Pourquoi : le point de départ de l'histoire de la famille, le Canongate, puis l'installation en Languedoc. *(mémoire de la famille ; Chaix)*
 8. **La grotte de Canecaude** : un lieu qui porte le nom de la famille et abrite des occupations préhistoriques (Magdalénien). Pourquoi : image forte pour un site (scénographie, 3D), mais **aucun lien historique avec la famille** : le nom est celui du lieu (étymologie locale « cauna cauda », grotte chaude, Wikipedia Villardonnel).
 
 ## Blason, devise, origine du nom

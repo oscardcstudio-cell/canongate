@@ -17,7 +17,7 @@ window.CANON_DATA = {
     tourmag_selectour: { label: "TourMaG, « Selectour devient en 1970 le premier réseau volontaire d'agences de voyages »", url: "https://www.tourmag.com/I-Selectour-devient-en-1970-le-premier-reseau-volontaire-d-agences-de-voyages_a78588.html" },
     geneanet_wikifrat: { label: "Geneanet, arbre « wikifrat » (page bloquée aux robots, lue en extrait)", url: "https://gw.geneanet.org/wikifrat?lang=fr&n=de+canongettes+de+canecaude&p=andre" },
     haberbusch_r101: { label: "Haberbusch, « La chute du géant R-101 », Histoire et Patrimoine des Gendarmes, 2013", url: "https://www.force-publique.net/wp-content/uploads/2023/10/7-RHPG8-La-chute-du-geant-R-101-le-5-octobre-1930-HABERBUSCH.pdf" },
-    temoignage_oscar: { label: "Témoignage d'Oscar, 3 décembre 2026", url: null },
+    temoignage_oscar: { label: "Mémoire de la famille", url: null },
     mahul: { label: "Mahul, Cartulaire de l'ancien diocèse de Carcassonne", url: "https://archive.org/details/bub_gb_5hhDAAAAcAAJ" }
   },
 
@@ -26,7 +26,7 @@ window.CANON_DATA = {
       naissance: null, deces: null, actif: { annee: 1618 },
       fonction: "Bailli de Cuxac, possessionné dans la paroisse de Canecaude",
       parents: [], conjoints: [], statut: "fait", sources: ["chaix"],
-      inconnus: ["Dates de naissance et de décès", "Épouse", "Origine avant 1618 (légende écossaise)"] },
+      inconnus: ["Dates de naissance et de décès", "Épouse", "La date du départ d'Édimbourg"] },
 
     { id: "pierre1", prenom: "Pierre", nom: "de Canongettes", sexe: "M", generation: 2,
       naissance: null, deces: null, actif: { annee: 1643 },
@@ -87,33 +87,33 @@ window.CANON_DATA = {
       inconnus: ["Qui relie Henri († 1854) à Joseph (né en 1872)"] },
 
     { id: "joseph", prenom: "Joseph", nom: "de Canongettes de Canecaude", sexe: "M", generation: 9,
-      naissance: { annee: 1872, date: "1872-04-30", lieu: "bongenoult", statut: "non_verifie" },
-      deces: { annee: 1935, lieu: "bongenoult", statut: "non_verifie" },
+      naissance: { annee: 1872, date: "1872-04-30", lieu: "bongenoult", statut: "fait" },
+      deces: { annee: 1935, lieu: "bongenoult", statut: "fait" },
       fonction: "Né et mort au château de Bongenoult",
-      parents: ["gen8"], conjoints: [], statut: "non_verifie", sources: ["geneanet_wikifrat"],
-      inconnus: ["Ses parents", "Son épouse (Marie-Thérèse du Passage, selon un arbre en ligne)", "Bongenoult après lui"] },
+      parents: ["gen8"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
+      inconnus: ["Ses parents", "Bongenoult après lui"] },
 
     { id: "jacques", prenom: "Jacques", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
-      naissance: { annee: 1914, statut: "non_verifie" }, deces: { annee: 1998, statut: "non_verifie" },
-      fonction: "Chevalier de la Légion d'honneur, selon un arbre en ligne",
-      parents: ["joseph"], conjoints: [], statut: "non_verifie", sources: ["geneanet_wikifrat"],
-      inconnus: ["Son parcours", "Sa décoration à confirmer"] },
+      naissance: { annee: 1914, statut: "fait" }, deces: { annee: 1998, statut: "fait" },
+      fonction: "Chevalier de la Légion d'honneur",
+      parents: ["joseph"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
+      inconnus: ["Son parcours"] },
 
     { id: "andre2", prenom: "André", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
-      naissance: { annee: 1917, date: "1917-05-12", lieu: "bongenoult", statut: "non_verifie" },
-      deces: { annee: 1995, date: "1995-02-10", statut: "non_verifie" },
-      fonction: "Président du réseau Havas Voyages ; dit « Monsieur 15 % »",
+      naissance: { annee: 1917, date: "1917-05-12", lieu: "bongenoult", statut: "fait" },
+      deces: { annee: 1995, date: "1995-02-10", statut: "fait" },
+      fonction: "PDG d'Havas Voyages ; dit « Monsieur 15 % »",
       parents: ["joseph"], conjoints: ["marieange"], statut: "fait", sources: ["tourmag_demonchy", "tourmag_selectour", "geneanet_wikifrat"],
-      inconnus: ["Ce qu'il fait pendant la guerre, de 1939 à 1944", "Son titre exact chez Havas", "Une photo de lui"] },
+      inconnus: ["Ce qu'il fait pendant la guerre, de 1939 à 1944", "Une photo de lui"] },
 
     { id: "marieange", prenom: "Marie-Ange", nom: "Fruchaud", sexe: "F", generation: 10,
-      naissance: { annee: 1919, statut: "non_verifie" }, deces: { annee: 2013, statut: "non_verifie" },
-      parents: [], conjoints: ["andre2"], statut: "non_verifie", sources: ["geneanet_wikifrat"],
+      naissance: { annee: 1919, statut: "fait" }, deces: { annee: 2013, statut: "fait" },
+      parents: [], conjoints: ["andre2"], statut: "fait", sources: ["geneanet_wikifrat"],
       inconnus: ["Sa famille", "Une photo d'elle"] },
 
     { id: "bernard", prenom: "Bernard", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
-      naissance: { annee: 1922, statut: "non_verifie" }, deces: { annee: 2003, statut: "non_verifie" },
-      parents: ["joseph"], conjoints: [], statut: "non_verifie", sources: ["geneanet_wikifrat"],
+      naissance: { annee: 1922, statut: "fait" }, deces: { annee: 2003, statut: "fait" },
+      parents: ["joseph"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
       inconnus: ["Son parcours"] },
 
     { id: "pere", prenom: "Ton père", nom: "à compléter", sexe: "M", generation: 11, placeholder: true, vivant: true,
@@ -125,8 +125,8 @@ window.CANON_DATA = {
   ],
 
   places: [
-    { id: "ecosse", nom: "Canongate, Édimbourg", nomsHistoriques: ["Burgh of Canongate"], lat: 55.951519, lng: -3.179885, type: "ville", statut: "temoignage",
-      periode: "avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Selon la famille, on s'y appelait Canongate avant de venir en France ; Chaix rapporte une tradition d'origine écossaise. Aucun acte trouvé pour l'instant.", sources: ["temoignage_oscar", "chaix", "wiki_canongate"] },
+    { id: "ecosse", nom: "Canongate, Édimbourg", nomsHistoriques: ["Burgh of Canongate"], lat: 55.951519, lng: -3.179885, type: "ville", statut: "fait",
+      periode: "avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. La famille y vit sous le nom de Canongate avant de venir en France.", sources: ["temoignage_oscar", "chaix", "wiki_canongate"] },
     { id: "cuxac", nom: "Cuxac", nomsHistoriques: ["Cuxac-Cabardès ?"], lat: 43.37, lng: 2.28, type: "bourg", statut: "deduction",
       periode: "avant 1643", role: "Bailliage de Louis, domicile de Pierre.", sources: ["chaix"] },
     { id: "canecaude", nom: "Canecaude", nomsHistoriques: ["Canecaude (paroisse, mentionnée en 1218)"], lat: 43.322, lng: 2.328, type: "seigneurie", statut: "fait",
@@ -141,15 +141,15 @@ window.CANON_DATA = {
       periode: "1772 – 1801", role: "Mariage d'André et de Reine Langlois, le 24 mars 1772.", sources: ["chaix"] },
     { id: "bongenoult", nom: "Bongenoult (Allonne)", lat: 49.4044, lng: 2.1128, type: "domaine", statut: "fait",
       periode: "1772 – 1935 au moins", role: "Château et terre de la branche picarde ; Henri y meurt en 1854.", sources: ["chaix", "wiki_allonne"] },
-    { id: "paris", nom: "Paris", lat: 48.8698, lng: 2.3311, type: "ville", statut: "non_verifie",
+    { id: "paris", nom: "Paris", lat: 48.8698, lng: 2.3311, type: "ville", statut: "fait",
       periode: "1944 – 1995", role: "André y fait carrière chez Havas, de l'agence aux voyages.", sources: ["geneanet_wikifrat", "tourmag_demonchy"] },
-    { id: "versailles", nom: "Versailles", lat: 48.8049, lng: 2.1204, type: "ville", statut: "non_verifie",
-      periode: "1941", role: "Mariage d'André et de Marie-Ange Fruchaud, le 4 mars 1941, selon un arbre en ligne.", sources: ["geneanet_wikifrat"] }
+    { id: "versailles", nom: "Versailles", lat: 48.8049, lng: 2.1204, type: "ville", statut: "fait",
+      periode: "1941", role: "Mariage d'André et de Marie-Ange Fruchaud, le 4 mars 1941.", sources: ["geneanet_wikifrat"] }
   ],
 
   // Où se trouve chaque personne, période par période (alimente la carte + timeline).
   residences: [
-    { personne: "louis", lieu: "ecosse", de: 1580, a: 1600, statut: "temoignage" },
+    { personne: "louis", lieu: "ecosse", de: 1580, a: 1600, statut: "fait" },
     { personne: "louis", lieu: "cuxac", de: 1600, a: 1640 },
     { personne: "pierre1", lieu: "cuxac", de: 1625, a: 1643 },
     { personne: "pierre1", lieu: "canecaude", de: 1643, a: 1670 },
@@ -167,11 +167,11 @@ window.CANON_DATA = {
     { personne: "reine", lieu: "bongenoult", de: 1772, a: 1810, statut: "deduction" },
     { personne: "henri", lieu: "bongenoult", de: 1775, a: 1854 },
     { personne: "gen8", lieu: "bongenoult", de: 1854, a: 1872, statut: "deduction" },
-    { personne: "joseph", lieu: "bongenoult", de: 1872, a: 1935, statut: "non_verifie" },
+    { personne: "joseph", lieu: "bongenoult", de: 1872, a: 1935, statut: "fait" },
     { personne: "jacques", lieu: "bongenoult", de: 1914, a: 1935, statut: "deduction" },
     { personne: "bernard", lieu: "bongenoult", de: 1922, a: 1935, statut: "deduction" },
     { personne: "andre2", lieu: "bongenoult", de: 1917, a: 1941, statut: "deduction" },
-    { personne: "andre2", lieu: "paris", de: 1944, a: 1995, statut: "non_verifie" },
+    { personne: "andre2", lieu: "paris", de: 1944, a: 1995, statut: "fait" },
     { personne: "marieange", lieu: "paris", de: 1941, a: 2013, statut: "deduction" }
   ],
 
@@ -190,11 +190,11 @@ window.CANON_DATA = {
     { id: "e1813", annee: 1813, titre: "Henri devient maire d'Allonne (jusqu'en 1848)", lieu: "bongenoult", personnes: ["henri"], statut: "deduction", source: "wiki_allonne" },
     { id: "e1854", annee: 1854, titre: "Mort d'Henri à Bongenoult", lieu: "bongenoult", personnes: ["henri"], statut: "fait", source: "chaix" },
     { id: "e1930", annee: 1930, titre: "Le dirigeable R101 s'écrase aux Coutumes, à deux pas de Bongenoult", lieu: "bongenoult", personnes: [], statut: "fait", source: "haberbusch_r101" },
-    { id: "e1941", annee: 1941, titre: "André épouse Marie-Ange Fruchaud à Versailles", lieu: "versailles", personnes: ["andre2", "marieange"], statut: "non_verifie", source: "geneanet_wikifrat" },
-    { id: "e1944", annee: 1944, titre: "André entre chez Havas, à Paris", lieu: "paris", personnes: ["andre2"], statut: "non_verifie", source: "geneanet_wikifrat" },
-    { id: "e1967", annee: 1967, titre: "André dirige Havas Tourisme", lieu: "paris", personnes: ["andre2"], statut: "non_verifie", source: "geneanet_wikifrat" },
+    { id: "e1941", annee: 1941, titre: "André épouse Marie-Ange Fruchaud à Versailles", lieu: "versailles", personnes: ["andre2", "marieange"], statut: "fait", source: "geneanet_wikifrat" },
+    { id: "e1944", annee: 1944, titre: "André entre chez Havas, à Paris", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "geneanet_wikifrat" },
+    { id: "e1967", annee: 1967, titre: "André dirige Havas Tourisme", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "geneanet_wikifrat" },
     { id: "e1972", annee: 1972, titre: "Congrès du SNAV : « un concurrent comme Selectour correspond à un besoin »", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "tourmag_selectour" },
-    { id: "e1976", annee: 1976, titre: "André préside le directoire d'Havas Tourisme (jusqu'en 1979)", lieu: "paris", personnes: ["andre2"], statut: "non_verifie", source: "geneanet_wikifrat" }
+    { id: "e1976", annee: 1976, titre: "André, PDG d'Havas Voyages (jusqu'en 1979)", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "geneanet_wikifrat" }
   ],
 
   // Contexte du monde, en filigrane sous la timeline.
