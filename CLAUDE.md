@@ -21,6 +21,7 @@ Le site de la famille de Canongettes de Canecaude (Canongate à Édimbourg avant
 
 ## Recherche
 
+- **Méthode : [research/METHODE.md](research/METHODE.md)** (statuts dont [FAIT NÉGATIF], relire chaque citation sur l'image de la page, graphies du nom, sites bloqués → captures d'Oscar), reprise du kit d'Enguerrand (méthode seule). Où chercher : [research/SOURCES-ET-API.md](research/SOURCES-ET-API.md). Outil : `python scripts/archive.py aide`. Agents `chercheur-sources`, `catalogues-archives`, `lecteur-document`, `verificateur` (`.claude/agents/`, sortie dans `research/agents/`). Toute découverte, piste ou recherche vide → [research/journal.md](research/journal.md).
 - [research/famille-sources.md](research/famille-sources.md) — ce que le web public dit de la famille, sourcé.
 - [research/references-design.md](research/references-design.md) — références et bibliothèques.
 - [research/ecosse-sources.md](research/ecosse-sources.md) — avant la France : les Canongate d'Édimbourg (témoignage d'Oscar, recherche).

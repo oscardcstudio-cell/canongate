@@ -1,0 +1,52 @@
+# Méthode de recherche
+
+Comment on cherche l'histoire de la famille de Canongettes de Canecaude. Méthode reprise du kit de recherche familiale d'Enguerrand (`Engue75/grove-tullaghanbrogue`, dossier `kit-recherche-familiale/`) : on n'a repris que la méthode et l'outil `scripts/archive.py`, aucune donnée de sa famille. Adaptée aux règles de ce projet.
+
+## Les statuts
+
+| Statut | Sens |
+|---|---|
+| **[FAIT]** | Vu dans la source : lien vers la page exacte et citation. Pour un imprimé numérisé, **relu sur l'image de la page**, pas seulement sur l'OCR |
+| **[FAIT, mémoire de la famille]** | Ce que la famille dit (origine Canongate, André chez Havas, parentés) : un fait, écrit comme tel (`#famille-dit-vrai` du CLAUDE.md). Chercher le document qui le montre reste notre travail |
+| **[NON VÉRIFIÉ]** | Vu dans une source secondaire, un résumé, un arbre en ligne, ou en OCR seulement |
+| **[DÉDUCTION]** | Notre raisonnement, sans source directe |
+| **[FAIT NÉGATIF]** | Cherché et absent : dire où, sur quelle période, avec quels mots. Un résultat vide évite de chercher deux fois |
+
+Une déduction ne devient jamais un fait par répétition. Une déduction fausse se corrige partout (research/, `maquette/data.js`, récits, base) et s'écrit dans le journal.
+
+## Le cycle
+
+1. **Une question précise** (« qui a acheté Villardonnel en 1785, et pourquoi ? »), pas « tout sur la famille ».
+2. **Inventaire des sources** : quelles archives couvrent ce lieu à cette époque, ce qui est numérisé, détruit, bloqué. Agent `catalogues-archives`.
+3. **Recherche en parallèle**, un agent `chercheur-sources` par famille de sources (registres, notaires, imprimés anciens, armée, presse), chacun dans son fichier `research/agents/AAAA-MM-JJ-<sujet>.md`.
+4. **Vérification** sur l'image de la page : agent `verificateur`, puis relecture par l'agent principal avant d'écrire dans `research/` ou sur le site.
+5. **Écriture** : fichier de recherche du sujet, entrée dans `research/journal.md`, puis le site (passe par `applyChange` ou la démo, jamais une donnée de vivant dans le repo).
+6. **Demandes** : ce qui n'est pas en ligne → demande de copie (`research/modeles/demande-de-copie.md`), rédigée par Claude, envoyée par Oscar.
+7. **Approfondir** : quand une vague semble finie, une seconde cherche ailleurs (autres graphies, autres types de sources, sources citées en note, témoins, parrains, alliés).
+
+## Pièges
+
+- **OCR** : il se trompe sur les noms et les chiffres (ſ lu f, u/n, rn/m). « Canongètes » sort aussi en « Gannegaude », « Cansecaude », « Guxac » pour Cuxac. Toute citation [FAIT] relue sur l'image : `python scripts/archive.py page ID N`.
+- **Graphies du nom** à chercher toutes : Canongettes, Canongètes, Canongétes, Canongêtes, Canongetes, Canongette, Canecaude, Cannecaude, Gannegaude (OCR), Conecaude, Canongate, Cannongate, Cannongaite, Cannogait.
+- **Homonymes** : vérifier lieu, métier, proches. Ex. : les Sézille-Canongettes de Noyon (XIXe) sont-ils liés ? À établir, pas à supposer.
+- **Dates** : calendrier républicain 1793-1805 ; en Écosse l'année commence le 25 mars jusqu'en 1600 (Angleterre 1752) ; âges au décès approximatifs.
+- **Lieux** : noter nom ancien et nom actuel (Canecaude → Villardonnel ; Cuxac → Cuxac-Cabardès ?).
+- **Compter** : quand Oscar envoie des captures, toutes les lire, et vérifier que le total correspond au nombre de résultats affiché par le site.
+
+## Ce qui n'est pas une source
+
+Une réponse d'IA, un résumé de moteur, un arbre en ligne sans acte (Geneanet, man8rove, WikiTree), une compilation sans sources : pistes [NON VÉRIFIÉ], remonter à l'acte. Les sites générés (lamaisondechloe.fr…) sont écartés.
+
+## Sites bloqués
+
+Ne jamais contourner un CAPTCHA, un défi anti-robot, une connexion ou un paywall. Préparer le lien exact (recherche déjà dans l'adresse), Oscar l'ouvre et envoie des captures ; on note « lu par Oscar dans son navigateur le … ». Au premier HTTP 429, arrêter ce site pour la journée. Chercher l'API JSON d'un site en JavaScript avant de conclure qu'il est fermé. Liste testée : `research/SOURCES-ET-API.md`.
+
+## Agents
+
+- `model` explicite : `sonnet` pour chercher et lire, `haiku` pour un relevé.
+- Aucune commande git dans leurs consignes ; ils n'écrivent que dans leur fichier `research/agents/`.
+- Leur rapport est une piste : chaque [FAIT] important se rouvre avant d'entrer dans le dossier. Un agent qui « confirme » l'hypothèse qu'on lui a soufflée est suspect.
+
+## Le journal
+
+`research/journal.md` : une entrée datée par découverte, correction, nouveau document ou piste, **y compris les recherches vides** (où, quand, avec quels mots).
