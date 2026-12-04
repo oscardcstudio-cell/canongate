@@ -8,17 +8,17 @@ describe('plafond du jour', () => {
 		expect(creerPlafond().verifier(env({ CANON_CHAT_OFF: '1' }))).toEqual({ status: 503, erreur: 'pause', message: MESSAGE_PAUSE });
 		expect(creerPlafond().verifier(env())).toBeNull();
 	});
-	it('150 réponses par jour par défaut, réglable', () => {
+	it('50 réponses par jour par défaut, réglable', () => {
 		const p = creerPlafond();
-		for (let i = 0; i < 150; i++) p.compter();
+		for (let i = 0; i < 50; i++) p.compter();
 		expect(p.verifier(env())).toMatchObject({ status: 503, erreur: 'plafond', message: MESSAGE_PLAFOND });
-		expect(p.verifier(env({ CANON_CHAT_MAX_JOUR: '151' }))).toBeNull();
+		expect(p.verifier(env({ CANON_CHAT_MAX_JOUR: '51' }))).toBeNull();
 	});
-	it('5 dollars par jour par défaut, cumulés', () => {
+	it('2 dollars par jour par défaut, cumulés', () => {
 		const p = creerPlafond();
-		p.ajouterCout(2.5);
+		p.ajouterCout(1);
 		expect(p.verifier(env())).toBeNull();
-		p.ajouterCout(2.5);
+		p.ajouterCout(1);
 		expect(p.verifier(env())).toMatchObject({ erreur: 'plafond' });
 		expect(p.verifier(env({ CANON_CHAT_MAX_USD_JOUR: '10' }))).toBeNull();
 	});

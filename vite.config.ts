@@ -8,7 +8,8 @@ export default defineConfig({
 		testTimeout: 30_000,
 		hookTimeout: 30_000,
 		// tests/e2e : Playwright, lancé par « npx playwright test » ; scripts/ : node:test (npm run test:scripts)
-		exclude: [...configDefaults.exclude, 'tests/e2e/**', 'scripts/**']
+		exclude: [...configDefaults.exclude, 'tests/e2e/**', 'scripts/**'],
+		setupFiles: ['tests/setup-masquage.ts']
 	},
 	plugins: [
 		sveltekit({

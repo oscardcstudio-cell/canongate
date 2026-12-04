@@ -2,8 +2,8 @@
  * Plafond global du chat, en mémoire, remis à zéro à minuit (heure de Paris) :
  * nombre de réponses par jour et coût cumulé (`total_cost_usd` du SDK). Lu à chaque appel, jamais figé.
  *   CANON_CHAT_OFF=1            coupe le chat
- *   CANON_CHAT_MAX_JOUR         réponses par jour (défaut 150)
- *   CANON_CHAT_MAX_USD_JOUR     dollars par jour (défaut 5)
+ *   CANON_CHAT_MAX_JOUR         réponses par jour (défaut 50, choix d'Oscar)
+ *   CANON_CHAT_MAX_USD_JOUR     dollars par jour (défaut 2, choix d'Oscar)
  */
 export const MESSAGE_PAUSE = 'Le chat est en pause.';
 export const MESSAGE_PLAFOND = "Le chat a beaucoup servi aujourd'hui, il reprend demain.";
@@ -33,7 +33,7 @@ export function creerPlafond(maintenant: () => number = Date.now) {
 		verifier(env: NodeJS.ProcessEnv = process.env): Refus | null {
 			if (env.CANON_CHAT_OFF === '1') return { status: 503, erreur: 'pause', message: MESSAGE_PAUSE };
 			roule();
-			if (reponses >= nombre(env.CANON_CHAT_MAX_JOUR, 150) || usd >= nombre(env.CANON_CHAT_MAX_USD_JOUR, 5)) return { status: 503, erreur: 'plafond', message: MESSAGE_PLAFOND };
+			if (reponses >= nombre(env.CANON_CHAT_MAX_JOUR, 50) || usd >= nombre(env.CANON_CHAT_MAX_USD_JOUR, 2)) return { status: 503, erreur: 'plafond', message: MESSAGE_PLAFOND };
 			return null;
 		},
 		/** Une réponse commence (une bascule sur la clé API en compte une de plus). */

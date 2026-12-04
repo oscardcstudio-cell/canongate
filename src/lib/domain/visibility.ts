@@ -1,4 +1,4 @@
-/** Qui peut voir qui. Le site est ouvert : sans session de rôle admin ou éditeur, un vivant n'a que son prénom. */
+/** Qui peut voir qui. Le site est ouvert ; par décision d'Oscar, tout le monde voit tout (masquage des vivants désactivable par variable). */
 export type Role = 'admin' | 'editeur' | 'contributeur' | 'lecteur';
 export type Viewer = { role: Role } | null | undefined;
 
@@ -9,8 +9,14 @@ export function canSee(_person: { living: boolean }, viewer: { role: Role } | nu
 /** Seuls les rôles admin et éditeur voient les données complètes des vivants. */
 export const voitTout = (viewer: Viewer): boolean => viewer?.role === 'admin' || viewer?.role === 'editeur';
 
-/** Un vivant est masqué pour tout visiteur qui ne voit pas tout. */
-export const estMasquee = (person: { living: boolean }, viewer: Viewer): boolean => person.living && !voitTout(viewer);
+/**
+ * Décision d'Oscar (2026-12-04) : vivants et morts s'affichent avec toutes leurs informations.
+ * Le masquage des vivants (prénom seul) ne s'active que si CANON_MASQUER_VIVANTS=1.
+ */
+export const masquageActif = (): boolean => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.CANON_MASQUER_VIVANTS === '1';
+
+/** Un vivant est masqué pour tout visiteur qui ne voit pas tout, seulement si le masquage est actif. */
+export const estMasquee = (person: { living: boolean }, viewer: Viewer): boolean => masquageActif() && person.living && !voitTout(viewer);
 
 /**
  * Ce qu'on montre d'une personne : nom complet, ou le prénom seul pour un vivant (ni nom de famille, ni dates,

@@ -26,7 +26,8 @@ beforeEach(async () => {
 const faux = { CANON_CHAT_FAUX: '1', PATH: '/bin' } as NodeJS.ProcessEnv;
 const S = 'secret-de-test';
 const chat = (corps: unknown, plus: Partial<Parameters<typeof traiterChat>[0]> = {}) =>
-	traiterChat({ corps, ip: '1.1.1.1', db, deps: { env: faux }, ...plus });
+	// plafond du jour neuf à chaque appel : le plafond global partagé (50/jour) fausserait les tests de volume
+	traiterChat({ corps, ip: '1.1.1.1', db, deps: { env: faux }, plafond: creerPlafond(), ...plus });
 
 describe('POST /api/chat', () => {
 	it('message de plus de 4000 caractères → 400', async () => {
