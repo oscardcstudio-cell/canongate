@@ -74,3 +74,13 @@ Recherche vide, Piste · Fichiers : research/agents/2026-12-04-canongate-imprime
 - [FAIT NÉGATIF, OCR] Mazas (ordre de Saint-Louis, t. 3) ; cotes en ligne des pages de la Chambre, de Royal-Roussillon cavalerie, des notaires de Beauvais : rien.
 
 > Restent à faire, sans refaire ce qui précède : Maitland II relu sur l'image ; Registrum Magni Sigilli ; Privy Council vol. I et XII-XIV ; testaments d'Édimbourg 1601-1700 (Colt à Zuitt) ; AD Oise (licence du portail à accepter par Oscar) ; AD Aude, Gallica, Léonore, FranceArchives dans le navigateur d'Oscar.
+
+### Geneanet ouvert dans le Chrome d'Oscar : la lignée 1772-1995 reliée
+
+Découverte, Piste · Fichiers : research/agents/2026-12-04-geneanet.md, data/private/geneanet/
+
+- [NON VÉRIFIÉ, arbre wikifrat, cite *État de la noblesse française subsistante* vol. 36 p. 54-56] André (1730) × Reine-Alexandrine Langlès → Henri (18 novembre 1778 - 1854) × 13 avril 1812 Clémentine Le Bastier → Henri-Emmanuel (17 mars 1817 Beauvais - 28 novembre 1889 Bongenoult), polytechnicien, × 7 juin 1860 Paris Cécile Dubois d'Ernemont → Joseph (30 avril 1872 - 28 décembre 1935, Bongenoult, croix de guerre), × 1) 6 juin 1899 Le Mans Adèle de Beaucorps (Marie 1900, Emmanuel 1901-1913), × 2) 30 août 1911 Paris Marie-Thérèse du Passage (Jeanne 1912, Jacques 1914-1998, André 1917-1995). Le chaînon Henri → Henri-Emmanuel → Joseph, déduit jusqu'ici, est donné par l'arbre.
+- [NON VÉRIFIÉ, arbre lionserge] Sœurs d'Henri-Emmanuel : Gabrielle (× 1842 de Marenches), Marie-Charlotte (× 1839 de Penfentenyo, l'alliance « Penfentenyo de Cheffontaines » de Chaix) ; sœur d'Henri : Philippine (× Charles Valentin Sézille, morte à Noyon en 1844) : les Sézille-Canongettes sont de la famille. Gabriel-Melchior né le 4 janvier 1686 à Cuxac-Cabardès, marié le 1er avril 1723. Épouses : Jean × Antoinette Sabathier ; Pierre II × Marguerite-Angélique de Gritti.
+- [NON VÉRIFIÉ, index Geneanet] Jean-François (1740-1815) × Marguerite La Morte, décès à Versailles : la « Dlle La Mort » pensionnée en 1790 est son épouse. Louis-Jacob × 1756 Marie-Marguerite de Forges à Dourgne (Tarn). Dossier de Légion d'honneur d'Henri-Emmanuel (Léonore).
+
+> Accès (à ne pas retester) : Geneanet passe dans le Chrome d'Oscar (extension Claude, compte Geneanet connecté) ; sans compte, limite d'une dizaine de fiches. Le navigateur intégré de l'application est bloqué par l'anti-robot de Geneanet et de Google Books. Le retour de `javascript_tool` est tronqué à ~700 caractères : on ne vide pas une liste de résultats par là. Lecture en volume : agent Sonnet, jamais la conversation principale.

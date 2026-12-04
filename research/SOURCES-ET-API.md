@@ -30,7 +30,8 @@ Accès : **OK** = Claude lit directement · **Navigateur** = Oscar ouvre et envo
 | **Léonore** | Légion d'honneur (décédés avant 1977) | `https://www.leonore.archives-nationales.culture.gouv.fr/ui/` (avec `www.`) | Navigateur (API bloquée, 2026-12-04) |
 | **SHD Vincennes** | Officiers d'Ancien Régime (Royal-Roussillon, gardes du corps), série Yb | servicehistorique.sga.defense.gouv.fr | OK pour le site ; pièces → demande de copie |
 | **Mémoire des hommes** | Morts pour la France, registres militaires | memoiredeshommes.sga.defense.gouv.fr | Navigateur |
-| **Geneanet / FamilySearch** | Arbres, relevés, scans | — | Navigateur (403 / compte). Pistes [NON VÉRIFIÉ] |
+| **Geneanet** | Arbres (wikifrat, lionserge, vinassa, pierfit), relevés d'archives indexés, faire-part | Chrome d'Oscar par l'extension Claude, compte Geneanet connecté (sans compte : ~10 fiches puis connexion exigée) | Chrome d'Oscar (2026-12-04). 403 depuis le cloud et le navigateur intégré. Pistes [NON VÉRIFIÉ] |
+| **FamilySearch** | Registres numérisés | — | Compte obligatoire |
 | **RetroNews** | Presse ancienne (faire-part 1860, 1883, 1899) | retronews.fr | Non testé, en partie payant |
 
 | **Médiathèque de Carcassonne, fonds Mahul** | Manuscrits : « Reconnoissances de Canecaude, 1779 » (n° 218), « Lieve de Villardonnel, 1680 » (n° 212) | Notices CCFr ; demande de copie | OK (notices) |
