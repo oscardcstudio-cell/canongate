@@ -540,6 +540,12 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 }
 .cg-etape.est-active { opacity: 1; }
 .cg-etape-meta { font-size: var(--cg-t-petit); color: var(--ink-muted); }
+.cg-etape-contexte {
+  display: grid; gap: var(--s1); margin: 0; max-width: var(--cg-mesure);
+  padding-inline-start: var(--s3); border-inline-start: var(--bw) solid var(--rule-strong);
+  font-size: var(--cg-t-petit); line-height: var(--lh-body); color: var(--ink-muted); text-wrap: pretty;
+}
+.cg-etape-contexte-src { color: inherit; }
 .cg-recit-fin { display: grid; gap: var(--s3); justify-items: start; padding: var(--s7) 0 var(--s8); border-top: var(--bw) solid var(--rule); }
 .cg-recit-suivant { font: var(--w-light) var(--t-title)/var(--lh-tight) var(--font); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .cg-recit-suivant:hover { text-decoration: underline; } }

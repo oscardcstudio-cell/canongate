@@ -145,7 +145,7 @@
           .attr('aria-label', CG.nom(p) + ', ' + CG.vieTexte(p) + (p.placeholder ? ', à retrouver' : ''));
         var fo = g.append('foreignObject').attr('width', W).attr('height', H);
         fo.append('xhtml:div').attr('class', 'cg-noeud' + (p.placeholder ? ' cg-noeud--vide' : '') + (p.vivant ? ' cg-noeud--vivant' : ''))
-          .html('<span class="cg-noeud-prenom">' + CG.esc(p.prenom) + '</span>' +
+          .html('<span class="cg-noeud-prenom">' + CG.esc(CG.prenom(p)) + '</span>' +
             '<span class="cg-noeud-nom">' + CG.esc(p.vivant && !p.placeholder ? '' : p.nom || '') + '</span>' +
             '<span class="cg-noeud-dates">' + datesNoeud(p) + '</span>');
       });

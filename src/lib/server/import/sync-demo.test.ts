@@ -22,12 +22,12 @@ beforeEach(async () => {
 describe('syncDemo', () => {
 	it('met une base issue d’un ancien data.js au niveau du nouveau', async () => {
 		const avant = (await db.select().from(persons)).length;
-		expect(avant).toBeLessThan(18);
+		expect(avant).toBeLessThan(canonData.persons.length);
 		const r = await syncDemo(db, canonData);
 		expect(r.ajoutes).toBeGreaterThan(0);
 		expect(r.misAJour).toBeGreaterThan(0);
-		expect(await db.select().from(persons)).toHaveLength(18);
-		expect(await db.select().from(places)).toHaveLength(10);
+		expect(await db.select().from(persons)).toHaveLength(canonData.persons.length);
+		expect(await db.select().from(places)).toHaveLength(canonData.places.length);
 		const [ecosse] = await db.select().from(places).where(eq(places.id, 'ecosse'));
 		const voulu = canonData.places.find((p) => p.id === 'ecosse')!;
 		expect(ecosse.name).toBe(voulu.nom);
@@ -37,7 +37,8 @@ describe('syncDemo', () => {
 			.select()
 			.from(residences)
 			.where(eq(residences.id, 'res-1'));
-		expect([louis.personId, louis.placeId, louis.status]).toEqual(['louis', 'ecosse', 'temoignage']);
+		const resLouis = canonData.residences.find((r) => r.personne === 'louis' && r.lieu === 'ecosse')!;
+		expect([louis.personId, louis.placeId, louis.status]).toEqual(['louis', 'ecosse', resLouis.statut ?? 'fait']);
 		const nouveauxParents = await db.select().from(filiations).where(eq(filiations.childId, 'pere'));
 		const voulus = canonData.persons.find((p) => p.id === 'pere')!.parents;
 		expect(nouveauxParents.map((f) => f.parentId)).toEqual(expect.arrayContaining(voulus));
@@ -85,11 +86,12 @@ describe('syncDemo', () => {
 		expect(r.supprimes).toBe(0);
 		expect(await db.select().from(filiations).where(eq(filiations.parentId, 'oscar'))).toHaveLength(1);
 		const retire = structuredClone(canonData);
-		retire.persons = retire.persons.filter((p) => p.id !== 'gen8');
-		retire.persons.forEach((p) => (p.parents = p.parents.filter((x) => x !== 'gen8')));
-		retire.residences = retire.residences.filter((x) => x.personne !== 'gen8');
+		retire.persons = retire.persons.filter((p) => p.id !== 'mariececile');
+		retire.persons.forEach((p) => (p.parents = p.parents.filter((x) => x !== 'mariececile')));
+		retire.residences = retire.residences.filter((x) => x.personne !== 'mariececile');
+		retire.events.forEach((e) => (e.personnes = e.personnes.filter((x) => x !== 'mariececile')));
 		await syncDemo(db, retire);
-		expect(await db.select().from(persons).where(eq(persons.id, 'gen8'))).toHaveLength(1);
+		expect(await db.select().from(persons).where(eq(persons.id, 'mariececile'))).toHaveLength(1);
 	});
 
 	it('est idempotent', async () => {
@@ -103,6 +105,6 @@ describe('syncDemo', () => {
 		const vide = await createTestDb();
 		const r = await syncDemo(vide, canonData);
 		expect(r.misAJour).toBe(0);
-		expect(await vide.select().from(persons)).toHaveLength(18);
+		expect(await vide.select().from(persons)).toHaveLength(canonData.persons.length);
 	});
 });

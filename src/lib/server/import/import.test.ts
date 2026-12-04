@@ -16,23 +16,25 @@ beforeEach(async () => {
 });
 
 describe('importDemo', () => {
-	it('importe 18 personnes, 10 lieux, 19 événements narratifs + 16 naissances/décès, statuts conservés', async () => {
+	it('importe toutes les personnes, lieux, événements narratifs et naissances/décès de data.js, statuts conservés', async () => {
 		const r = await importDemo(db, canonData);
-		expect([r.persons, r.places, r.events]).toEqual([18, 10, 35]);
-		expect(await db.select().from(persons)).toHaveLength(18);
+		expect([r.persons, r.places]).toEqual([canonData.persons.length, canonData.places.length]);
+		expect(r.events).toBeGreaterThan(canonData.events.length);
+		expect(await db.select().from(persons)).toHaveLength(canonData.persons.length);
 		const byId = Object.fromEntries((await db.select().from(events)).map((e) => [e.id, e.status]));
 		expect(byId.e1813).toBe('deduction');
-		expect(await db.select().from(events)).toHaveLength(35);
+		expect(await db.select().from(events)).toHaveLength(r.events);
 		const [dAndre] = await db.select().from(events).where(eq(events.id, 'deces-andre'));
 		expect(dAndre.status).toBe('non_verifie');
 		expect(dAndre.date).toEqual({ kind: 'exact', from: '1801-02-22' });
 		expect(dAndre.placeId).toBe('beauvais');
 		const [nAndre] = await db.select().from(events).where(eq(events.id, 'naissance-andre'));
-		expect([nAndre.status, nAndre.date]).toEqual(['fait', { kind: 'exact', from: '1730' }]);
-		expect(byId.e1218).toBe('non_verifie');
+		expect([nAndre.status, nAndre.date]).toEqual(['fait', { kind: 'exact', from: '1730-08-22' }]);
+		expect(byId.e1248).toBe('fait');
+		expect(byId.e1859).toBe('deduction');
 		const [pierre1] = await db.select().from(filiations).where(eq(filiations.childId, 'pierre1'));
 		expect(pierre1.status).toBe('deduction');
-		expect((await db.select().from(unions)).length).toBe(3);
+		expect((await db.select().from(unions)).length).toBe(4); // Gabriel-Melchior, André, Henri-Emmanuel, André (1941)
 		const [oscar] = await db.select().from(persons).where(eq(persons.id, 'oscar'));
 		expect(oscar.living).toBe(true);
 		const log = await db.select().from(changeLog);

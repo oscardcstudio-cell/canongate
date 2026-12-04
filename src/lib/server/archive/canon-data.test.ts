@@ -17,10 +17,10 @@ beforeAll(async () => {
 });
 
 describe('exportCanonData : base démo', () => {
-	it('18 personnes, 10 lieux, mêmes identifiants et statuts que data.js', async () => {
+	it('toutes les personnes et tous les lieux, mêmes identifiants et statuts que data.js', async () => {
 		const out = await exportCanonData(db, lecteur);
-		expect(out.persons).toHaveLength(18);
-		expect(out.places).toHaveLength(10);
+		expect(out.persons).toHaveLength(statique.persons.length);
+		expect(out.places).toHaveLength(statique.places.length);
 		expect(out.persons.map((p) => p.id).sort()).toEqual(statique.persons.map((p: any) => p.id).sort());
 		expect(out.places.map((p) => p.id).sort()).toEqual(statique.places.map((p: any) => p.id).sort());
 		for (const p of statique.persons) {
@@ -108,7 +108,7 @@ describe('exportCanonData : données de la base jamais fiables', () => {
 		await applyChange(xdb, { table: 'filiations', rowId: `henri|${mal}`, op: 'insert', values: { parentId: 'henri', childId: mal, kind: 'naturelle', status: 'fait' } }, 'T', 'chat');
 		await applyChange(xdb, { table: 'residences', rowId: 'res-mal', op: 'insert', values: { personId: mal, placeId: 'beauvais', from: { kind: 'exact', from: '1800' }, to: { kind: 'exact', from: '1810' }, status: 'fait' } }, 'T', 'chat');
 		const out = await exportCanonData(xdb, lecteur);
-		expect(out.persons).toHaveLength(18);
+		expect(out.persons).toHaveLength(statique.persons.length);
 		expect(JSON.stringify(out)).not.toContain('onmouseover');
 		expect(out.residences).toHaveLength(statique.residences.length);
 		expect(out.persons.find((p) => p.id === 'henri')!.parents).toEqual(['andre', 'reine']);

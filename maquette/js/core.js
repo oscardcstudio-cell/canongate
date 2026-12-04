@@ -89,7 +89,9 @@
     if (p.vivant) return p.prenom;
     return (p.prenom + ' ' + (p.nom || '')).trim();
   };
-  CG.prenom = function (p) { return p ? p.prenom : ''; };
+  /* Prénom court pour les étiquettes (carte, arbre, listes) : deux éléments au plus d'un prénom composé
+     (« Marie-Cécile-Fanny-Gabrielle » → « Marie-Cécile ») ; la fiche garde le prénom complet. */
+  CG.prenom = function (p) { return p ? String(p.prenom || '').split('-').slice(0, 2).join('-') : ''; };
 
   CG.enfants = function (id) { return D.persons.filter(function (p) { return (p.parents || []).indexOf(id) >= 0; }); };
   CG.parents = function (p) { return (p.parents || []).map(CG.personne).filter(Boolean); };

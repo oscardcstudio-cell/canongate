@@ -40,11 +40,11 @@ Toutes : texte OCR intégral cherché par script sur Canongate / Cannongate / Ca
 
 ## 4. Blocages
 
-Aucun 429, aucun refus. Le téléchargement des volumes du Privy Council est lent (plusieurs minutes par lot), sans erreur. Les 7 volumes du *Registrum magni sigilli* (1306-1668, `registrummagnisi02scot` à `08scot`) n'ont pas été téléchargés : arrêtés volontairement avant de commencer.
+Aucun 429, aucun refus. Le téléchargement des volumes du Privy Council est lent (plusieurs minutes par lot), sans erreur. Le lot *Registrum magni sigilli* (`registrummagnisi02scot` à `08scot`) a été lancé en tâche de fond : seul le vol. II (1424-1513, `registrummagnisi02scot`) est arrivé ; les 6 autres ont échoué sur des erreurs réseau (WinError 10060, 10053, DNS), pas sur un 429. Vol. II scanné : une seule occurrence du mot, dans l'index des lieux (« Canongate (Canonicorum vicus), burgus »), 1 seul résultat pour un volume de 5 Mo, ce qui est peu : OCR à ne pas croire sur parole.
 
 ## 5. Pistes (seconde vague)
 
-1. **Registrum Magni Sigilli** (Great Seal, 1424-1668 : `registrummagnisi02scot` à `08scot`) et **Registrum secreti sigilli** (`registrumsecret00scotgoog`) : chartes et concessions de terres, là où un « de Canongate » éventuel apparaîtrait avec un titre. Non fait.
+1. **Registrum Magni Sigilli** (Great Seal ; vol. II 1424-1513 lu, vol. III à VIII 1513-1668 à retélécharger : `registrummagnisi03scot` à `08scot`) et **Registrum secreti sigilli** (`registrumsecret00scotgoog`) : chartes et concessions de terres, là où un « de Canongate » éventuel apparaîtrait avec un titre. Non fait.
 2. **Privy Council** : vol. I (1545-1569), vol. XII-XIV (1619-1625), 2e série vol. I (1625-27) pas lus ; les numéros de volume de la 2e série lus sont indiqués d'après l'en-tête OCR, à vérifier.
 3. **Les extraits des archives du bourg du Canongate (1561-1588)** : Francisque-Michel les place « dans le t. II du Miscellany of the Maitland Club, p. 352 ». Le volume lu (`miscellanyofmait02mait`, édition 1840 en 3 vol.) n'en contient pas le texte. À chercher dans l'autre tirage (`miscellanymaitl0xrobegoog`, 1833 et suivants) : ces extraits mentionnent un Écossais en lien avec Bordeaux, donc un fil Écosse-France.
 4. **Autres éditions du registre du Canongate** : *Edinburgh marriages 1595-1700* en entier (les deux parties lues sont incomplètes), *Roll of Edinburgh Burgesses 1406-1700* (SRS 1929, introuvable en libre accès sur archive.org avec ces mots-clés), *Canongate burgess roll*, registres de baptêmes d'Édimbourg d'avant 1650 (non trouvés sur archive.org).

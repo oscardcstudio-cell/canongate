@@ -86,12 +86,12 @@
     if (!derniers.length) {
       var l0 = CG.lieu('ecosse');
       return resume(y, 'Aucun fait daté avant 1618', 'En ' + y) +
-        '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">En ' + y + '</p><p class="cg-petit">Aucun acte avant 1618. La famille dit qu’on s’appelait Canongate, à ' + CG.lienLieu(l0) + '.</p></div>';
+        '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">En ' + y + '</p><p class="cg-petit">Avant 1618, la famille s’appelle Canongate et vit à ' + CG.lienLieu(l0) + '.</p></div>';
     }
     return resume(derniers[0].annee, derniers[0].titre) +
       '<div class="cg-faits-detail" id="atlas-faits-detail"><p class="ui-label cg-faits-detail-tete">Derniers faits connus</p><ol class="cg-faits">' + derniers.map(function (e) {
         var recent = y - e.annee <= 3;
-        var qui = e.personnes.map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ');
+        var qui = e.personnes.map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(CG.prenom(p)) + '</a>'; }).join(', ');
         return '<li class="cg-fait' + (recent ? ' est-recent' : '') + '"><span class="cg-fait-annee">' + e.annee + '</span>' +
           '<span class="cg-fait-corps"><span class="cg-fait-titre">' + CG.esc(e.titre) + '</span>' +
           '<span class="cg-fait-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(CG.lieu(e.lieu)) + ' ' + CG.marque(e.statut, e.source) + '</span></span></li>';
@@ -183,10 +183,10 @@
       var st = o.r.statut || 'fait';
       return '<a class="cg-m-g-pers" href="#/personne/' + CG.esc(o.p.id) + '" data-statut="' + st + '" aria-label="' +
         CG.esc(CG.nom(o.p) + (st !== 'fait' ? ', ' + CG.STATUTS[st].nom.toLowerCase() : '') + ', ' + l.nom) + '">' +
-        CG.voyant(st) + '<span>' + CG.esc(o.p.prenom) + '</span></a>';
+        CG.voyant(st) + '<span>' + CG.esc(CG.prenom(o.p)) + '</span></a>';
     }).join('<span class="cg-m-g-sep" aria-hidden="true">,</span>');
     if (gens.length > montres.length) pers += '<a class="cg-m-g-plus" href="#/lieu/' + CG.esc(lid) + '">+' + (gens.length - montres.length) + '</a>';
-    var tous = gens.map(function (o) { return o.p.prenom; }).join(', ');
+    var tous = gens.map(function (o) { return CG.prenom(o.p); }).join(', ');
     return '<a class="cg-m-g-lieu" href="#/lieu/' + CG.esc(lid) + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
       '<span class="cg-m-g-gens">' + pers + '</span>' +
       '<a class="cg-m-g-compte" href="#/lieu/' + CG.esc(lid) + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '">' + gens.length + '</a>';
@@ -235,7 +235,7 @@
     var el = document.createElement('span');
     el.className = 'cg-m-voyageur';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = CG.voyant(statut) + '<span>' + CG.esc(p.prenom) + '</span>';
+    el.innerHTML = CG.voyant(statut) + '<span>' + CG.esc(CG.prenom(p)) + '</span>';
     var a = CG.coord(CG.lieu(de)), b = CG.coord(CG.lieu(vers));
     var m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(a).addTo(S.map);
     var dur = CG.jetonMs('--cg-d-glisse'), t0 = performance.now(), etat = S;

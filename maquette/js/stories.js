@@ -5,6 +5,13 @@
   var CG = window.CG, D = CG.D;
   var S = null;
 
+  /* Ce qui se passe au même moment, pour situer le moment de la famille (#contexte-historique). */
+  function contexte(c) {
+    if (!c || !c.texte) return '';
+    var lien = /^https:\/\//.test(c.url || '') ? ' <a class="cg-etape-contexte-src" href="' + CG.esc(c.url) + '" target="_blank" rel="noopener">source</a>' : '';
+    return '<p class="cg-etape-contexte"><span class="ui-label">Au même moment</span>' + CG.esc(c.texte) + lien + '</p>';
+  }
+
   function num(r, i) { return ('0' + (r.numero || i + 1)).slice(-2); }
 
   CG.views.recits = {
@@ -72,7 +79,7 @@
       el.href = '#/personne/' + pid;
       el.className = 'cg-m-pers';
       var st = r ? (r.statut || 'fait') : 'fait';
-      el.innerHTML = '<span class="cg-m-pers-in">' + CG.voyant(st) + '<span class="cg-m-pers-nom">' + CG.esc(p.prenom) + '</span></span>';
+      el.innerHTML = '<span class="cg-m-pers-in">' + CG.voyant(st) + '<span class="cg-m-pers-nom">' + CG.esc(CG.prenom(p)) + '</span></span>';
       S.pers.push(new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [px, pas * 0.6 + (pile[lid] - 1) * pas] }).setLngLat(CG.coord(l)).addTo(S.map));
     });
   }
@@ -102,6 +109,7 @@
           return '<section class="cg-etape" data-i="' + i + '">' +
             '<p class="ui-label">' + s.annee + '</p>' +
             '<p class="cg-lecture">' + CG.esc(s.texte) + '</p>' +
+            contexte(s.contexte) +
             '<p class="cg-etape-meta">' + [qui, ou].filter(Boolean).join(' · ') + '</p>' +
             (s.source ? '<p class="cg-etape-source ui-meta">Source : ' + CG.lienSource(s.source) + '</p>' : '') +
             '</section>';

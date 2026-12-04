@@ -46,7 +46,7 @@
     }
     corps.innerHTML = docs.map(function (d) {
       var etat = CG.ETAT_DOC[d.statut];
-      var qui = (d.personnes || []).map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(p.prenom) + '</a>'; }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
+      var qui = (d.personnes || []).map(function (id) { var p = CG.personne(id); return '<a href="#/personne/' + id + '">' + CG.esc(CG.prenom(p)) + '</a>'; }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var ou = (d.lieux || []).map(function (id) { return CG.lienLieu(CG.lieu(id)); }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var action = d.statut === 'manquant'
         ? '<a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet(d.titre) + '">Je l’ai</a>'

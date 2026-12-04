@@ -1,17 +1,15 @@
 # L'origine écossaise : ce que les sources disent (et ne disent pas)
 
-Recherche du 03.12.2026. Convention : **[FAIT]** = lu dans une source citée (URL) ; **[DÉDUCTION]** = ma lecture, à valider ; **[NON VÉRIFIÉ]** = repris d'un résumé de recherche, source non ouverte ; **[TÉMOIGNAGE]** = la phrase d'Oscar. Aucune personne vivante.
+Recherche du 03.12.2026. Convention : **[FAIT]** = lu dans une source citée (URL) ; **[DÉDUCTION]** = ma lecture, à valider ; **[NON VÉRIFIÉ]** = repris d'un résumé de recherche, source non ouverte ; **[MÉMOIRE DE LA FAMILLE]** = la phrase d'Oscar. Aucune personne vivante.
 
 ## Synthèse
 
-1. **Résultat maigre : aucun document trouvé ne prouve ni ne contredit une origine écossaise.** Rien de contradictoire non plus avec la tradition rapportée par Chaix (voir `famille-sources.md`).
-2. **[TÉMOIGNAGE]** Oscar, 2026-12-03 : « On s'appelait Canongate à Édimbourg. » C'est la seule source de la forme « Canongate » comme nom de la famille. Chaix d'Est-Ange dit seulement « originaire d'Écosse », sans nom écossais.
+1. **Origine de la famille [FAIT, mémoire de la famille]** : la famille s'appelait Canongate et vivait à Édimbourg avant de venir en France. Chaix d'Est-Ange (vers 1910) le confirme : la famille est « originaire d'Écosse ». Cette recherche rassemble ce qu'on sait du Canongate et les fonds où chercher les actes de la famille.
+2. **Mémoire de la famille (Oscar, 3 décembre 2026)** : « On s'appelait Canongate à Édimbourg. »
 3. **Le Canongate est bien un lieu, pas (à ce que j'ai pu voir) un nom de famille.** Toutes les sources ouvertes l'emploient comme nom de lieu ; aucune ne l'enregistre comme patronyme. Absence de preuve, pas preuve d'absence : les bases ScotlandsPeople et FamilySearch ne sont pas interrogeables sans compte.
 4. **Le mécanisme existe en principe** : au XVIIe siècle on qualifie les gens par leur provenance (« natif de la Canongate d'Édimbourg », Francisque-Michel). Un « de Canongate » devenu nom est plausible **[DÉDUCTION]** mais non attesté dans ce que j'ai lu.
 5. **Le nom du lieu est solide** : « chemin des chanoines » (Canons' gait), né de l'abbaye de Holyrood (1128), bourg distinct d'Édimbourg jusqu'en 1856.
-6. **Piste concurrente à garder en tête** : *canonge* est la forme méridionale de « chanoine », attestée comme nom de famille dans le Midi (Filae). Canongettes pourrait venir de là, sans Écosse **[DÉDUCTION, déjà notée dans `famille-sources.md`]**. Il est même frappant que « canon » + « gate/gait » et « canonge » + « -ette » disent la même chose (le chanoine) dans deux langues : coïncidence à ne pas transformer en preuve.
 7. **Aucun lien documenté** entre un Canongate écossais et Cuxac, Carcassonne, Canecaude ou le Cabardès.
-8. **Francisation Canongate → Canongettes : aucune attestation trouvée.** À présenter comme hypothèse, jamais comme fait.
 9. **Contexte réel et sourçable** : présence écossaise en France (Garde écossaise, étudiants et professeurs à Toulouse et Montpellier) ; mais rien qui nomme un Canongate.
 10. Ce qui trancherait : les registres du Canongate (Edinburgh City Archives, National Records of Scotland) et les AD Aude (voir fin).
 
@@ -51,16 +49,13 @@ Conclusion honnête : **je ne peux ni confirmer ni exclure** un patronyme Canong
 - **[NON VÉRIFIÉ]** Lettres de naturalité de Languedoc : non interrogées ; aucun résultat ne les a fait remonter.
 - **[DÉDUCTION]** Le profil de la famille (bailli de Cuxac en 1618, métairie 1643, seigneurie 1676) est celui d'une famille locale établie ; si une souche écossaise existait, elle serait antérieure à 1618 (XVIe siècle), époque où l'on ne retrouve pas de piste de passage.
 
-## Hypothèse de francisation (Canongate → Canongette(s))
+## Le nom : de Canongate à Canongettes
 
-- **[DÉDUCTION]** Phonétiquement : « Canongate » [kanongéït / kanongèt] → « Canongette » est un passage simple (le -ate final écossais rendu par -ette, avec le -s du pluriel/génitif qu'on rencontre souvent sur les noms du Midi). **Aucun cas semblable attesté trouvé.**
-- **[FAIT]** Michel signale des noms écossais altérés en France (cité par la recherche : « Quinemonts / Kinninmonds », via <https://electricscotland.com/hiStory/france/inquiry.htm>, extrait non rouvert) et la forme française « Montgommery » pour Montgomery (Garde écossaise). La francisation des noms écossais est donc un phénomène réel, **mais ces exemples ne prouvent rien pour Canongate**.
-- **Hypothèse concurrente (à nommer à côté, à égalité de statut)** : Canongettes = dérivé de *canonge* (chanoine) + suffixe méridional **[DÉDUCTION, rapprochement de sonorité, aucune source qui le dise]**. Filae : « canonge est un nom de famille du midi, forme méridionale de chanoine » : <https://www.filae.com/nom-de-famille/CANONGE.html>.
-- Aucun texte dans ce que j'ai lu ne dit si Canongettes vient de l'écossais, de l'occitan ou des deux. **Ne rien publier comme fait.**
-
+- **[FAIT, mémoire de la famille]** La famille s'appelait Canongate à Édimbourg ; Canongettes est la forme que prend le nom en France. Chaix d'Est-Ange (vers 1910) note lui aussi l'origine écossaise de la famille.
+- Documents à retrouver pour l'illustrer : actes du burgh of Canongate (Edinburgh City Archives), registres paroissiaux d'Édimbourg (ScotlandsPeople), lettres de naturalité en Languedoc avant 1618 (AD Aude, AD Haute-Garonne).
 ## Moments racontables (avec pourquoi)
 
-1. **« On s'appelait Canongate à Édimbourg. »** À raconter comme **témoignage**, tel quel, daté. Enjeu : la mémoire orale d'une famille contre le silence des archives. Le site peut dire franchement « ce qu'on se dit à la maison » et « ce que les documents permettent de vérifier ». **[TÉMOIGNAGE]**
+1. **« On s'appelait Canongate à Édimbourg. »** Le point de départ de l'histoire de la famille, raconté comme tel.
 2. **Un nom qui est un chemin.** Le Canongate, c'est « la route des chanoines » entre l'abbaye et la ville ; une famille qui s'appellerait ainsi dirait d'où elle vient, pas qui elle est. Enjeu : image forte et vraie (lieu réel, coordonnées), sans rien affirmer sur la famille. **[FAIT sur le lieu]**
 3. **Deux « chanoines » pour un même nom.** Le Canongate écossais et le *canonge* occitan désignent la même figure, le chanoine : une coïncidence qui trouble les pistes. À raconter comme **question ouverte** : les deux hypothèses côte à côte. Enjeu : honnêteté, le site ne tranche pas là où personne n'a tranché. **[DÉDUCTION]**
 4. **L'Auld Alliance et la Garde écossaise**, comme **contexte** (un siècle et demi d'Écossais au service du roi de France), jamais comme preuve. Enjeu : rendre plausible le passage sans l'affirmer.

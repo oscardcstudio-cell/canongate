@@ -16,7 +16,7 @@ beforeAll(async () => {
 describe('fiches', () => {
 	it('fiche d’André : naissance, décès non vérifié, famille, source, trous', async () => {
 		const a = (await loadPerson(db, 'andre'))!;
-		expect(a.birth?.date).toBe('1730');
+		expect(a.birth?.date).toBe('22 août 1730');
 		expect(a.death?.status).toBe('non_verifie');
 		expect(a.family.find((f) => f.person.id === 'gabriel')?.relation).toBe('Parent');
 		expect(a.family.find((f) => f.person.id === 'reine')?.relation).toBe('Conjointe');
