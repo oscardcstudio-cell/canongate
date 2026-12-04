@@ -23,15 +23,18 @@ Accès : **OK** = Claude lit directement · **Navigateur** = Oscar ouvre et envo
 
 | Source | Ce qu'on y trouve | Comment | Accès |
 |---|---|---|---|
-| **AD de l'Aude** | Registres de Villardonnel, Cuxac, Carcassonne ; notaires ; papiers Mahul ; vente de 1785 | archivesdepartementales.aude.fr | Non testé. Visionneuses mieux lues en captures |
-| **AD de l'Oise** | Beauvais (mariage 1772), Allonne, cadastre de Bongenoult, matricules militaires | archives.oise.fr | Non testé |
-| **FranceArchives** | Inventaires de toutes les archives, avec cotes | `https://francearchives.gouv.fr/fr/search?q=TERME` | Navigateur |
+| **AD de l'Aude** | Registres de Villardonnel, Cuxac, Carcassonne ; notaires ; papiers Mahul ; vente de 1785 | `https://archivesdepartementales.aude.fr/archives-en-ligne` (ou FamilySearch, collection 5000211) | Navigateur (anti-robot, 2026-12-04) |
+| **AD de l'Oise** | Beauvais (mariage 1772), Allonne, cadastre de Bongenoult, matricules militaires | Portail de numérisation `https://ressources.archives.oise.fr/v2/ad60/registre.html` | OK (2026-12-04) ; licence d'utilisation à accepter par Oscar avant de lire les images |
+| **FranceArchives** | Inventaires de toutes les archives, avec cotes | `https://francearchives.gouv.fr/fr/search?q=TERME` | Navigateur (confirmé 2026-12-04) |
 | **Archives nationales (SIV)** | Minutier central des notaires de Paris, titres de noblesse | `https://www.siv.archives-nationales.culture.gouv.fr/siv/` | OK avec User-Agent de navigateur |
-| **Léonore** | Légion d'honneur (décédés avant 1977) | leonore.archives-nationales.culture.gouv.fr | Application JS, API non testée |
+| **Léonore** | Légion d'honneur (décédés avant 1977) | `https://www.leonore.archives-nationales.culture.gouv.fr/ui/` (avec `www.`) | Navigateur (API bloquée, 2026-12-04) |
 | **SHD Vincennes** | Officiers d'Ancien Régime (Royal-Roussillon, gardes du corps), série Yb | servicehistorique.sga.defense.gouv.fr | OK pour le site ; pièces → demande de copie |
 | **Mémoire des hommes** | Morts pour la France, registres militaires | memoiredeshommes.sga.defense.gouv.fr | Navigateur |
 | **Geneanet / FamilySearch** | Arbres, relevés, scans | — | Navigateur (403 / compte). Pistes [NON VÉRIFIÉ] |
 | **RetroNews** | Presse ancienne (faire-part 1860, 1883, 1899) | retronews.fr | Non testé, en partie payant |
+
+| **Médiathèque de Carcassonne, fonds Mahul** | Manuscrits : « Reconnoissances de Canecaude, 1779 » (n° 218), « Lieve de Villardonnel, 1680 » (n° 212) | Notices CCFr ; demande de copie | OK (notices) |
+| **La Roque et Barthélemy, *Catalogue des gentilshommes* (1789)** | Assemblées de la noblesse par bailliage | archive.org `cataloguedesgent01laro`, `…02laro` | OK |
 
 ## Écosse
 
@@ -54,4 +57,4 @@ python scripts/archive.py texte IDENTIFIANT data/private/telechargements/ID.txt
 python scripts/archive.py partout "Canongettes"                      # tous les livres (Open Library)
 ```
 
-Sous Windows : `PYTHONIOENCODING=utf-8` si les accents sortent mal. Lancer `dedans` pour chaque graphie (liste dans `METHODE.md`). Les gros téléchargements vont dans `data/private/telechargements/` (non versionné).
+Lancer `dedans` pour chaque graphie (liste dans `METHODE.md`). Les gros téléchargements vont dans `data/private/telechargements/` (non versionné).

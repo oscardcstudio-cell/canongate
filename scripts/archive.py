@@ -137,6 +137,10 @@ def partout(terme, numero=1):
 
 
 def main(a):
+    # Windows : la console n'est pas en UTF-8 par défaut, les accents plantaient print().
+    for flux in (sys.stdout, sys.stderr):
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(encoding="utf-8", errors="replace")
     if len(a) < 2 or a[1] in ("-h", "--help", "aide"):
         print(__doc__)
         return
