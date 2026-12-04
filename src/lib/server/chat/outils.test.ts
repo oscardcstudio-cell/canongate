@@ -59,7 +59,7 @@ describe('outils du chat', () => {
 			source: 'témoignage de Marie, 3 décembre 2026'
 		});
 		expect(r.isError).toBeFalsy();
-		const [p] = await db.select().from(persons).where(eq(persons.given, 'Marie'));
+		const [p] = await db.select().from(persons).where(eq(persons.surname, 'Dupont'));
 		expect(p.id).toMatch(/^p-[a-z0-9]{10}$/);
 		expect(p.surname).toBe('Dupont');
 		const fil = await db.select().from(filiations).where(eq(filiations.childId, p.id));

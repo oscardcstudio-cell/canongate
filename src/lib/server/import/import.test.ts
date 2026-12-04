@@ -34,7 +34,9 @@ describe('importDemo', () => {
 		expect(byId.e1859).toBe('deduction');
 		const [pierre1] = await db.select().from(filiations).where(eq(filiations.childId, 'pierre1'));
 		expect(pierre1.status).toBe('deduction');
-		expect((await db.select().from(unions)).length).toBe(4); // Gabriel-Melchior, André, Henri-Emmanuel, André (1941)
+		// une union par couple distinct de `conjoints`
+		const couples = new Set(canonData.persons.flatMap((p) => p.conjoints.map((c) => [p.id, c].sort().join('|'))));
+		expect((await db.select().from(unions)).length).toBe(couples.size);
 		const [oscar] = await db.select().from(persons).where(eq(persons.id, 'oscar'));
 		expect(oscar.living).toBe(true);
 		const log = await db.select().from(changeLog);

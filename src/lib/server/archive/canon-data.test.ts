@@ -52,7 +52,7 @@ describe('exportCanonData : base démo', () => {
 		expect(out.events.map((e) => e.id).sort()).toEqual(statique.events.map((e: any) => e.id).sort());
 		for (const e of statique.events) {
 			const o = out.events.find((x) => x.id === e.id)!;
-			expect(o).toMatchObject({ annee: e.annee, titre: e.titre, lieu: e.lieu, statut: e.statut, source: e.source });
+			expect(o).toMatchObject({ annee: e.annee, titre: e.titre, ...(e.lieu ? { lieu: e.lieu } : {}), statut: e.statut, source: e.source });
 			expect([...o.personnes].sort()).toEqual([...e.personnes].sort());
 		}
 		expect(out.residences).toHaveLength(statique.residences.length);

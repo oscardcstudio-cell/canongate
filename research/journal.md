@@ -84,3 +84,14 @@ Découverte, Piste · Fichiers : research/agents/2026-12-04-geneanet.md, data/pr
 - [NON VÉRIFIÉ, index Geneanet] Jean-François (1740-1815) × Marguerite La Morte, décès à Versailles : la « Dlle La Mort » pensionnée en 1790 est son épouse. Louis-Jacob × 1756 Marie-Marguerite de Forges à Dourgne (Tarn). Dossier de Légion d'honneur d'Henri-Emmanuel (Léonore).
 
 > Accès (à ne pas retester) : Geneanet passe dans le Chrome d'Oscar (extension Claude, compte Geneanet connecté) ; sans compte, limite d'une dizaine de fiches. Le navigateur intégré de l'application est bloqué par l'anti-robot de Geneanet et de Google Books. Le retour de `javascript_tool` est tronqué à ~700 caractères : on ne vide pas une liste de résultats par là. Lecture en volume : agent Sonnet, jamais la conversation principale.
+
+### Mahul, tome III en ligne (Google Livres), pages Villardonnel
+
+Découverte · Fichiers : research/agents/2026-12-04-mahul-gallica.md
+
+- [FAIT] Tome III lisible en pleine vue : <https://books.google.fr/books?id=WfVNAAAAcAAJ> (pp. 164-203). Tome IV (Cuxac-Cabardès) : `6BdDAAAAcAAJ`. Gallica : défi anti-robot, non utilisé.
+- [FAIT, relu sur l'image, p. 179] 3 février 1728 : Dominique de Voisins vend la moitié de Villardonnel et de Seriès à Pierre de Canongettes, 8 500 livres (Belichon, notaire). Mahul écrit 1725 en p. 164 : écart noté. Gabriel-Melchior seigneur en 1737, André en 1763, vente à Antoine Mahul le 6 février 1786.
+- [FAIT, relu sur l'image, t. IV p. 415] Jean Canongètes, recteur de Saint-Clément de Moussoulens en 1582 ; François Canongettes, recteur de Cuxac-Cabardès en 1614. Lien de parenté non dit : non rattachés.
+- [DÉDUCTION] p. 183 nomme le vendeur de 1786 « Melchior de Canongettes » ; la généalogie (p. 196) et la vente détaillée disent André : on garde André, à trancher sur le contrat (AD Aude, Plauzolles).
+
+> Restent : Belissens (t. I p. 378, t. II p. 634, t. III pp. 29 et 38), t. IV pp. 423 et 425, t. V pp. 182 et 605.
