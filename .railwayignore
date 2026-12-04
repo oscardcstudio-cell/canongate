@@ -1,0 +1,10 @@
+# Ce qui ne sert pas à l'image du site : on ne l'envoie pas à Railway (envoi plus léger, moins de coupures).
+maquette/assets/captures/
+research/
+references/
+docs/
+data/
+test-results/
+playwright-report/
+.beads/
+.superpowers/
