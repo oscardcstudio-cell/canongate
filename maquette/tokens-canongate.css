@@ -68,6 +68,7 @@
     --cg-lignee-l: 320px;      /* colonne de la lignée, sur grand écran */
     --cg-lignee-gen: 6ch;      /* numéro de génération dans la lignée */
     --cg-chercher-l: 380px;
+    --cg-chercher-barre-l: 300px;
     --cg-chercher-h: 60vh;     /* liste des personnes trouvées */
     --cg-pers-l: 240px;        /* largeur mini d'une personne avant de passer à la ligne */
     --cg-pers-max: 420px;
@@ -76,6 +77,28 @@
     --cg-rail-x: 12px;         /* où tombe le filet dans ce retrait */
     --cg-rail-y: 26px;         /* hauteur du crochet : la ligne du prénom */
     --cg-rail-y-centre: 36px;  /* la personne au centre : la ligne de sa génération */
+
+    /* arbre, vue d'ensemble dessinée (nombres lus par le script, en px du dessin) */
+    --cg-ens-col: 340;         /* une colonne par génération */
+    --cg-ens-ligne: 28;        /* hauteur d'une personne seule */
+    --cg-ens-sous-col: 330;    /* une fratrie sans descendance rangée côte à côte : pas d'une colonne à l'autre */
+    --cg-ens-ecart: 2;         /* entre frères et sœurs */
+    --cg-ens-ecart-cousins: 18;/* entre deux fratries */
+    --cg-ens-coude: 24;        /* le filet tourne juste avant la colonne de l'enfant */
+    --cg-ens-point: 4;         /* rayon du point d'une personne, à l'écran */
+    --cg-ens-gen-ecart: 64px;  /* hauteur du bandeau des générations */
+    --cg-ens-etiquette-l: 320px;
+    --cg-ens-loin: .6;         /* sous ce zoom, le prénom seul : on voit plus de monde */
+    --cg-ens-cible: 26px;      /* hauteur d'un nom à la souris ; au doigt, --hit */
+    --cg-ens-trait: 1.5px;
+    --cg-ens-trait-fort: 3px;
+    --cg-ens-tiret: 6px;
+    --cg-ens-vide: 5px;
+    /* arbre, vue d'ensemble au téléphone */
+    --cg-plan-retrait: 14px;   /* retrait d'une génération */
+    --cg-plan-max: 640px;      /* l'arborescence ne s'étale pas : la génération reste près du nom */
+    --cg-plan-rail-x: 4px;
+    --cg-plan-rail-y: 24px;
 
     /* grammaire de la certitude : un fait se dit par la forme du trait, jamais par une teinte */
     --cg-tiret: 6 4;           /* déduction */

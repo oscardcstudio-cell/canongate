@@ -168,10 +168,34 @@ data: {"type":"fin","conversation":"c1"}
 	await expect(carte.locator('.cg-aa-apres')).toContainText('Henri-Jean');
 });
 
-test('l’arbre se redessine quand le chat écrit, sans perdre la personne regardée', async ({ page }) => {
+test('l’arbre se redessine quand le chat écrit, sans perdre le zoom', async ({ page }) => {
+	/* sans personne dans l'adresse : la vue d'ensemble de toute la famille */
 	await page.goto(`${CHAT}/maquette/#/arbre`);
+	await expect(page.locator('.cg-arbre-plein')).toHaveAttribute('data-vue', 'ensemble');
+	const monde = page.locator('.cg-arbre-monde');
+	await expect(monde).toHaveAttribute('transform', /scale/);
+	await page.locator('[data-z="plus"]').click();
+	await page.waitForTimeout(800);
+	const zoom = await monde.getAttribute('transform');
+	const avant = await page.locator('.cg-arbre-svg [data-id]').count();
+
+	await page.getByRole('button', { name: 'Demander' }).click();
+	await envoyer(page, 'ajoute Lucie Arbre');
+	const carte = page.locator('.cg-modif').last();
+	await expect(carte).toContainText('Lucie Arbre');
+	await expect.poll(() => page.locator('.cg-arbre-svg [data-id]').count()).toBe(avant + 1);
+	await expect(page.locator('.cg-arbre-monde')).toHaveAttribute('transform', zoom!);
+
+	await carte.getByRole('button', { name: 'Annuler' }).click();
+	await expect(carte).toHaveAttribute('data-etat', 'inactif');
+	await expect.poll(() => page.locator('.cg-arbre-svg [data-id]').count()).toBe(avant);
+	await expect(page.locator('.cg-arbre-monde')).toHaveAttribute('transform', zoom!);
+});
+
+test('l’arbre, détail d’une personne : le chat écrit, la personne regardée reste au centre', async ({ page }) => {
+	await page.goto(`${CHAT}/maquette/#/arbre/gabriel`);
 	const arbre = page.locator('.cg-arbre');
-	await expect(arbre).toHaveAttribute('data-centre', /.+/);
+	await expect(arbre).toHaveAttribute('data-centre', 'gabriel');
 	/* on met quelqu'un d'autre au centre : c'est ce que le redessin doit garder */
 	const autre = page.locator('.cg-foyer .cg-pers[data-id]').first();
 	const id = await autre.getAttribute('data-id');
@@ -192,27 +216,30 @@ test('l’arbre se redessine quand le chat écrit, sans perdre la personne regar
 	await expect(page.locator('.cg-arbre')).toHaveAttribute('data-centre', id!);
 });
 
-test('l’arbre : la recherche met une personne au centre, le retour la rend, toucher le centre ouvre la fiche', async ({ page }) => {
+test('l’arbre : de la vue d’ensemble au détail et retour, la recherche, la fiche', async ({ page }) => {
 	await page.goto(`${CHAT}/maquette/#/arbre`);
-	const arbre = page.locator('.cg-arbre');
-	await expect(arbre).toHaveAttribute('data-centre', /.+/);
-	const depart = await arbre.getAttribute('data-centre');
-	/* la recherche saute à une autre personne */
-	const champ = page.getByRole('combobox', { name: 'Chercher une personne' });
-	const carte = page.locator('.cg-foyer .cg-pers[data-id]').first();
-	const autre = await carte.getAttribute('data-id');
-	const nomEl = carte.locator('.cg-pers-nom');
-	const nom = (await carte.locator('.cg-pers-prenom').innerText()) + ((await nomEl.count()) ? ' ' + (await nomEl.innerText()) : '');
-	await champ.fill(nom);
+	const ens = page.locator('.cg-arbre-plein');
+	await expect(ens).toHaveAttribute('data-vue', 'ensemble');
+	/* la recherche choisit la personne dans la vue d'ensemble, sans la quitter */
+	await page.getByRole('combobox', { name: 'Chercher une personne' }).fill('Gabriel-Melchior');
 	await page.getByRole('option').first().click();
-	await expect(arbre).toHaveAttribute('data-centre', autre!);
-	await expect(page).toHaveURL(new RegExp(`#/arbre/${autre}$`));
-	/* retour : la personne d'avant revient au centre */
-	await page.goBack();
-	await expect(arbre).toHaveAttribute('data-centre', depart!);
-	/* toucher la personne au centre ouvre sa fiche */
+	const fiche = page.locator('.cg-ens-fiche');
+	await expect(fiche).toBeVisible();
+	await expect(fiche.locator('.cg-fiche-nom')).toContainText('Gabriel-Melchior');
+	await expect(page.locator('.cg-ens-n.est-choisi')).toHaveAttribute('data-ens', 'gabriel');
+	/* le détail en plus : sa famille, puis retour à toute la famille, au même endroit (lu après le glissé vers la personne) */
+	await page.waitForTimeout(800);
+	const zoom = await page.locator('.cg-arbre-monde').getAttribute('transform');
+	await fiche.getByRole('link', { name: 'Voir sa famille' }).click();
+	await expect(page).toHaveURL(/#\/arbre\/gabriel$/);
+	await expect(page.locator('.cg-arbre')).toHaveAttribute('data-centre', 'gabriel');
+	await page.getByRole('link', { name: '← Toute la famille' }).click();
+	await expect(ens).toHaveAttribute('data-vue', 'ensemble');
+	await expect(page.locator('.cg-arbre-monde')).toHaveAttribute('transform', zoom!);
+	/* toucher la personne au centre du détail ouvre sa fiche */
+	await page.goto(`${CHAT}/maquette/#/arbre/gabriel`);
 	await page.locator('.cg-centre .ui-label').first().click();
-	await expect(page).toHaveURL(new RegExp(`#/personne/${depart}$`));
+	await expect(page).toHaveURL(/#\/personne\/gabriel$/);
 });
 
 test('le flux se coupe : le début reste, « Réessayer » relance', async ({ page }) => {
