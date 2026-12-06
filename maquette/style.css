@@ -1344,7 +1344,7 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-chrono .ui-ligne { grid-template-columns: minmax(0, 1fr) auto; }
   .cg-chrono .cg-chrono-an { grid-column: 1 / -1; }
 
-  .cg-chat { width: 100%; border-left: 0; transform: translateY(100%); }
+  .cg-chat { width: 100%; border-left: 0; transform: translateY(100%); top: var(--cg-vv-haut, 0); bottom: auto; height: var(--cg-vv-h, 100dvh); }
 }
 
 @media (max-width: 640px) {

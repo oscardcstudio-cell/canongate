@@ -799,6 +799,20 @@
   try { el.nom.value = localStorage.getItem(CLE_NOM) || ''; } catch (e) { /* stockage refusé */ }
   majSigne();
   majEnvoyer();
+  /* Au téléphone, le clavier recouvre le bas de l'écran sans réduire la page : le panneau prend la hauteur
+     de ce qui reste visible (visualViewport), pour que le champ où l'on écrit reste au-dessus du clavier. */
+  var vv = window.visualViewport;
+  if (vv) {
+    var racine = document.documentElement;
+    var ajuster = function () {
+      racine.style.setProperty('--cg-vv-h', vv.height + 'px');
+      racine.style.setProperty('--cg-vv-haut', vv.offsetTop + 'px');
+      if (document.activeElement === el.texte) el.fil.scrollTop = el.fil.scrollHeight;
+    };
+    vv.addEventListener('resize', ajuster);
+    vv.addEventListener('scroll', ajuster);
+    ajuster();
+  }
   /* « Demander » depuis une autre page du site (la page de dépôt) rouvre la maquette avec le panneau ouvert */
   if (/[?&]demander=1(&|$)/.test(location.search)) setTimeout(ouvrir, 300);
 })();
