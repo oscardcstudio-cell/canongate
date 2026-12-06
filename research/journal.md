@@ -160,3 +160,13 @@ Recherche vide, Piste · Fichiers : research/agents/2026-12-06-scotlandspeople-i
 - Coûts : testament 10 crédits, entrée de registre 6 crédits (1 crédit = 25 p) ; sélection proposée à Oscar : au plus 70 crédits (17,50 £). Le ScotlandsPeople Centre à Édimbourg : 15 £ la journée, consultation illimitée.
 
 > Non lus : Smith du Midlothian (18), Smythe d'Édimbourg (23), baptêmes d'Édimbourg et de St Cuthbert hors Canongate. Pas d'index de kirk session : CH2/122 à demander aux NRS.
+
+### Deux testaments Smyth du Canongate achetés (20 crédits, accord d'Oscar)
+
+Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople/ (dépôt privé)
+
+- [NON VÉRIFIÉ, lecture partielle de l'image] Thomas Smyth, malteur, bourgeois du Canongate, testament daté du 8 juin 1579 (CC8/8/7) : un frère Johne Smyth semble exécuteur ; un Andro Smyth (fils ?) cité.
+- [NON VÉRIFIÉ, lecture partielle de l'image] Andro Smyth, malteur, bourgeois du Canongate, 26 mai 1606 (CC8/8/41) : déclaration d'août 1605 devant notaire nommant Johne Smyth, son fils, et Salamon Smyth, son frère (probablement le Salamon mort en 1607, CC8/8/42 [DÉDUCTION]) ; George Smyth cité dans les legs.
+- [FAIT NÉGATIF, dans ce qui a pu être lu] Aucun nom Canongate porté par une personne, aucun avocat, aucun forgeron, aucune mention de la France ou de la Norvège ; « Cannogait » n'est que le lieu.
+
+> L'écriture (secretary hand écossaise) n'a pas pu être transcrite ligne à ligne : relecture par un paléographe ou à la main avant de citer. Solde du compte : 10 crédits.
