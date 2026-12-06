@@ -143,13 +143,13 @@
         '<nav class="cg-fil" aria-label="Retour"><a href="#/arbre/' + CG.esc(p.id) + '">← Retour à l’arbre</a></nav>' +
         '<header class="cg-fiche-tete">' +
         '<p class="ui-label">Génération ' + CG.romain(p.generation) + (p.placeholder ? ' · à retrouver' : '') + '</p>' +
-        '<h1 class="cg-display cg-display--fiche">' + CG.esc(p.prenom) + (p.nom && !(p.vivant && !p.placeholder) ? '<span>' + CG.esc(p.nom) + '</span>' : '') + '</h1>' +
+        '<h1 class="cg-display cg-display--fiche">' + CG.esc(p.prenom) + (p.nom && !p.placeholder ? '<span>' + CG.esc(p.nom) + '</span>' : '') + '</h1>' +
         (p.fonction ? '<p class="cg-fiche-fonction cg-lecture">' + CG.esc(p.fonction) + ' ' + CG.marque(p.statut, p.sources) + '</p>' : '') +
         '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', p.id) + '">Je sais quelque chose</a>' +
         '</header>' +
-        (p.vivant || p.placeholder ? '' : '<div class="ui-chiffres cg-fiche-chiffres" style="--cols:4">' +
+        (p.placeholder ? '' : '<div class="ui-chiffres cg-fiche-chiffres" style="--cols:4">' +
           chiffre('Naissance', n.annee, n.lieu ? CG.lienLieu(CG.lieu(n.lieu)) : 'lieu inconnu', n.statut, p.sources) +
-          chiffre('Mort', d.annee, d.lieu ? CG.lienLieu(CG.lieu(d.lieu)) : (d.annee ? 'lieu inconnu' : 'date inconnue'), d.statut, p.sources) +
+          (p.vivant ? chiffre('Aujourd’hui', 'vivant', '') : chiffre('Mort', d.annee, d.lieu ? CG.lienLieu(CG.lieu(d.lieu)) : (d.annee ? 'lieu inconnu' : 'date inconnue'), d.statut, p.sources)) +
           chiffre('Lieux', lieuxIds.length, 'sur la carte') +
           chiffre('Documents', docsP.length, docsP.filter(function (x) { return x.statut === 'manquant'; }).length + ' manquant(s)') +
           '</div>') +

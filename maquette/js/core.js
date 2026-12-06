@@ -86,7 +86,6 @@
 
   CG.nom = function (p) {
     if (!p) return '';
-    if (p.vivant) return p.prenom;
     return (p.prenom + ' ' + (p.nom || '')).trim();
   };
   /* Prénom court pour les étiquettes (carte, arbre, listes) : deux éléments au plus d'un prénom composé

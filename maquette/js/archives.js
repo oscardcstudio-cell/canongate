@@ -23,7 +23,7 @@
     return '<form class="ui-form cg-filtres" onsubmit="return false">' +
       '<div class="ui-champ"><label class="ui-label" for="f-type">Type</label><select class="ui-input" id="f-type" data-f="type">' + opt('', 'Tous les types', sel.type) + types.map(function (t) { return opt(t, TYPES[t] || t, sel.type); }).join('') + '</select></div>' +
       '<div class="ui-champ"><label class="ui-label" for="f-pers">Personne</label><select class="ui-input" id="f-pers" data-f="personne">' + opt('', 'Toute la famille', sel.personne) +
-      D.persons.filter(function (p) { return !p.vivant && !p.placeholder; }).map(function (p) { return opt(p.id, CG.nom(p), sel.personne); }).join('') + '</select></div>' +
+      D.persons.filter(function (p) { return !p.placeholder; }).map(function (p) { return opt(p.id, CG.nom(p), sel.personne); }).join('') + '</select></div>' +
       '<div class="ui-champ"><label class="ui-label" for="f-lieu">Lieu</label><select class="ui-input" id="f-lieu" data-f="lieu">' + opt('', 'Tous les lieux', sel.lieu) +
       D.places.map(function (l) { return opt(l.id, l.nom, sel.lieu); }).join('') + '</select></div>' +
       '<div class="ui-actions"><button type="button" class="ui-btn ui-btn--2" data-raz>Tout afficher</button></div>' +

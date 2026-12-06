@@ -60,7 +60,7 @@
     var n = p.naissance, d = p.deces;
     function u(v, s) { return s && s !== 'fait' ? '<span class="cg-u" data-statut="' + s + '">' + v + '</span>' : v; }
     if (p.placeholder) return 'à retrouver';
-    if (p.vivant) return '';
+    if (p.vivant) return n && n.annee ? 'né en ' + u(n.annee, n.statut) : 'vivant';
     if (n && n.annee && d && d.annee) return u(n.annee, n.statut) + ' – ' + u(d.annee, d.statut);
     if (n && n.annee) return 'né en ' + u(n.annee, n.statut);
     if (d && d.annee) return 'mort en ' + u(d.annee, d.statut);
@@ -146,7 +146,7 @@
         var fo = g.append('foreignObject').attr('width', W).attr('height', H);
         fo.append('xhtml:div').attr('class', 'cg-noeud' + (p.placeholder ? ' cg-noeud--vide' : '') + (p.vivant ? ' cg-noeud--vivant' : ''))
           .html('<span class="cg-noeud-prenom">' + CG.esc(CG.prenom(p)) + '</span>' +
-            '<span class="cg-noeud-nom">' + CG.esc(p.vivant && !p.placeholder ? '' : p.nom || '') + '</span>' +
+            '<span class="cg-noeud-nom">' + CG.esc(p.placeholder ? '' : p.nom || '') + '</span>' +
             '<span class="cg-noeud-dates">' + datesNoeud(p) + '</span>');
       });
 
