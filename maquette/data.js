@@ -280,8 +280,8 @@ window.CANON_DATA = {
       inconnus: ["Son parcours"] },
 
     { id: "pere", prenom: "Ton père", nom: "à compléter", sexe: "M", generation: 11, placeholder: true, vivant: true,
-      parents: ["andre2", "marieange"], conjoints: [], statut: "temoignage", sources: ["temoignage_oscar"],
-      inconnus: ["Tout : c'est lui qui le racontera"] },
+      parents: ["andre2", "marieange"], conjoints: [], statut: "fait", sources: ["temoignage_oscar"],
+      inconnus: [] },
 
     { id: "oscar", prenom: "Oscar", nom: "", sexe: "M", generation: 12, vivant: true,
       parents: ["pere"], conjoints: [], statut: "fait", sources: [], inconnus: [] }
