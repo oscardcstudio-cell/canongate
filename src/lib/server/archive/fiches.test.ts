@@ -37,7 +37,7 @@ describe('fiches', () => {
 	it('accueil : personnes par génération, lieux', async () => {
 		const i = await listIndex(db);
 		expect(i.persons[0].id).toBe('louis');
-		expect(i.places.length).toBe(10);
+		expect(i.places.length).toBe(14);
 	});
 });
 

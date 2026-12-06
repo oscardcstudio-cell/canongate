@@ -4,8 +4,26 @@
     {
       "name": "maquette",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "4517", "--directory", "maquette"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4517",
+        "--directory",
+        "maquette"
+      ],
       "port": 4517
+    },
+    {
+      "name": "app-verif",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "dev",
+        "--port",
+        "5187",
+        "--strictPort"
+      ],
+      "port": 5187
     }
   ]
 }

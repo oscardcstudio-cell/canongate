@@ -33,28 +33,45 @@ window.CANON_DATA = {
     revue_toulouse: { label: "Revue de Toulouse et du Midi de la France, p. 354 (Solférino, 15e batterie, capitaine Canecaude)", url: null },
     geneanet_lionserge: { label: "Geneanet, arbre de Lionel Corcy (lionserge), lu le 4 décembre 2026", url: "https://gw.geneanet.org/lionserge?lang=fr&n=de+canongettes+de+canecaude" },
     ens_36: { label: "État de la noblesse française subsistante, vol. 36, p. 54-56 (cité par l'arbre Geneanet wikifrat)", url: null },
-    echos_1995: { label: "Les Échos n° 16836, 14 février 1995, p. 46", url: null }
+    echos_1995: { label: "Les Échos n° 16836, 14 février 1995, p. 46", url: null },
+    ad11_2485: { label: "Archives départementales de l'Aude, réponse 2485/AD11-2024 du 4 décembre 2024 : inventaire des liasses B 251, B 406, B 407, B 448, B 550, B 555, B 956, B 1017, B 1060 (justice, 1685-1761)", url: null },
+    anf_2020: { label: "Association d'entraide de la noblesse française, Commission des preuves, courrier du 22 mai 2020 (d'après le dossier de la famille)", url: null },
+    prost_1730: { label: "Prost de Royer, Dictionnaire de jurisprudence et des arrêts, t. 5 ; renvoie au Journal de M. de Juin, t. 5, arrêt 40, p. 68 (lu en extrait Gallica)", url: null },
+    an_f7_3566: { label: "Archives nationales, F/7/3566 (demandes de passeports, an XIII), d'après l'état des fonds F/7/3564-3580", url: null },
+    chatelet_1789: { label: "Procédure criminelle instruite au Châtelet de Paris sur les journées des 5 et 6 octobre 1789 (lu en extrait)", url: null },
+    presse_1847_1870: { label: "Annuaire militaire, L'Écho de la guerre (1859), F. Girard, Histoire de la guerre d'Italie (1860), Journal officiel (1869-1870) : extraits Gallica", url: null },
+    lambin_1909: { label: "Paul Lambin, Souvenirs de la guerre : Compiègne en 1870-1871, 1909 (lu en extrait)", url: null },
+    registre_aragon: { label: "Registre paroissial d'Aragon, 1640-1641 (capture Geneanet, cote à retrouver aux Archives de l'Aude)", url: null },
+    myheritage_bresil: { label: "MyHeritage, Brésil, fiches d'immigration de Rio de Janeiro 1900-1965 (index)", url: null },
+    jo_1938_1959: { label: "Journal officiel, 14 septembre 1938, 9 novembre 1947, 2 janvier 1958 et 1959 (index MyHeritage)", url: null },
+    memoires_carcassonne: { label: "Mémoires de la Société des arts et des sciences de Carcassonne, 2e série (extraits Gallica)", url: null },
+    bodinier_2005: { label: "Gilbert Bodinier, Les gardes du corps de Louis XVI, dictionnaire biographique, 2005 (notice Jean-François, non lue)", url: null },
+    persee_1984: { label: "« La Compagnie écossaise des gardes du corps du roi au XVIIIe siècle », Persée, 1984 (contexte)", url: null },
+    leonore_gen8: { label: "Base Léonore, dossier de la Légion d'honneur d'Henri-Emmanuel Canongete de Canecaude (non ouvert)", url: null },
+    geneanet_index: { label: "Geneanet, index des registres paroissiaux et de l'état civil de l'Aude, de l'Oise et des Yvelines (relevés capturés, actes non vus)", url: null },
+    ecrits_emmanuel: { label: "Mémoire de la famille (écrits d'Emmanuel, 2020-2026)", url: null }
   },
 
   persons: [
     { id: "louis", prenom: "Louis", nom: "de Canongettes de Canecaude", sexe: "M", generation: 1,
       naissance: null, deces: null, actif: { annee: 1618 },
       fonction: "Bailli de Cuxac, possessionné dans la paroisse de Canecaude",
-      parents: [], conjoints: [], statut: "fait", sources: ["chaix", "mahul3"],
+      parents: [], conjoints: [], statut: "fait", sources: ["chaix", "mahul3", "ecrits_emmanuel"],
+      note: "Avant d'acheter, il aurait loué une maison une vingtaine d'années à Caudebronde ; ses prénoms « Louis Jacob » diraient une arrivée récente et des parents jacobites (déductions d'Emmanuel, sans acte).",
       inconnus: ["Dates de naissance et de décès", "Épouse", "La date du départ d'Édimbourg"] },
 
     { id: "pierre1", prenom: "Pierre", nom: "de Canongettes de Canecaude", sexe: "M", generation: 2,
       naissance: null, deces: null, actif: { annee: 1643 },
       fonction: "Propriétaire à la Galiberne avec son frère Jean en 1632 ; achète la métairie de Canecaude en novembre 1643 (Aussenac, notaire à Carcassonne)",
       parents: ["louis"], parentStatut: "deduction", conjoints: [], statut: "fait", sources: ["chaix", "mahul3"],
-      note: "Chaix écrit qu'« on croit » qu'il est fils de Louis : filiation incertaine.",
+      note: "Chaix écrit qu'« on croit » qu'il est fils de Louis : filiation incertaine. Un « feu Pierre de Canongettes », dont Jean refuse la succession vers 1686-1690, est peut-être lui (Archives de l'Aude, B 1017 ; déduction).",
       inconnus: ["Dates", "Épouse", "Filiation avec Louis à confirmer"] },
 
     { id: "jean", prenom: "Jean", nom: "de Canongettes de Canecaude", sexe: "M", generation: 3,
       naissance: null, deces: { annee: 1718, statut: "fait" }, actif: { annee: 1676 },
       fonction: "Seigneur de Canecaude : la seigneurie lui est adjugée le 23 janvier 1676",
-      parents: ["pierre1"], conjoints: ["sabathier"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
-      note: "Geneanet (lionserge) le dit « sr de Cuxac » et époux d'Antoinette Sabathier (non vérifié, fiche non lue).",
+      parents: ["pierre1"], conjoints: ["sabathier"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge", "ad11_2485"],
+      note: "Geneanet (lionserge) le dit « sr de Cuxac » et époux d'Antoinette Sabathier (non vérifié, fiche non lue). Les Archives de l'Aude l'appellent « ancien seigneur de Canecaude » dès 1686-1690 (B 1017) : la seigneurie serait passée à son fils Pierre avant 1686, à lire sur les pièces.",
       inconnus: ["Date de naissance", "Acte de mariage avec Antoinette Sabathier"] },
 
     { id: "sabathier", prenom: "Antoinette", nom: "Sabathier", sexe: "F", generation: 3,
@@ -62,11 +79,18 @@ window.CANON_DATA = {
       note: "Épouse de Jean selon Geneanet (lionserge), qui ne cite pas de source ; la fiche d'origine n'a pas pu être lue.",
       inconnus: ["Dates", "Parents", "Acte de mariage"] },
 
+    { id: "marguerite_negre", prenom: "Marguerite", nom: "de Canongettes de Canecaude", sexe: "F", generation: 3,
+      naissance: null, deces: null,
+      fonction: "Épouse de Basile Nègre, bourgeois de Caudebronde",
+      parents: ["pierre1"], parentStatut: "deduction", conjoints: [], statut: "fait", sources: ["ad11_2485"],
+      note: "Vers 1686-1690, Jean, « ancien seigneur de Canecaude », demande à Basile Nègre, son mari, de rapporter les legs de Marguerite à la succession de feu Pierre de Canongettes, que Jean a refusée, pour payer les créanciers du défunt (Archives de l'Aude, B 1017). Qu'elle soit fille de Pierre, l'acheteur de 1643, est une déduction.",
+      inconnus: ["Dates", "Ses parents", "Acte de mariage"] },
+
     { id: "pierre2", prenom: "Pierre", nom: "de Canongettes de Canecaude", sexe: "M", generation: 4,
       naissance: { annee: 1659, statut: "fait" }, deces: { annee: 1737, date: "1737-09-12", lieu: "villardonnel", statut: "fait" },
       fonction: "Seigneur de Canecaude et de Villardonnel, docteur et avocat en Parlement",
-      parents: ["jean"], conjoints: ["gritti"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
-      note: "Reçoit en 1704 l'aveu des consuls et habitants de Canecaude. Enterré dans l'église de Villardonnel ; son épitaphe latine le dit né en 1659. Geneanet (lionserge) le donne né en 1650 et marié vers 1680 à Marguerite-Angélique de Gritti : on garde 1659, l'épitaphe et Mahul.",
+      parents: ["jean"], conjoints: ["gritti"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge", "ad11_2485", "anf_2020"],
+      note: "Reçoit en 1704 l'aveu des consuls et habitants de Canecaude. Enterré dans l'église de Villardonnel ; son épitaphe latine le dit né en 1659. Geneanet (lionserge) le donne né en 1650 et marié vers 1680 à Marguerite-Angélique de Gritti : on garde 1659, l'épitaphe et Mahul. Seigneur de Canecaude, il plaide sans cesse devant la justice de Carcassonne : contre un tenancier de Villardonnel qui l'injurie (1685), contre les soldats qui le guettent sur le chemin de sa maison de Labonde (1686), contre son maître valet de la métairie (1711) (Archives de l'Aude, B 406, B 407, B 448).",
       inconnus: ["Lieu de naissance", "Acte de mariage avec Marguerite-Angélique de Gritti"] },
 
     { id: "gritti", prenom: "Marguerite-Angélique", nom: "de Gritti", sexe: "F", generation: 4,
@@ -78,8 +102,8 @@ window.CANON_DATA = {
     { id: "gabriel", prenom: "Gabriel-Melchior", nom: "de Canongettes de Canecaude", sexe: "M", generation: 5,
       naissance: { annee: 1686, date: "1686-01-04", lieu: "cuxac", statut: "non_verifie" }, deces: { annee: 1763, date: "1763-10-04", lieu: "villardonnel", statut: "fait" },
       fonction: "Seigneur de Canecaude et de Villardonnel, capitaine de cavalerie au régiment de Royal-Roussillon",
-      parents: ["pierre2"], conjoints: ["francoise"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
-      note: "Dix enfants nés à Villardonnel entre 1726 et 1742. Geneanet (lionserge) : né le 4 janvier 1686 à Cuxac-Cabardès, marié le 1er avril 1723 à Françoise de Bellissen de Milhegrand, fils de Pierre et de Marguerite de Gritti (non vérifié, sans source citée).",
+      parents: ["pierre2"], conjoints: ["francoise"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge", "ad11_2485"],
+      note: "Dix enfants nés à Villardonnel entre 1726 et 1742. Geneanet (lionserge) : né le 4 janvier 1686 à Cuxac-Cabardès, marié le 1er avril 1723 à Françoise de Bellissen de Milhegrand, fils de Pierre et de Marguerite de Gritti (non vérifié, sans source citée). En 1761, il poursuit des habitants de Lastours qui ont volé du seigle à sa métairie de la Galiberne (Archives de l'Aude, B 555). Son nom figure encore dans un acte insinué à Versailles en 1775 (index Geneanet, acte non vu).",
       inconnus: ["Acte de naissance (archives de l'Aude)", "Acte de mariage (1er avril 1723 selon Geneanet)"] },
 
     { id: "mariemagdeleine", prenom: "Marie-Magdeleine", nom: "de Canongettes de Canecaude", sexe: "F", generation: 5,
@@ -126,14 +150,15 @@ window.CANON_DATA = {
     { id: "henriconstans", prenom: "Henri-Constans", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
       naissance: { annee: 1736, date: "1736-08-01", lieu: "villardonnel", statut: "fait" }, deces: null,
       fonction: "Prébendier du chapitre cathédral de Carcassonne (1760), chanoine honoraire après le concordat de 1802",
-      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3"],
+      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3", "bnf_fm"],
+      note: "Le fichier maçonnique de la BnF cite un « de Canecaude, prêtre », de la loge « ancienne seule écossaise » de la Cité de Carcassonne, sans date : c'est sans doute lui (déduction).",
       inconnus: ["Date de décès"] },
 
     { id: "jeanfrancois", prenom: "Jean-François", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
       naissance: { annee: 1740, date: "1740-07-19", lieu: "villardonnel", statut: "fait" }, deces: null,
       fonction: "Garde du corps du roi (compagnie écossaise), gouverneur des pages de la Chambre du roi, chevalier de Saint-Louis ; à Versailles",
-      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3", "bnf_fm"],
-      note: "Le fichier de la BnF le dit né à Carcassonne le 9 décembre 1741 ; Mahul donne le 19 juillet 1740. Membre des loges L'Héroïsme (1779) et Les Trois Frères unis. Geneanet (lionserge) donne 1738 : on garde Mahul.",
+      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3", "bnf_fm", "chatelet_1789", "an_f7_3566", "ecrits_emmanuel", "bodinier_2005", "persee_1984", "geneanet_index"],
+      note: "Le fichier de la BnF le dit né à Carcassonne le 9 décembre 1741 ; Mahul donne le 19 juillet 1740 ; la procédure du Châtelet lui donne 44 ans en 1789. Geneanet (lionserge) donne 1738 : on garde Mahul. Marié à Marguerite La Morte (index des insinuations de Versailles, 1775, acte non vu). Grand, d'une stature imposante, « un bon géant ». À la Révolution, il émigre à Coblence, à l'armée de Condé, et vit un temps comme barbier ; sa petite maison de Versailles et sa bibliothèque sont saisies comme biens nationaux. Notice dans Bodinier, Les gardes du corps de Louis XVI (2005). Un extrait d'inventaire des Archives nationales cite un « Louis-François de Canongette de Canecaude », gouverneur des pages, titulaire d'un brevet d'assurance de 10 000 livres : même personne ou non, la question reste ouverte. Membre des loges L'Héroïsme (1779), Les Trois Frères unis et la loge de la Cour (1781), visiteur au Contrat social à Paris (1785). Émigré, il est amnistié et rentre à Versailles sous surveillance en l'an XIII (1804-1805) ; le 5 juin 1805, il demande à être réintégré dans sa loge.",
       inconnus: ["Date exacte de naissance (1740 ou 1741)", "Date de décès"] },
 
     { id: "jeannerose", prenom: "Jeanne-Rose", nom: "de Canongettes de Canecaude", sexe: "F", generation: 6,
@@ -207,8 +232,8 @@ window.CANON_DATA = {
       naissance: { annee: 1817, date: "1817-03-17", lieu: "beauvais", statut: "non_verifie" },
       deces: { annee: 1889, date: "1889-11-28", lieu: "bongenoult", statut: "non_verifie" },
       fonction: "Polytechnicien, officier d'artillerie : lieutenant en 1841, capitaine de la 15e batterie à Solférino (1859), lieutenant-colonel des mobiles de l'Oise (1870), du 2e régiment territorial d'artillerie (1872) ; officier de la Légion d'honneur",
-      parents: ["henri", "clementine"], parentStatut: "non_verifie", conjoints: ["cecile"], statut: "fait", sources: ["mahul3", "annuaire_1862", "revue_toulouse", "chaix", "geneanet_lionserge", "geneanet_wikifrat", "ens_36"],
-      note: "Mahul l'appelle « E. de Canongettes de Canecaude », héritier du nom d'Henri. Les arbres Geneanet lionserge et wikifrat le disent fils d'Henri et de Clémentine Le Bastier, né à Beauvais le 17 mars 1817 et mort au château de Bongenoult le 28 novembre 1889 (lionserge : mort à Allonne) ; lionserge ajoute la Légion d'honneur au 5 mai 1871. Non vérifié : aucune de ces dates n'a été lue à l'état civil.",
+      parents: ["henri", "clementine"], parentStatut: "non_verifie", conjoints: ["cecile"], statut: "fait", sources: ["mahul3", "annuaire_1862", "revue_toulouse", "chaix", "geneanet_lionserge", "geneanet_wikifrat", "ens_36", "presse_1847_1870", "lambin_1909", "ecrits_emmanuel", "leonore_gen8"],
+      note: "Mahul l'appelle « E. de Canongettes de Canecaude », héritier du nom d'Henri. Les arbres Geneanet lionserge et wikifrat le disent fils d'Henri et de Clémentine Le Bastier, né à Beauvais le 17 mars 1817 et mort au château de Bongenoult le 28 novembre 1889 (lionserge : mort à Allonne) ; lionserge ajoute la Légion d'honneur au 5 mai 1871. Non vérifié : aucune de ces dates n'a été lue à l'état civil. Les journaux de 1859 le placent au 10e régiment d'artillerie, capitaine, « 24 ans de service, 1 campagne » ; en 1869-1870, chef d'escadrons en retraite ; à l'automne 1870, lieutenant-colonel des mobiles qui quittent Compiègne pour Beauvais (Lambin). Dans la famille, on raconte qu'à Solférino sa manœuvre décida de la fin de la bataille, qu'il faillit mourir écrasé sous son cheval blessé, et qu'il se plaignit ensuite à Mac-Mahon de n'avoir reçu ni médaille ni avancement.",
       inconnus: ["Actes de naissance et de décès", "Contrat de mariage de 1860 (Paris)", "Acte qui le relie à Henri"] },
 
     { id: "arthur", prenom: "Arthur", nom: "de Canongettes de Canecaude", sexe: "M", generation: 8,
@@ -218,8 +243,8 @@ window.CANON_DATA = {
 
     { id: "cecile", prenom: "Charlotte-Aimée-Cécile", nom: "Dubois d'Ernemont", sexe: "F", generation: 8,
       naissance: { annee: 1836, statut: "non_verifie" }, deces: { annee: 1916, statut: "non_verifie" },
-      parents: [], conjoints: ["gen8"], statut: "fait", sources: ["annuaire_1862", "mahul3", "chaix", "geneanet_lionserge", "geneanet_wikifrat", "ens_36"],
-      note: "Fille de Théobald-Aimé-Florent Dubois, du château d'Ernemont ; mariée en 1860. Geneanet : 1836-1916, fille de Théobald Aimé Florent Dubois d'Ernemont (1810-1877) et de Charlotte Cécile Dary d'Ernemont ; mariage le 7 juin 1860 à Paris (non vérifié).",
+      parents: [], conjoints: ["gen8"], statut: "fait", sources: ["annuaire_1862", "mahul3", "chaix", "geneanet_lionserge", "geneanet_wikifrat", "ens_36", "ecrits_emmanuel"],
+      note: "Fille de Théobald-Aimé-Florent Dubois, du château d'Ernemont ; mariée en 1860. Geneanet : 1836-1916, fille de Théobald Aimé Florent Dubois d'Ernemont (1810-1877) et de Charlotte Cécile Dary d'Ernemont ; mariage le 7 juin 1860 à Paris (non vérifié). Oblate de Saint-Étienne, elle donne une grande part de la fortune de la famille aux pauvres.",
       inconnus: ["Actes de naissance et de décès", "Contrat de mariage"] },
 
     { id: "mariececileclementine", prenom: "Marie-Cécile-Clémentine", nom: "de Canongettes de Canecaude", sexe: "F", generation: 9,
@@ -236,7 +261,8 @@ window.CANON_DATA = {
 
     { id: "mariegenevieve", prenom: "Marie-Geneviève-Gabrielle-Thérèse", nom: "de Canongettes de Canecaude", sexe: "F", generation: 9,
       naissance: { annee: 1865, statut: "non_verifie" }, deces: { annee: 1943, statut: "non_verifie" },
-      parents: ["gen8", "cecile"], parentStatut: "non_verifie", conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"],
+      parents: ["gen8", "cecile"], parentStatut: "non_verifie", conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge", "geneanet_index"],
+      note: "Née en 1865 à Ernemont-la-Villette (Seine-Maritime), avec les prénoms Marie-Geneviève-Gabrielle-Thérèse-Augustine-Madeleine (index Geneanet, acte non vu).",
       inconnus: ["Dates exactes", "Mariage éventuel"] },
 
     { id: "joseph", prenom: "Joseph", nom: "de Canongettes de Canecaude", sexe: "M", generation: 9,
@@ -279,15 +305,15 @@ window.CANON_DATA = {
     { id: "jacques", prenom: "Jacques", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
       naissance: { annee: 1914, statut: "fait" }, deces: { annee: 1998, statut: "fait" },
       fonction: "Chevalier de la Légion d'honneur",
-      parents: ["joseph", "marietherese"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat", "ens_36"],
-      note: "Épouse Brigitte de Buyer en 1947 (Geneanet, wikifrat).",
+      parents: ["joseph", "marietherese"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat", "ens_36", "jo_1938_1959", "ecrits_emmanuel"],
+      note: "Épouse Brigitte de Buyer en 1947 (Geneanet, wikifrat). Officier de cavalerie, puis de l'arme blindée et cavalerie ; colonel. En 1966, il raconte à son neveu Emmanuel les traditions de la famille et son origine écossaise.",
       inconnus: ["Son parcours"] },
 
     { id: "andre2", prenom: "André", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
       naissance: { annee: 1917, date: "1917-05-12", lieu: "bongenoult", statut: "fait" },
       deces: { annee: 1995, date: "1995-02-10", statut: "fait" },
       fonction: "PDG d'Havas Voyages ; dit « Monsieur 15 % »",
-      parents: ["joseph", "marietherese"], conjoints: ["marieange"], statut: "fait", sources: ["tourmag_demonchy", "tourmag_selectour", "geneanet_wikifrat", "ens_36", "echos_1995"],
+      parents: ["joseph", "marietherese"], conjoints: ["marieange"], statut: "fait", sources: ["tourmag_demonchy", "tourmag_selectour", "geneanet_wikifrat", "ens_36", "echos_1995", "myheritage_bresil"],
       note: "Nécrologie dans Les Échos du 14 février 1995 (p. 46). Épouse Marie-Ange Fruchaud le 4 mars 1941 à Versailles.",
       inconnus: ["Ce qu'il fait pendant la guerre, de 1939 à 1944", "Une photo de lui"] },
 
@@ -298,8 +324,8 @@ window.CANON_DATA = {
 
     { id: "bernard", prenom: "Bernard", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
       naissance: { annee: 1922, statut: "fait" }, deces: { annee: 2003, statut: "fait" },
-      parents: ["joseph", "marietherese"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
-      note: "Épouse Ghislaine de Coussemaker (Geneanet). Né en 1922, après le second mariage de Joseph (1911) : sa mère est Marie-Thérèse du Passage.",
+      parents: ["joseph", "marietherese"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat", "ecrits_emmanuel"],
+      note: "Épouse Ghislaine de Coussemaker (Geneanet). Né en 1922, après le second mariage de Joseph (1911) : sa mère est Marie-Thérèse du Passage. Généalogiste de la famille : il dit avoir vu un document ancien signé « Smith-Canongate », et confie à son neveu Emmanuel de retrouver d'où vient la famille.",
       inconnus: ["Son parcours"] },
 
     { id: "pere", prenom: "Ton père", nom: "à compléter", sexe: "M", generation: 11, placeholder: true, vivant: true,
@@ -312,11 +338,11 @@ window.CANON_DATA = {
 
   places: [
     { id: "ecosse", nom: "Canongate, Édimbourg", nomsHistoriques: ["Burgh of Canongate"], lat: 55.951519, lng: -3.179885, type: "ville", statut: "fait",
-      periode: "vers 1300 – avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Venu de Norvège vers 1300, l'ancêtre, Smith, y est forgeron, puis avocat sous le nom de Smith de Canongate. La famille y vit sous le nom de Canongate avant de venir en France.", sources: ["temoignage_oscar", "depot_emmanuel_20261206", "chaix", "stuart", "wiki_canongate"] },
+      periode: "vers 1300 – avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Venu de Norvège vers 1300, l'ancêtre, Smith, y est forgeron, puis avocat sous le nom de Smith de Canongate. La famille y vit sous le nom de Canongate avant de venir en France : forgerons, puis tailleurs de pierre, jusqu'à la fin du chantier de l'abbaye de Melrose vers 1600. Les cousins Smith restés en Écosse s'enrichissent ; les liens se perdent. Le test ADN de la lignée masculine rattache la famille à l'Écosse, près du clan Scott. Première devise : « Sic itur ad astra ».", sources: ["temoignage_oscar", "depot_emmanuel_20261206", "chaix", "stuart", "wiki_canongate", "ecrits_emmanuel"] },
     { id: "cuxac", nom: "Cuxac", nomsHistoriques: ["Cuxac-Cabardès"], lat: 43.37, lng: 2.28, type: "bourg", statut: "fait",
       periode: "avant 1643", role: "Bailliage de Louis ; Jean et Pierre, frères, « de Cuxac » en 1632.", sources: ["chaix", "mahul3"] },
     { id: "canecaude", nom: "Canecaude", nomsHistoriques: ["Canecaude (mentionnée en 1248)"], lat: 43.322, lng: 2.328, type: "seigneurie", statut: "fait",
-      periode: "1618 – 1786", role: "Métairie achetée en 1643, seigneurie en 1676. Le nom de la famille vient d'ici. Aujourd'hui dans la commune de Villardonnel.", sources: ["chaix", "mahul"] },
+      periode: "1618 – 1786", role: "Métairie achetée en 1643, seigneurie en 1676. Le nom de la famille vient d'ici. Aujourd'hui dans la commune de Villardonnel. Des terres rocailleuses, en bordure de la Montagne Noire : pas de château, une métairie avec maître valet et bœufs. Pierre y a une maison à Labonde (1686).", sources: ["chaix", "mahul", "ad11_2485", "ecrits_emmanuel"] },
     { id: "villardonnel", nom: "Château de Villardonnel", lat: 43.3361, lng: 2.3122, type: "château", statut: "fait",
       periode: "vers 1700 – 1786", role: "Naissance des dix enfants de Gabriel-Melchior (1726-1742), dont André ; mort de Gabriel-Melchior (1763). Vendu à Antoine Mahul le 6 février 1786.", sources: ["chaix", "mahul3", "wiki_villardonnel"] },
     { id: "grotte", nom: "Grotte de Canecaude", lat: 43.32178, lng: 2.328052, type: "site", statut: "fait",
@@ -330,7 +356,15 @@ window.CANON_DATA = {
     { id: "paris", nom: "Paris", lat: 48.8698, lng: 2.3311, type: "ville", statut: "fait",
       periode: "1944 – 1995", role: "André y fait carrière chez Havas, de l'agence aux voyages.", sources: ["geneanet_wikifrat", "tourmag_demonchy"] },
     { id: "versailles", nom: "Versailles", lat: 48.8049, lng: 2.1204, type: "ville", statut: "fait",
-      periode: "1779 – 1789 ; 1941", role: "Jean-François y est garde du corps du roi et gouverneur des pages ; en 1941, mariage d'André et de Marie-Ange Fruchaud (4 mars).", sources: ["bnf_fm", "geneanet_wikifrat"] }
+      periode: "1779 – 1789 ; 1941", role: "Jean-François y est garde du corps du roi et gouverneur des pages ; en 1941, mariage d'André et de Marie-Ange Fruchaud (4 mars).", sources: ["bnf_fm", "geneanet_wikifrat"] },
+    { id: "aragon", nom: "Aragon", lat: 43.2986, lng: 2.3125, type: "village", statut: "fait",
+      periode: "1640 – 1641", role: "Une Jane Canongetes, femme de Jean Teyssié, y est marraine en 1640, trois ans avant l'achat de Canecaude.", sources: ["registre_aragon"] },
+    { id: "caudebronde", nom: "Caudebronde", lat: 43.37, lng: 2.288, type: "village", statut: "fait",
+      periode: "vers 1690", role: "Marguerite de Canongettes y vit, épouse de Basile Nègre, bourgeois du lieu.", sources: ["ad11_2485"] },
+    { id: "trebes", nom: "Trèbes", lat: 43.2097, lng: 2.4417, type: "bourg", statut: "fait",
+      periode: "1689", role: "Dorothée de Canongettes, veuve d'un avocat, y vit pendant les travaux du canal du Midi.", sources: ["ad11_2485"] },
+    { id: "lastours", nom: "Lastours", lat: 43.3331, lng: 2.3786, type: "village", statut: "fait",
+      periode: "1761", role: "Des habitants y dérobent du seigle à la métairie de la Galiberne de Gabriel-Melchior.", sources: ["ad11_2485"] }
   ],
 
   // Où se trouve chaque personne, période par période (alimente la carte + timeline).
@@ -368,7 +402,8 @@ window.CANON_DATA = {
     { personne: "bernard", lieu: "bongenoult", de: 1922, a: 1935, statut: "deduction" },
     { personne: "andre2", lieu: "bongenoult", de: 1917, a: 1941, statut: "deduction" },
     { personne: "andre2", lieu: "paris", de: 1944, a: 1995, statut: "fait" },
-    { personne: "marieange", lieu: "paris", de: 1941, a: 2013, statut: "deduction" }
+    { personne: "marieange", lieu: "paris", de: 1941, a: 2013, statut: "deduction" },
+    { personne: "marguerite_negre", lieu: "caudebronde", de: 1680, a: 1690, statut: "deduction" }
   ],
 
   events: [
@@ -410,7 +445,37 @@ window.CANON_DATA = {
     { id: "e1967", annee: 1967, titre: "André dirige Havas Tourisme", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "geneanet_wikifrat" },
     { id: "e1972", annee: 1972, titre: "Congrès du SNAV : « un concurrent comme Selectour correspond à un besoin »", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "tourmag_selectour" },
     { id: "e1976", annee: 1976, titre: "André, PDG d'Havas Voyages (jusqu'en 1979)", lieu: "paris", personnes: ["andre2"], statut: "fait", source: "geneanet_wikifrat" },
-    { id: "e1995", annee: 1995, titre: "Mort d'André, PDG d'Havas Voyages (10 février) ; nécrologie dans Les Échos du 14 février", personnes: ["andre2"], statut: "fait", source: "echos_1995" }
+    { id: "e1995", annee: 1995, titre: "Mort d'André, PDG d'Havas Voyages (10 février) ; nécrologie dans Les Échos du 14 février", personnes: ["andre2"], statut: "fait", source: "echos_1995" },
+    { id: "e1626", annee: 1626, titre: "Un Jean de Canongettes est juge de Cuxac, d'après un arrêt du parlement de Toulouse", lieu: "cuxac", personnes: [], statut: "fait", source: "anf_2020" },
+    { id: "e1640", annee: 1640, titre: "Jane Canongetes, femme de Jean Teyssié, marraine à Aragon (24 août)", lieu: "aragon", personnes: [], statut: "non_verifie", source: "registre_aragon" },
+    { id: "e1685", annee: 1685, titre: "Pierre, seigneur de Canecaude, poursuit Raymond Escourrou, de Villardonnel, son tenancier, qui l'a couvert d'injures", lieu: "canecaude", personnes: ["pierre2"], statut: "fait", source: "ad11_2485" },
+    { id: "e1686a", annee: 1686, titre: "Guet-apens contre Pierre et son valet, sur le chemin de sa maison de Labonde à Canecaude, par des soldats postés par le seigneur de Cuxac", lieu: "canecaude", personnes: ["pierre2"], statut: "fait", source: "ad11_2485" },
+    { id: "e1686b", annee: 1686, titre: "Procès de Jean de Bezard, seigneur de Brousses, contre Pierre et Jean, sieurs de Canecaude, devant la Cour des comptes de Montpellier (jusqu'en 1700)", lieu: "canecaude", personnes: ["pierre2", "jean"], statut: "fait", source: "ad11_2485" },
+    { id: "e1689", annee: 1689, titre: "Dorothée de Canongettes, veuve de l'avocat Jean Sabatié, se plaint à Trèbes des ouvriers du canal qui lancent des pierres sur ses fenêtres", lieu: "trebes", personnes: [], statut: "fait", source: "ad11_2485" },
+    { id: "e1690", annee: 1690, titre: "Jean, ancien seigneur de Canecaude, refuse la succession de feu Pierre et réclame sa part à Marguerite et à son mari", lieu: "caudebronde", personnes: ["jean", "marguerite_negre"], statut: "fait", source: "ad11_2485" },
+    { id: "e1711", annee: 1711, titre: "Le maître valet de la métairie de Canecaude s'enfuit de nuit en abandonnant les bœufs ; Pierre porte plainte", lieu: "canecaude", personnes: ["pierre2"], statut: "fait", source: "ad11_2485" },
+    { id: "e1730b", annee: 1730, titre: "Le parlement de Toulouse juge le procès d'Armengaud contre « Canongetes père et fils » (1er juillet)", personnes: [], statut: "non_verifie", source: "prost_1730" },
+    { id: "e1759", annee: 1759, titre: "Pierre Pons, fabricant, poursuit « noble André des Canongettes » au sujet de la grossesse de sa fille Bernarde", personnes: [], statut: "fait", source: "ad11_2485" },
+    { id: "e1761", annee: 1761, titre: "Avec un faux billet, des habitants de Lastours se font remettre dix setiers de seigle à la métairie de la Galiberne ; Gabriel-Melchior porte plainte", lieu: "lastours", personnes: ["gabriel"], statut: "fait", source: "ad11_2485" },
+    { id: "e1785", annee: 1785, titre: "Jean-François, visiteur à la loge le Contrat social, à Paris (9 mai)", lieu: "paris", personnes: ["jeanfrancois"], statut: "fait", source: "bnf_fm" },
+    { id: "e1789d", annee: 1789, titre: "Jean-François, guide de la manche du roi, témoin des journées des 5 et 6 octobre devant le Châtelet", lieu: "versailles", personnes: ["jeanfrancois"], statut: "non_verifie", source: "chatelet_1789" },
+    { id: "e1805", annee: 1805, titre: "Rentré d'émigration, amnistié, Jean-François demande à être réintégré dans sa loge (5 juin)", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "bnf_fm" },
+    { id: "e1847", annee: 1847, titre: "Henri-Emmanuel, capitaine en second d'artillerie (7 février)", personnes: ["gen8"], statut: "non_verifie", source: "presse_1847_1870" },
+    { id: "e1938", annee: 1938, titre: "Jacques, officier de cavalerie, classé à l'état-major particulier de l'arme", personnes: ["jacques"], statut: "non_verifie", source: "jo_1938_1959" },
+    { id: "e1958", annee: 1958, titre: "André est inscrit à l'immigration au Brésil, à Rio de Janeiro", personnes: ["andre2"], statut: "non_verifie", source: "myheritage_bresil" },
+    { id: "e1660", annee: 1660, titre: "L'évêque Louis de Nogaret de La Valette visite l'église de Canecaude (4 décembre)", lieu: "canecaude", personnes: [], statut: "non_verifie", source: "memoires_carcassonne" },
+    { id: "e1756", annee: 1756, titre: "Louis-Jacob épouse Marie-Marguerite de Forges à Dourgne (6 octobre)", personnes: ["louisjacob", "mmforges"], statut: "non_verifie", source: "geneanet_lionserge" },
+    { id: "e1870b", annee: 1870, titre: "Le lieutenant-colonel de Canecaude emmène les mobiles de Compiègne à Beauvais", lieu: "beauvais", personnes: ["gen8"], statut: "non_verifie", source: "lambin_1909" },
+    { id: "e1600", annee: 1600, titre: "Tailleurs de pierre, les Canongate quittent l'Écosse pour Carcassonne et ses chantiers ; ils restent autour de Carcassonne jusque vers 1780", lieu: "carcassonne", personnes: [], statut: "fait", source: "ecrits_emmanuel" },
+    { id: "e1686c", annee: 1686, titre: "Pierre fait vendre aux enchères les biens saisis à Paul Lavergne, de Cuxac", lieu: "cuxac", personnes: ["pierre2"], statut: "fait", source: "ad11_2485" },
+    { id: "e1728", annee: 1728, titre: "Sépulture d'un Jean Canongete à Salsigne (lien avec la famille non établi)", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e1737b", annee: 1737, titre: "Baptême d'une Marguerite Canongete à Cuxac-Cabardès (lien non établi)", lieu: "cuxac", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e1748", annee: 1748, titre: "Sépulture d'un Jean Canongete à Cuxac-Cabardès (lien non établi)", lieu: "cuxac", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e1759b", annee: 1759, titre: "Une Anne Canongete, épouse de Paul Bérianes, fait baptiser un enfant à Capendu (lien non établi)", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e1775", annee: 1775, titre: "Sépulture d'un Guillaume Canongete à Carcassonne (lien non établi)", lieu: "carcassonne", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e1865", annee: 1865, titre: "Une Marie Canongete épouse François Cathala à Cuxac-d'Aude (lien non établi)", personnes: [], statut: "non_verifie", source: "geneanet_index" },
+    { id: "e2020", annee: 2020, titre: "L'association d'entraide de la noblesse française demande à la famille les preuves anciennes de son dossier", personnes: [], statut: "fait", source: "anf_2020" },
+    { id: "e1966", annee: 1966, titre: "Le colonel Jacques raconte à son neveu Emmanuel les traditions de la famille et l'origine écossaise", personnes: ["jacques"], statut: "fait", source: "ecrits_emmanuel" }
   ],
 
   // Contexte du monde, en filigrane sous la timeline.
@@ -444,7 +509,14 @@ window.CANON_DATA = {
     { id: "d10", titre: "Mahul, Cartulaire de Carcassonne, t. III : « Canecaude » et la généalogie de la famille", type: "livre", annee: null, personnes: ["louis", "pierre1", "jean", "pierre2", "gabriel", "andre", "henri"], lieux: ["canecaude", "villardonnel"], depose_par: "Thibault", statut: "valide", source: "mahul3" },
     { id: "d11", titre: "Fiches du fichier maçonnique de la BnF : Jean-François de Canecaude", type: "registre", annee: 1779, personnes: ["jeanfrancois"], lieux: ["versailles"], depose_par: "Thibault", statut: "valide", source: "bnf_fm" },
     { id: "d12", titre: "Notices de 1886 et 1895 : « venue en France à la suite des Stuart »", type: "livre", annee: 1886, personnes: [], lieux: ["ecosse"], depose_par: "Oscar", statut: "valide", source: "stuart", url: "https://archive.org/details/etatpresentdelan00bach/page/n355/mode/1up" },
-    { id: "d9", titre: "Photo d'André de Canecaude", type: "photo", annee: null, personnes: ["andre2"], lieux: [], depose_par: "à déposer", statut: "manquant" }
+    { id: "d9", titre: "Photo d'André de Canecaude", type: "photo", annee: null, personnes: ["andre2"], lieux: [], depose_par: "à déposer", statut: "manquant" },
+    { id: "d13", titre: "Réponse des Archives de l'Aude : neuf liasses de justice citant la famille (1685-1761)", type: "lettre", annee: 2024, personnes: ["pierre2", "jean", "gabriel", "marguerite_negre"], lieux: ["canecaude", "caudebronde", "trebes", "lastours"], depose_par: "Emmanuel", statut: "valide", source: "ad11_2485" },
+    { id: "d14", titre: "Liasses B 251 à B 1060 du présidial de Carcassonne (Archives de l'Aude)", type: "registre", annee: 1686, personnes: ["pierre2", "jean", "gabriel"], lieux: ["canecaude"], depose_par: "à déposer", statut: "manquant" },
+    { id: "d16", titre: "Les origines de la famille de Canongate de Canecaude, texte d'Emmanuel « à mes enfants »", type: "lettre", annee: 2025, personnes: [], lieux: ["ecosse", "carcassonne"], depose_par: "Emmanuel", statut: "valide", source: "ecrits_emmanuel" },
+    { id: "d17", titre: "Dossier de la Légion d'honneur d'Henri-Emmanuel (base Léonore)", type: "registre", annee: 1871, personnes: ["gen8"], lieux: [], depose_par: "à déposer", statut: "manquant" },
+    { id: "d18", titre: "Rapport du test ADN de la lignée masculine", type: "acte", annee: null, personnes: [], lieux: ["ecosse"], depose_par: "à déposer", statut: "manquant" },
+    { id: "d19", titre: "Document ancien signé « Smith-Canongate » vu par Bernard", type: "acte", annee: null, personnes: ["bernard"], lieux: ["ecosse"], depose_par: "à déposer", statut: "manquant" },
+    { id: "d15", titre: "Registre paroissial d'Aragon, 1640-1641", type: "registre", annee: 1640, personnes: [], lieux: ["aragon"], depose_par: "Emmanuel", statut: "valide", source: "registre_aragon" }
   ],
 
   blason: {
