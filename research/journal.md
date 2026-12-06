@@ -170,3 +170,13 @@ Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople
 - [FAIT NÉGATIF, dans ce qui a pu être lu] Aucun nom Canongate porté par une personne, aucun avocat, aucun forgeron, aucune mention de la France ou de la Norvège ; « Cannogait » n'est que le lieu.
 
 > L'écriture (secretary hand écossaise) n'a pas pu être transcrite ligne à ligne : relecture par un paléographe ou à la main avant de citer. Solde du compte : 10 crédits.
+
+### Testament de Salamon Smyth (1607), derniers crédits (accord d'Oscar)
+
+Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople/ (dépôt privé)
+
+- [NON VÉRIFIÉ, lecture partielle de l'image] Salamon Smyth, « indweller in the Canongate », testament enregistré le 8 janvier 1607 (CC8/8/42) ; mort en septembre 1605, malade de la peste (à confirmer sur l'image), testament dicté devant notaire. Noms lus en partie : Johne, George, Edward ou Edmund Smyth (malteur et marchand).
+- [DÉDUCTION] C'est le frère Salamon nommé par Andro en août 1605 : les deux frères morts dans la même épidémie.
+- [FAIT NÉGATIF, dans ce qui a pu être lu] Ni avocat, ni forgeron, ni nom Canongate porté par une personne, ni France, ni Norvège.
+
+> Solde ScotlandsPeople : 0 crédit. Les trois testaments (1579, 1606, 1607) demandent une relecture par un paléographe.
