@@ -105,3 +105,15 @@ Dossier · Fichiers : data/private/famille.json (non versionné), scripts/import
 - Descendance de Joseph (1872-1935) importée dans la base du site par `node scripts/import-prive.mjs` : 135 personnes (Jacques 33, André 54, Bernard 13, Jeanne 18, Marie 40), vivants compris ; l'arbre en ligne compte 175 personnes et plus aucun emplacement vide. Sources : mémoire de la famille (Oscar, 4 et 6 décembre 2026) pour les enfants d'André, Nicolas fils d'Isabelle, Patrick fils de Jacques, Hubert décédé ; arbres Geneanet (patber33, lionserge, virgile81) pour le reste [NON VÉRIFIÉ].
 
 > À compléter par la famille (par le chat du site) : le ou les enfants d'Hubert qui manquent, l'année de décès d'Hubert, les dates des enfants et petits-enfants d'André, les rattachements flous des branches d'Aboville et de Syette de Villette, le père de Nicolas.
+
+### Dépôts du 6 décembre : devise, origine Smith, enfants de Gabriel-Melchior
+
+Nouveau document, Découverte, Piste · Fichiers : maquette/data.js, research/agents/2026-12-06-smith-canongate.md
+
+- [FAIT, mémoire de la famille, dépôt d'Oscar] Devise : « Droit et fidèle ». Affichée sous le blason. Dépôt classé.
+- [FAIT, mémoire de la famille, dépôt d'Emmanuel] Origine norvégienne ; vers 1300 l'ancêtre, Smith, s'installe à Édimbourg au Canongate ; forgeron, très pieux, puis avocat sous le nom de « Smith-Canongate » ou « Smith de Canongate », gardant le plus souvent le nom de Smith. Intégré (lieu Canongate, frise). Dépôt laissé ouvert : recherche en cours.
+- [FAIT, relu sur l'image] Des Smyth au Canongate : Maitland Miscellany II p. 349 (1582) « Williame Smyth dagmakar… burges », « Johnne Smyth » baillis ; Old Edinburgh Club vol. 14 pp. 36-37 (1610) « Johne Smyth », Hammermen du Canongate. Rattachement à la famille : non établi.
+- [FAIT NÉGATIF, OCR] Aucun « Smith de Canongate » ou « Smith-Canongate » comme nom ou surnom, aucun Smith avocat lié au Canongate avant 1620 dans les imprimés lus (Maitland II partiel, testaments 1514-1600, Forbes-Leith, Francisque-Michel).
+- Dépôt « lignée des enfants de Gabriel-Melchior » : recherche lancée, dépôt laissé ouvert.
+
+> Correction : le registre du conseil du bourg du Canongate 1561-1588 est bien dans Maitland Miscellany II (vues ~305-380), contrairement à l'entrée du 4 décembre ; à dépouiller en entier. Restent : Grant, *Faculty of Advocates* (1944, sous droits, à consulter en bibliothèque ou à acheter), testaments d'Édimbourg 1601-1700 lettre S, Edinburgh City Archives SL150/SL141, Fabre/Fèvre dans les actes du Cabardès avant 1650. Ne pas confondre avec Adam Smith (Panmure House, Canongate, 1778-1790).
