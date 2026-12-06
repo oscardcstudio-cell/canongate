@@ -3,7 +3,16 @@
 // Format (même forme que window.CANON_DATA) ; exemple : data/private/famille.exemple.json
 //   { "persons": [ { id, prenom, nom, sexe?, vivant?: true, fonction?, note?, parents?: [ids], conjoints?: [ids],
 //                    remplace?: "pere"|"oscar"…, naissance?: {annee, date?, lieu?}, deces?, sources?: [ids] } ],
-//     "residences"?: [ { personne, lieu, de, a, statut? } ], "events"?: [ { id, annee, titre, lieu?, personnes: [ids] } ] }
+//     "residences"?: [ { personne, lieu, de, a, statut? } ], "events"?: [ { id, annee, titre, lieu?, personnes: [ids] } ],
+//     "recits"?: [ { id, numero?, titre, periode?, accroche, pourquoi?,
+//                    sections: [ { texte, annee, camera: {lat, lng, zoom}, personnes?: [ids], lieux?: [ids publics], source?: id public,
+//                                  contexte?: {texte, url?} } ] } ],
+//     "sources"?: { id: { label, url } }  (ou liste [ { id, label, url } ]) ; url = http(s) ou null }
+// - sources : sources privées (qui nomment des vivants), importées avant persons et recits, citables par leurs `sources` et par `recits[].sections[].source`.
+//   Id libre [a-z0-9_-], label 300 car. au plus ; un id déjà pris par une source publique est refusé. Exportées seulement avec le récit ou la personne qui les cite.
+// - recits : récits qui parlent de vivants, même forme qu'un élément de maquette/recits.js ; stockés en base (table recits),
+//   jamais dans le repo public ; affichés à côté des récits publics (remplacés par id). Upsert par id ; personnes (ids de ce
+//   fichier ou en base), lieux et sources doivent exister. Non envoyés si CANON_MASQUER_VIVANTS=1 et visiteur non éditeur.
 // - parents/conjoints peuvent viser des ids publics (andre2, marieange, jacques, bernard, joseph…) ; lieux et sources : ids publics existants.
 // - remplace: la personne prend la place de la ligne existante (« pere », « oscar ») au lieu d'en créer une ; ses références suivent.
 // - Idempotent : relancer ne duplique rien ; une ligne modifiée depuis (chat, formulaire) n'est jamais écrasée ; rien n'est supprimé.

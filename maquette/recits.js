@@ -719,26 +719,14 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "À Solférino, le 24 juin 1859, la 15e batterie du capitaine de Canecaude est citée avec éloges dans le rapport du maréchal Baraguey-d’Hilliers, et la Revue de Toulouse reprend ces mots. Les journaux de 1859 le placent au 10e régiment d’artillerie, capitaine, avec vingt-quatre ans de service effectif et une campagne. Les textes ne donnent aucun prénom. Mahul parle d’un capitaine d’artillerie de la famille, E. de Canongettes de Canecaude, qui se marie l’année suivante, et c’est très probablement lui.",
+          texte: "Le 24 juin 1859, à Solférino, le maréchal Baraguey-d’Hilliers fait porter « à découvert, à 300 mètres du mur, dans un poste très-périlleux, une batterie d’artillerie du 10e régiment, commandée par M. le capitaine de Canecaude », pour faire brèche dans le mur du cimetière. Le récit suivant, « Solférino », raconte cette journée.",
           annee: 1859,
-          camera: { lat: 45.38, lng: 10.57, zoom: 9 },
+          camera: { lat: 45.37, lng: 10.566, zoom: 9 },
           personnes: ["gen8"],
           lieux: [],
-          source: "revue_toulouse",
+          source: "boggio_1860",
           contexte: {
             texte: "Le 24 juin 1859, la bataille de Solférino oppose l’armée franco-sarde à l’armée autrichienne, et l’artillerie y joue un grand rôle.",
-            url: "https://fr.wikipedia.org/wiki/Bataille_de_Solf%C3%A9rino"
-          }
-        },
-        {
-          texte: "À Solférino, la manœuvre personnelle d’Henri-Emmanuel clôt la bataille. Son cheval, blessé à mort, l’écrase, et il manque y laisser la vie. Il se plaint ensuite au maréchal de Mac-Mahon de n’avoir reçu ni médaille ni avancement depuis des années. Dans sa copie de la notice sur la famille, Emmanuel écrit qu’elle a fourni des officiers, dont Emmanuel Henri, héros de la bataille de Solférino en 1859.",
-          annee: 1859,
-          camera: { lat: 45.38, lng: 10.57, zoom: 9 },
-          personnes: ["gen8"],
-          lieux: [],
-          source: "ecrits_emmanuel",
-          contexte: {
-            texte: "À Solférino, Mac-Mahon commande le IIe corps d’armée, rencontre vers 5 heures les divisions autrichiennes près de Medole, et fait mettre l’artillerie en place au centre de la bataille.",
             url: "https://fr.wikipedia.org/wiki/Bataille_de_Solf%C3%A9rino"
           }
         },
@@ -806,8 +794,115 @@ window.CANON_RECITS = {
     },
 
     {
-      id: "andre-havas",
+      id: "solferino",
       numero: 12,
+      titre: "Solférino",
+      periode: "1859 – 1862",
+      accroche: "Le 24 juin 1859, à Solférino, le capitaine de Canecaude pousse les quatre pièces de la 15e batterie jusqu’à 150 mètres du cimetière, que le maréchal veut voir tomber. Le village est pris vers trois heures, et la batterie tire encore sur les Autrichiens qui reculent.",
+      pourquoi: "Ce jour-là, Henri-Emmanuel tient sous le feu le point le plus avancé de l’attaque, et le rapport de son maréchal le nomme. La famille garde de lui le souvenir d’une manœuvre qui a clos la bataille.",
+      sections: [
+        {
+          texte: "En 1859, l’Almanach impérial range Canongète de Canecaude parmi les capitaines du 10e régiment d’artillerie monté : il commande la 15e batterie, et Pellicot la 14e. Aucune croix ne suit encore son nom.",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 7 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "almanach_imperial_1859",
+          contexte: {
+            texte: "Le 4 juin 1859, l’armée franco-sarde bat les Autrichiens à Magenta, et Napoléon III entre à Milan le 8 juin.",
+            url: "https://fr.wikipedia.org/wiki/Campagne_d%27Italie_(1859)"
+          }
+        },
+        {
+          texte: "Le 24 juin, la 15e batterie suit le général de Ladmirault, qui commande la 2e division du 1er corps. Vers sept heures et demie, ses quatre pièces ouvrent le feu à 2 500 mètres de Solférino, sur des Autrichiens embusqués dans un taillis, sur le versant gauche de la Tour, et elles balaient le terrain d’une vingtaine de coups d’obus. Le capitaine de Canecaude change alors de position. Malgré les difficultés du terrain, il conduit sa batterie à 1 200 mètres de l’ennemi, grâce au génie de la 2e division, qui comble les fossés devant lui. Après quatre-vingts coups d’obus, il suspend son tir pour ne pas gêner l’infanterie.",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 14 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "historique_10e_brigade_1894",
+          contexte: {
+            texte: "Le 24 juin, le 1er corps quitte Esenta avant le jour : la division de Ladmirault part à 2 heures par la montagne, celles de Forey et de Bazaine à 3 heures par la plaine.",
+            url: "https://archive.org/details/bub_gb_JccsAAAAYAAJ/page/n393/mode/1up"
+          }
+        },
+        {
+          texte: "Devant Solférino, le cimetière tient. « Le cimetière arrêtait tous nos efforts », écrit le maréchal Baraguey-d’Hilliers dans son rapport du lendemain. Il donne alors l’ordre d’y faire brèche « en portant à découvert, à 300 mètres du mur, dans un poste très-périlleux, une batterie d’artillerie du 10e régiment, commandée par M. le capitaine de Canecaude ».",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 16 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "boggio_1860",
+          contexte: {
+            texte: "Ce jour-là, 118 000 fantassins franco-sardes et 522 canons affrontent 119 000 fantassins autrichiens et 672 pièces.",
+            url: "https://fr.wikipedia.org/wiki/Bataille_de_Solf%C3%A9rino"
+          }
+        },
+        {
+          texte: "Le capitaine de Canecaude quitte sa position à 1 200 mètres, et le général qui commande l’artillerie du 1er corps le guide lui-même. Il se jette en avant avec ses quatre pièces, se met « hardiment en batterie à 150 mètres de l’ennemi » et ouvre contre le cimetière « un feu des plus vifs ». L’infanterie, épuisée, a subi des pertes nombreuses et garde sa position à grand-peine. Sur le point le plus avancé de l’attaque, ces quatre bouches à feu raniment la confiance des troupes. Vers midi et demi, le capitaine en second de Novion arrive au trot avec la section restée sur le plateau, et il ouvre le feu lui aussi à 150 mètres : le général Bazaine peut alors aborder la position. Le maréchal écrivait 300 mètres, et le rapport de l’artillerie en compte 150.",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 17 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "historique_10e_brigade_1894",
+          contexte: {
+            texte: "Sur la droite, la division Forey, soutenue par les voltigeurs de la Garde, s’empare du mamelon aux Cyprès et de la tour qui domine Solférino.",
+            url: "https://archive.org/details/bub_gb_JccsAAAAYAAJ/page/n394/mode/1up"
+          }
+        },
+        {
+          texte: "La 15e batterie ne cesse son tir qu’au moment où l’infanterie se précipite pour enlever le cimetière et le village. Vers trois heures, le cimetière et le château sont pris. Depuis la plate-forme en avant du château, le maréchal fait tirer sur les colonnes autrichiennes qui se replient vers Peschiera : quatre pièces de la 15e batterie et deux de la 12e batterie du 12e régiment envoient une centaine de coups, entre 1 800 et 2 500 mètres, par-dessus le mur de la plate-forme, qu’on a démoli à cet effet. En août et septembre 1859, la batterie rentre à Toulouse avec les autres batteries du 10e.",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 15 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "historique_10e_brigade_1894",
+          contexte: {
+            texte: "Vers cinq heures du soir, après la prise de Cavriana, « un violent orage éclata et suspendit un instant les opérations », écrit le maréchal qui commande la Garde, puis les voltigeurs terminent la journée.",
+            url: "https://archive.org/details/bub_gb_JccsAAAAYAAJ/page/n392/mode/1up"
+          }
+        },
+        {
+          texte: "À Solférino, Henri-Emmanuel, artilleur génial, clôt la bataille par une manœuvre personnelle audacieuse. Son cheval, blessé à mort, l’écrase, et il manque d’y perdre la vie. Plus tard, il se plaint au maréchal de Mac-Mahon de n’avoir « même pas reçu une médaille, ni aucun avancement depuis des années ».",
+          annee: 1859,
+          camera: { lat: 45.37, lng: 10.566, zoom: 13 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "À Solférino, Mac-Mahon commande le IIe corps d’armée, rencontre vers 5 heures les divisions autrichiennes près de Medole, et fait mettre l’artillerie en place au centre de la bataille.",
+            url: "https://fr.wikipedia.org/wiki/Bataille_de_Solf%C3%A9rino"
+          }
+        },
+        {
+          texte: "Dans l’Almanach impérial de 1860, l’étoile de chevalier de la Légion d’honneur suit le nom de Canongète de Canecaude. Les batteries du 10e forment désormais le 16e régiment monté, et il y commande la 4e batterie. La croix vient très probablement de la campagne d’Italie : le décret, au Moniteur, reste à lire.",
+          annee: 1860,
+          camera: { lat: 46.6, lng: 2.5, zoom: 5 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "almanach_imperial_1860",
+          contexte: {
+            texte: "Le 11 juillet 1859, Napoléon III et François-Joseph signent les préliminaires de paix de Villafranca, et le traité de Zurich met fin à la guerre le 10 novembre.",
+            url: "https://fr.wikipedia.org/wiki/Armistice_de_Villafranca"
+          }
+        },
+        {
+          texte: "En 1862, l’Almanach impérial le compte à l’état-major du 7e régiment d’artillerie monté, à La Fère : Canongète de Canecaude est chef d’escadron.",
+          annee: 1862,
+          camera: { lat: 49.6633, lng: 3.3661, zoom: 11 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "almanach_imperial_1862",
+          contexte: {
+            texte: "En 1862, Henry Dunant publie à Genève Un souvenir de Solférino, et le comité qu’il fonde l’année suivante deviendra la Croix-Rouge.",
+            url: "https://fr.wikipedia.org/wiki/Un_souvenir_de_Solf%C3%A9rino"
+          }
+        }
+      ]
+    },
+
+    {
+      id: "andre-havas",
+      numero: 13,
       titre: "André, de Bongenoult à Havas Voyages",
       periode: "1917 – 1995",
       accroche: "André naît en 1917 à Bongenoult, entre chez Havas en 1944 et devient PDG d’Havas Voyages. Le métier l’appelle « Monsieur 15 % ».",

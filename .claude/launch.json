@@ -24,6 +24,22 @@
         "--strictPort"
       ],
       "port": 5187
+    },
+    {
+      "name": "app-recits",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "dev",
+        "--port",
+        "5191",
+        "--strictPort"
+      ],
+      "port": 5191,
+      "env": {
+        "CANON_DEV_DB_DIR": "data/private/dev-db-recits",
+        "CANON_ADMIN_TOKEN": "local-recits-test"
+      }
     }
   ]
 }

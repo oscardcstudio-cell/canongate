@@ -165,3 +165,11 @@ export const users = pgTable('users', {
 	email: text('email').notNull().unique(),
 	role: text('role').notNull()
 });
+
+/** Récits privés (parlent de vivants) : le récit entier au format d'un élément de `CANON_RECITS.recits`, posé par l'import `famille.json`. */
+export const recits = pgTable('recits', {
+	id: text('id').primaryKey(),
+	data: jsonb('data').notNull(),
+	auteur: text('auteur').notNull(),
+	maj: timestamp('maj', { withTimezone: true }).notNull().defaultNow()
+});
