@@ -64,19 +64,18 @@
     --cg-o-eteint: .3;         /* étape de récit hors champ */
     --cg-o-trace-passee: .35;
 
-    /* arbre : dimensions d'un nœud et respirations (lues aussi par le script) */
-    --cg-arbre-w: 260;
-    --cg-arbre-h: 96;
-    --cg-arbre-gx: 40;
-    --cg-arbre-gy: 48;
-    --cg-arbre-plancher: .45;
-    --cg-arbre-barre-h: 108px;  /* hauteur de la barre de titre de l'arbre, pour poser la légende dessous */   /* zoom mini à l'ouverture et sur « Tout voir » */
-    --cg-arbre-loin: .75;       /* sous ce zoom, l'arbre passe en lecture de loin (prénom et dates agrandis) */
-    --cg-arbre-t-loin: 28px;
-    --cg-arbre-t-loin-dates: 26px;
-    --cg-arbre-couple: 56;
-    --cg-arbre-trait: var(--bw);
-    --cg-arbre-trait-fort: var(--bw-mark);
+    /* arbre : une personne au centre, la lignée à côté, les branches en liste indentée */
+    --cg-lignee-l: 320px;      /* colonne de la lignée, sur grand écran */
+    --cg-lignee-gen: 6ch;      /* numéro de génération dans la lignée */
+    --cg-chercher-l: 380px;
+    --cg-chercher-h: 60vh;     /* liste des personnes trouvées */
+    --cg-pers-l: 240px;        /* largeur mini d'une personne avant de passer à la ligne */
+    --cg-pers-max: 420px;
+    --cg-rail: 40px;           /* retrait d'un niveau de la liste indentée */
+    --cg-rail-mob: 24px;
+    --cg-rail-x: 12px;         /* où tombe le filet dans ce retrait */
+    --cg-rail-y: 26px;         /* hauteur du crochet : la ligne du prénom */
+    --cg-rail-y-centre: 36px;  /* la personne au centre : la ligne de sa génération */
 
     /* grammaire de la certitude : un fait se dit par la forme du trait, jamais par une teinte */
     --cg-tiret: 6 4;           /* déduction */
@@ -111,14 +110,6 @@
     --cg-papier: color-mix(in srgb, var(--ink) 3%, var(--ground));   /* panneau posé sur la carte */
   }
 
-  @media (max-width: 640px) {
-    :root {
-      --cg-arbre-w: 220;
-      --cg-arbre-h: 96;
-      --cg-arbre-gx: 28;
-      --cg-arbre-couple: 44;
-    }
-  }
 
   /* sombre : relief plus discret, le gris clair d'un fond noir ressort plus vite */
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --cg-carte-relief: .14; } }

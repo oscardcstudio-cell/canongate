@@ -204,47 +204,185 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .cg-barre-titre { display: grid; gap: var(--s1); }
 .cg-barre-outils { flex-wrap: nowrap; }
 
-/* ---------- arbre ---------- */
-.cg-arbre { grid-template-rows: auto minmax(0, 1fr); }
-.cg-arbre-svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.cg-arbre-svg:active { cursor: grabbing; }
-.cg-lien-arbre { fill: none; stroke: var(--ink-muted); stroke-width: var(--cg-arbre-trait); }
-.cg-lien-arbre[data-statut="deduction"] { stroke-dasharray: var(--cg-tiret); }
-.cg-gen { height: 100%; display: grid; align-content: center; justify-items: end; text-align: right; gap: var(--s1); }
-.cg-gen-p { font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-tight); }
-.cg-n { cursor: pointer; outline: none; }
-.cg-noeud {
-  width: 100%; height: 100%; display: grid; align-content: center; gap: var(--s1);
-  padding: var(--s3) var(--s4); background: var(--ground);
-  border: var(--bw) solid var(--rule-strong); border-radius: var(--radius);
-  transition: border-color var(--d-fade) ease, background-color var(--d-fade) ease;
-}
-.cg-noeud-prenom { font-size: var(--t-body); font-weight: var(--w-medium); line-height: var(--lh-tight); }
-.cg-noeud-nom { font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-tight); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cg-noeud-dates { font-family: var(--font-mono); font-size: var(--cg-t-petit); line-height: var(--lh-tight); }
-.cg-noeud--vide { border-style: dashed; background: transparent; }
-/* lecture de loin : on ne garde que le prénom et les dates, agrandis pour rester lisibles une fois réduits */
-.est-loin .cg-noeud { padding: var(--s2); }
-.est-loin .cg-noeud-nom, .est-loin .cg-gen-p { display: none; }
-.est-loin .cg-noeud-prenom { font-size: var(--cg-arbre-t-loin); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.est-loin .cg-noeud-dates { font-size: var(--cg-arbre-t-loin-dates); }
-.est-loin .cg-gen .ui-label { font-size: var(--cg-arbre-t-loin-dates); }
-.cg-noeud--vide .cg-noeud-prenom { font-weight: var(--w-regular); color: var(--ink-muted); }
-@media (hover: hover) and (pointer: fine) { .cg-n:hover .cg-noeud { border-color: var(--ink); background: var(--fill-hover); } }
-.cg-n:focus-visible .cg-noeud { outline: var(--bw-focus) solid var(--ink); outline-offset: var(--focus-offset); }
-.cg-n.est-choisi .cg-noeud { border: var(--bw-mark) solid var(--ink-strong); }
-.cg-arbre-legende {
-  position: absolute; top: calc(var(--s4) + var(--cg-arbre-barre-h)); right: var(--bord); max-width: var(--cg-panneau-l);
-  padding: var(--s2) var(--s4); background: var(--ground); border: var(--bw) solid var(--rule); pointer-events: none;
-}
-.cg-gen .ui-label { white-space: nowrap; }
-.cg-arbre-fiche {
-  position: absolute; right: var(--s4); bottom: var(--s4); width: min(var(--cg-panneau-l), calc(100% - var(--s4) * 2));
-  display: grid; gap: var(--s3); padding: var(--s5); padding-right: var(--s7);
+/* ---------- arbre : une personne au centre, la lignée à côté, les branches repliées ---------- */
+.cg-arbre { display: grid; gap: var(--s5); padding-top: var(--s5); }
+.cg-arbre-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4) var(--s6); }
+.cg-arbre-titre { display: grid; gap: var(--s1); }
+.cg-arbre-corps { display: grid; grid-template-columns: minmax(0, var(--cg-lignee-l)) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+
+/* recherche : une liste de choix qui naît du champ */
+.cg-chercher { position: relative; width: min(100%, var(--cg-chercher-l)); }
+.cg-chercher-champ { padding-left: var(--s7); font-size: var(--t-body); }
+.cg-chercher-champ::-webkit-search-cancel-button { display: none; }
+.cg-chercher-ico { position: absolute; left: var(--s4); top: calc((var(--hit) - var(--s5)) / 2); color: var(--ink-muted); pointer-events: none; }
+.cg-chercher-liste {
+  position: absolute; z-index: var(--cg-z-carte-ui); top: calc(100% + var(--s1)); left: 0; right: 0;
+  margin: 0; padding: var(--s1) 0; list-style: none; max-height: var(--cg-chercher-h); overflow-y: auto;
   background: var(--ground); border: var(--bw) solid var(--rule-strong); border-radius: var(--radius);
-  animation: cg-monte var(--cg-d-vue) var(--ease-out);
+  transform-origin: top center; animation: cg-menu var(--d-fade) var(--ease-out);
 }
-.cg-fiche-fermer { position: absolute; top: var(--s2); right: var(--s2); }
+.cg-chercher-liste [role="option"] {
+  display: grid; gap: var(--s1); min-height: var(--hit); padding: var(--s2) var(--s4); cursor: pointer;
+}
+.cg-chercher-liste [aria-selected="true"] { background: var(--fill-hover); box-shadow: inset var(--bw-mark) 0 0 var(--ink); }
+.cg-trouve-nom { font-weight: var(--w-medium); line-height: var(--lh-tight); }
+.cg-trouve-meta { font-family: var(--font-mono); font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-tight); }
+.cg-trouve-plus { padding: var(--s2) var(--s4); font-size: var(--cg-t-petit); color: var(--ink-muted); }
+
+/* colonne de côté : la lignée, puis la légende ; elle reste à l'écran pendant qu'on lit la famille */
+.cg-arbre-cote { display: grid; gap: var(--s5); }
+/* elle reste à l'écran quand elle y tient en entier ; sinon elle défile avec la page (jamais de défilement dans le défilement) */
+@media (min-width: 960px) and (min-height: 940px) { .cg-arbre-cote { position: sticky; top: calc(var(--haut) + var(--s4)); } }
+.cg-lignee { min-width: 0; }
+.cg-lignee-resume {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s3);
+  min-height: var(--hit); padding: var(--s2) 0; cursor: pointer; list-style: none;
+}
+.cg-lignee-resume::-webkit-details-marker { display: none; }
+.cg-lignee-resume .ui-label { grid-column: 1; }
+.cg-lignee-de { grid-column: 1; font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-tight); }
+.cg-lignee-chevron { grid-column: 2; grid-row: 1 / span 2; transition: transform var(--d-fade) var(--ease-out); }
+.cg-lignee[open] .cg-lignee-chevron { transform: rotate(180deg); }
+.cg-lignee-note { padding-bottom: var(--s3); }
+.cg-lignee-liste { list-style: none; margin: 0; padding: 0; }
+.cg-lignee-liste li { position: relative; }
+/* le filet monte vers le parent : sa forme dit le statut du lien */
+.cg-lignee-liste li:not(.est-premier)::before {
+  content: ""; position: absolute; left: calc(var(--cg-lignee-gen) / 2); top: calc(var(--s3) * -1); height: calc(var(--s3) * 2);
+  margin-left: calc(var(--bw-focus) / -2);
+  border-left: var(--bw-focus) solid var(--ink-muted);
+}
+.cg-lignee-liste li[data-statut="deduction"]::before { border-left-style: dashed; }
+.cg-lignee-liste li[data-statut="non_verifie"]::before, .cg-lignee-liste li[data-statut="temoignage"]::before { border-left-style: dotted; }
+.cg-lignee-liste li[data-statut="legende"]::before { border-left: var(--bw-mark) double var(--ink-muted); }
+.cg-lignee-btn {
+  display: grid; grid-template-columns: var(--cg-lignee-gen) minmax(0, 1fr); align-items: center; gap: var(--s3);
+  width: 100%; min-height: var(--hit); padding: var(--s1) var(--s2) var(--s1) 0;
+  background: none; border: 0; border-radius: var(--radius); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: background-color var(--d-fade) ease, transform var(--d-press) var(--ease-out);
+}
+.cg-lignee-btn:active { transform: scale(var(--press-scale)); }
+.cg-lignee-gen {
+  position: relative; z-index: 1; width: 100%; padding: var(--s1) 0; background: var(--ground);
+  font-family: var(--font-mono); font-size: var(--cg-t-petit); color: var(--ink-muted); text-align: center; line-height: var(--lh-tight);
+  border: var(--bw) solid var(--rule); border-radius: var(--radius);
+}
+.cg-lignee-qui { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); min-width: 0; }
+.cg-lignee-prenom { font-weight: var(--w-medium); line-height: var(--lh-tight); }
+.cg-lignee-dates { font-family: var(--font-mono); font-size: var(--cg-t-petit); color: var(--ink-muted); white-space: nowrap; }
+.cg-lignee-btn[aria-current] .cg-lignee-gen { background: var(--ink); color: var(--ink-on); border-color: var(--ink); }
+.cg-lignee-btn[aria-current] { cursor: default; }
+@media (hover: hover) and (pointer: fine) { .cg-lignee-btn:not([aria-current]):hover { background: var(--fill-hover); } }
+.cg-arbre-legende { display: grid; gap: var(--s2); padding-top: var(--s4); border-top: var(--bw) solid var(--rule); }
+.cg-arbre-legende .cg-legende { gap: 0 var(--s5); }
+
+/* le foyer */
+.cg-foyer { display: grid; gap: var(--s4); min-width: 0; }
+.cg-parents { display: grid; gap: var(--s2); }
+.cg-couple { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s2) var(--s3); }
+.cg-couple > .cg-pers { flex: 1 1 var(--cg-pers-l); max-width: var(--cg-pers-max); }
+/* les parents restent côte à côte à toutes les largeurs : ils se lisent comme un couple */
+.cg-couple--parents { display: grid; justify-content: start; grid-template-columns: minmax(0, var(--cg-pers-max)) auto minmax(0, var(--cg-pers-max)); }
+.cg-couple--parents:has(> .cg-pers:only-child) { grid-template-columns: minmax(0, var(--cg-pers-max)); }
+.cg-egal { font-family: var(--font-mono); color: var(--ink-muted); }
+.cg-egal--grand { align-self: center; font-size: var(--t-title); line-height: var(--lh-one); }
+.cg-fratrie { display: grid; gap: var(--s2); }
+.cg-fratrie-titre, .cg-enfants-titre { padding-left: var(--cg-rail); }
+.cg-fratrie--seul > .cg-branche { padding-left: 0; }
+.cg-fratrie--seul > .cg-branche > li::before, .cg-fratrie--seul > .cg-branche > li::after { content: none; }
+
+/* une personne qu'on touche */
+.cg-pers {
+  display: grid; align-content: center; gap: var(--s1); min-height: var(--hit); min-width: 0; padding: var(--s3) var(--s4);
+  background: var(--ground); color: inherit; font: inherit; text-align: left; cursor: pointer;
+  border: var(--bw) solid var(--rule-strong); border-radius: var(--radius);
+  transition: border-color var(--d-fade) ease, background-color var(--d-fade) ease, transform var(--d-press) var(--ease-out);
+}
+.cg-pers:active { transform: scale(var(--press-scale)); }
+.cg-pers:focus-visible, .cg-conjoint:focus-visible, .cg-deplier:focus-visible, .cg-lignee-btn:focus-visible { outline: var(--bw-focus) solid var(--ink); outline-offset: var(--focus-offset); }
+.cg-pers-prenom { font-weight: var(--w-medium); line-height: var(--lh-tight); }
+.cg-pers-nom { font-size: var(--cg-t-petit); color: var(--ink-muted); line-height: var(--lh-tight); }
+.cg-pers-dates { font-family: var(--font-mono); font-size: var(--cg-t-petit); line-height: var(--lh-tight); }
+.cg-pers--vide { border-style: dashed; background: transparent; }
+.cg-pers--vide .cg-pers-prenom { font-weight: var(--w-regular); color: var(--ink-muted); }
+@media (hover: hover) and (pointer: fine) { .cg-pers:hover { border-color: var(--ink); background: var(--fill-hover); } }
+
+/* liste indentée : chaque enfant pend au filet de ses parents */
+.cg-branche { list-style: none; margin: 0; padding: 0 0 0 var(--cg-rail); display: grid; gap: var(--s2); }
+.cg-branche > li { position: relative; min-width: 0; --cg-lien: solid; --cg-lien-l: var(--bw-focus); --cg-suite: solid; --cg-suite-l: var(--bw-focus); }
+.cg-branche > li[data-statut="deduction"] { --cg-lien: dashed; }
+.cg-branche > li[data-statut="non_verifie"], .cg-branche > li[data-statut="temoignage"] { --cg-lien: dotted; }
+.cg-branche > li[data-statut="legende"] { --cg-lien: double; --cg-lien-l: var(--bw-mark); }
+.cg-branche > li[data-suite="deduction"] { --cg-suite: dashed; }
+.cg-branche > li[data-suite="non_verifie"], .cg-branche > li[data-suite="temoignage"] { --cg-suite: dotted; }
+.cg-branche > li[data-suite="legende"] { --cg-suite: double; --cg-suite-l: var(--bw-mark); }
+/* ::before : le filet qui descend jusqu'à cette personne, puis le crochet vers elle ; ::after : la suite vers la suivante */
+.cg-branche > li::before {
+  content: ""; position: absolute; left: calc(var(--cg-rail-x) - var(--cg-rail)); top: calc(var(--s2) * -1);
+  width: calc(var(--cg-rail) - var(--cg-rail-x)); height: calc(var(--cg-rail-y) + var(--s2));
+  border-left: var(--cg-lien-l) var(--cg-lien) var(--ink-muted); border-bottom: var(--cg-lien-l) var(--cg-lien) var(--ink-muted);
+  border-bottom-left-radius: var(--s2);
+}
+.cg-branche > li[data-suite]::after {
+  content: ""; position: absolute; left: calc(var(--cg-rail-x) - var(--cg-rail)); top: var(--cg-rail-y); bottom: 0;
+  border-left: var(--cg-suite-l) var(--cg-suite) var(--ink-muted);
+}
+.cg-branche > li.est-centre { --cg-rail-y: var(--cg-rail-y-centre); }
+
+/* une rangée : un seul cadre pour la personne, son conjoint et sa branche repliée */
+.cg-rang {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: stretch;
+  border: var(--bw) solid var(--rule-strong); border-radius: var(--radius); background: var(--ground);
+}
+.cg-rang--vide { border-style: dashed; background: transparent; }
+.cg-rang > .cg-pers { border: 0; background: transparent; }
+.cg-rang > .cg-pers:only-child { grid-column: 1 / -1; }
+.cg-rang-suite {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1) var(--s3); min-width: 0;
+  padding: var(--s2) var(--s2) var(--s2) var(--s3); border-left: var(--bw) solid var(--rule);
+}
+.cg-rang-conjoints { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0 var(--s3); min-width: 0; }
+.cg-rang-suite > .cg-deplier { grid-column: 2; }
+.cg-conjoint, .cg-deplier {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--hit); padding: 0 var(--s2);
+  background: none; border: 0; border-radius: var(--radius); color: inherit; font: inherit; font-size: var(--cg-t-petit); text-align: left; cursor: pointer;
+  transition: background-color var(--d-fade) ease, transform var(--d-press) var(--ease-out);
+}
+.cg-conjoint { color: var(--ink-muted); min-width: 0; }
+.cg-conjoint:active, .cg-deplier:active { transform: scale(var(--press-scale)); }
+.cg-deplier { flex: none; margin-left: auto; padding: 0 var(--s3); border: var(--bw) solid var(--rule-strong); font-weight: var(--w-medium); }
+.cg-deplier--fratrie { margin-left: 0; width: 100%; justify-content: flex-start; border-color: var(--rule); text-align: left; }
+.cg-deplier--fratrie .cg-ico { margin-left: auto; }
+.cg-deplier > span:first-child { white-space: nowrap; }
+.cg-deplier-qui { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-regular); color: var(--ink-muted); }
+.cg-deplier .cg-ico { transition: transform var(--d-fade) var(--ease-out); }
+.cg-deplier[aria-expanded="true"] .cg-ico { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .cg-conjoint:hover { color: var(--ink); background: var(--fill-hover); }
+  .cg-deplier:hover { border-color: var(--ink); background: var(--fill-hover); }
+}
+.cg-rang + .cg-branche { margin-top: var(--s2); }
+
+/* la personne au centre */
+.cg-centre {
+  display: grid; gap: var(--s3); padding: var(--s5); cursor: pointer;
+  border: var(--bw-mark) solid var(--ink-strong); border-radius: var(--radius); background: var(--ground);
+}
+.cg-centre--vide { border-style: dashed; }
+.cg-centre .ui-actions { cursor: default; }
+.cg-centre-nom { font: var(--w-light) var(--cg-t-fiche)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); outline: none; text-wrap: balance; }
+.cg-centre + .cg-couple { margin-top: var(--s2); }
+.cg-centre + .cg-couple > .cg-pers { flex: 0 1 var(--cg-pers-l); }
+.cg-enfants { display: grid; gap: var(--s2); margin-top: var(--s4); }
+.cg-enfants-groupe { padding-left: var(--cg-rail); }
+@media (hover: hover) and (pointer: fine) { .cg-centre:hover .cg-centre-nom { text-decoration: underline; text-decoration-thickness: var(--bw); text-underline-offset: var(--s2); } }
+
+/* arrivée d'une personne au centre, et d'une branche qu'on déplie : un fondu court, en cascade */
+.cg-foyer.est-arrive > * { animation: cg-monte var(--cg-d-vue) var(--ease-out) both; }
+.cg-foyer.est-arrive > :nth-child(2) { animation-delay: var(--cg-decale); }
+.cg-foyer.est-arrive > :nth-child(3) { animation-delay: calc(var(--cg-decale) * 2); }
+.cg-branche.est-deplie { animation: cg-monte var(--d-fade) var(--ease-out) both; }
+
 .cg-fiche-nom { font: var(--w-light) var(--t-title)/var(--lh-tight) var(--font); letter-spacing: var(--track-tight); }
 .cg-fiche-vie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-family: var(--font-mono); font-size: var(--cg-t-petit); }
 .cg-fiche-fonction { color: var(--ink-muted); font-size: var(--cg-t-petit); }
@@ -920,8 +1058,7 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-voir-tout { width: 100%; }
   .cg-pied { grid-template-columns: minmax(0, 1fr); }
 
-  .cg-arbre-legende { display: none; }
-  .cg-arbre-fiche { left: 0; right: 0; bottom: 0; width: auto; border-left: 0; border-right: 0; border-bottom: 0; }
+  .cg-centre { padding: var(--s4); }
 
   .cg-temps-ligne { gap: var(--s3); }
   .cg-saut-txt, .cg-jouer-txt { position: absolute; width: var(--bw); height: var(--bw); overflow: hidden; clip-path: inset(50%); }
@@ -985,6 +1122,34 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   #chat-joindre .cg-ico { display: none; }
 }
 
+/* ---------- arbre jusqu'à la tablette : une colonne, la lignée repliée en tête, la légende en bas ---------- */
+@media (max-width: 959px) {
+  .cg-arbre-corps { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .cg-arbre-cote { display: contents; }
+  .cg-lignee { order: 0; border-top: var(--bw) solid var(--rule); border-bottom: var(--bw) solid var(--rule); }
+  .cg-lignee[open] { padding-bottom: var(--s3); }
+  .cg-foyer { order: 1; }
+  .cg-arbre-legende { order: 2; }
+  .cg-arbre-legende .cg-legende { display: flex; gap: 0 var(--s5); }
+}
+@media (min-width: 960px) {
+  .cg-lignee-resume { cursor: default; pointer-events: none; }
+  .cg-lignee-chevron { display: none; }
+}
+@media (max-width: 640px) {
+  .cg-arbre { gap: var(--s4); padding-top: var(--s4); }
+  .cg-chercher { width: 100%; }
+  .cg-arbre { --cg-rail: var(--cg-rail-mob); }
+  .cg-couple--parents { column-gap: var(--s2); }
+  .cg-couple--parents .cg-pers { padding: var(--s3); }
+  .cg-centre-nom { font-size: var(--t-title); }
+  /* téléphone : sous la personne, une barre ; le conjoint et « N enfants » y tiennent sur une ligne, sinon « N enfants » passe dessous, à droite */
+  .cg-rang { grid-template-columns: minmax(0, 1fr); }
+  .cg-rang-suite { display: flex; flex-wrap: wrap; border-left: 0; border-top: var(--bw) solid var(--rule); padding: var(--s1); }
+  .cg-rang-conjoints { flex: 1 1 auto; }
+  .cg-rang-suite > .cg-deplier { margin-left: auto; }
+}
+
 /* ---------- page d'un document, selon la largeur ---------- */
 @media (min-width: 1025px) {
   .cg-docv-grille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "objet tete" "objet infos"; grid-template-rows: auto minmax(0, 1fr); padding-top: var(--s5); }
@@ -1001,9 +1166,10 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 
 /* ---------- mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
-  main.est-entree, .cg-vignettes li, .cg-recits-liste li, .cg-fait.est-recent, .cg-arbre-fiche, .cg-msg, .cg-modif, .cg-joindre-menu,
+  main.est-entree, .cg-vignettes li, .cg-recits-liste li, .cg-fait.est-recent, .cg-foyer.est-arrive > *, .cg-branche.est-deplie, .cg-chercher-liste, .cg-msg, .cg-modif, .cg-joindre-menu,
   .cg-m-pers-in, .cg-depot-zone.est-flash, .cg-table-docs tr td { animation: none; }
   .cg-m-lieu.est-evenement::after { animation: none; opacity: 0; }
   .cg-joint-piste i, .cg-journal-chevron { transition: none; }
   .cg-chat, .cg-chat.est-ouvert, .cg-voile, .cg-bulle, .cg-etape, .cg-statut, .cg-doc-ico, .cg-docv-lien { transition: none; }
+  .cg-pers, .cg-conjoint, .cg-deplier, .cg-deplier .cg-ico, .cg-lignee-btn, .cg-lignee-chevron { transition: none; }
 }

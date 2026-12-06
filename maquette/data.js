@@ -35,20 +35,20 @@ window.CANON_DATA = {
   },
 
   persons: [
-    { id: "louis", prenom: "Louis", nom: "de Canongettes", sexe: "M", generation: 1,
+    { id: "louis", prenom: "Louis", nom: "de Canongettes de Canecaude", sexe: "M", generation: 1,
       naissance: null, deces: null, actif: { annee: 1618 },
       fonction: "Bailli de Cuxac, possessionné dans la paroisse de Canecaude",
       parents: [], conjoints: [], statut: "fait", sources: ["chaix", "mahul3"],
       inconnus: ["Dates de naissance et de décès", "Épouse", "La date du départ d'Édimbourg"] },
 
-    { id: "pierre1", prenom: "Pierre", nom: "de Canongettes", sexe: "M", generation: 2,
+    { id: "pierre1", prenom: "Pierre", nom: "de Canongettes de Canecaude", sexe: "M", generation: 2,
       naissance: null, deces: null, actif: { annee: 1643 },
       fonction: "Propriétaire à la Galiberne avec son frère Jean en 1632 ; achète la métairie de Canecaude en novembre 1643 (Aussenac, notaire à Carcassonne)",
       parents: ["louis"], parentStatut: "deduction", conjoints: [], statut: "fait", sources: ["chaix", "mahul3"],
       note: "Chaix écrit qu'« on croit » qu'il est fils de Louis : filiation incertaine.",
       inconnus: ["Dates", "Épouse", "Filiation avec Louis à confirmer"] },
 
-    { id: "jean", prenom: "Jean", nom: "de Canongettes", sexe: "M", generation: 3,
+    { id: "jean", prenom: "Jean", nom: "de Canongettes de Canecaude", sexe: "M", generation: 3,
       naissance: null, deces: { annee: 1718, statut: "fait" }, actif: { annee: 1676 },
       fonction: "Seigneur de Canecaude : la seigneurie lui est adjugée le 23 janvier 1676",
       parents: ["pierre1"], conjoints: ["sabathier"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
@@ -60,7 +60,7 @@ window.CANON_DATA = {
       note: "Épouse de Jean selon Geneanet (lionserge), qui ne cite pas de source ; la fiche d'origine n'a pas pu être lue.",
       inconnus: ["Dates", "Parents", "Acte de mariage"] },
 
-    { id: "pierre2", prenom: "Pierre", nom: "de Canongettes", sexe: "M", generation: 4,
+    { id: "pierre2", prenom: "Pierre", nom: "de Canongettes de Canecaude", sexe: "M", generation: 4,
       naissance: { annee: 1659, statut: "fait" }, deces: { annee: 1737, date: "1737-09-12", lieu: "villardonnel", statut: "fait" },
       fonction: "Seigneur de Canecaude et de Villardonnel, docteur et avocat en Parlement",
       parents: ["jean"], conjoints: ["gritti"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
@@ -73,7 +73,7 @@ window.CANON_DATA = {
       note: "Épouse de Pierre selon Geneanet (lionserge), 1656-1733. Écart avec Mahul, qui l'enterre à Canecaude vers 1753, à environ 80 ans : l'une des deux lectures est fausse.",
       inconnus: ["Lieu de naissance", "Famille d'origine", "Date de décès à trancher (1733 ou vers 1753)"] },
 
-    { id: "gabriel", prenom: "Gabriel-Melchior", nom: "de Canongettes", sexe: "M", generation: 5,
+    { id: "gabriel", prenom: "Gabriel-Melchior", nom: "de Canongettes de Canecaude", sexe: "M", generation: 5,
       naissance: { annee: 1686, date: "1686-01-04", lieu: "cuxac", statut: "non_verifie" }, deces: { annee: 1763, date: "1763-10-04", lieu: "villardonnel", statut: "fait" },
       fonction: "Seigneur de Canecaude et de Villardonnel, capitaine de cavalerie au régiment de Royal-Roussillon",
       parents: ["pierre2"], conjoints: ["francoise"], statut: "fait", sources: ["chaix", "mahul3", "geneanet_lionserge"],
@@ -96,7 +96,7 @@ window.CANON_DATA = {
       parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3"],
       inconnus: ["Mariage", "Date de décès"] },
 
-    { id: "pierrevictor", prenom: "Pierre-Victor", nom: "de Canongettes", sexe: "M", generation: 6,
+    { id: "pierrevictor", prenom: "Pierre-Victor", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
       naissance: { annee: 1732, date: "1732-08-21", lieu: "villardonnel", statut: "fait" }, deces: { annee: 1732, date: "1732-08-27", lieu: "villardonnel", statut: "fait" },
       parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3"], inconnus: [] },
 
@@ -129,7 +129,7 @@ window.CANON_DATA = {
       parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3"],
       inconnus: ["Mariage", "Date de décès"] },
 
-    { id: "louisjacob", prenom: "Louis-Jacob", nom: "de Canongettes de Cumiés", sexe: "M", generation: 6,
+    { id: "louisjacob", prenom: "Louis-Jacob", nom: "de Canongettes de Canecaude de Cumiès", sexe: "M", generation: 6,
       naissance: { annee: 1733, statut: "non_verifie" }, deces: null, actif: { annee: 1789 },
       fonction: "Garde du corps du roi, « M. de Cumiès » ; assemblées de la noblesse de Carcassonne en 1789",
       parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["chaix", "mahul3", "laroque", "geneanet_lionserge"],
@@ -275,8 +275,8 @@ window.CANON_DATA = {
 
     { id: "bernard", prenom: "Bernard", nom: "de Canongettes de Canecaude", sexe: "M", generation: 10,
       naissance: { annee: 1922, statut: "fait" }, deces: { annee: 2003, statut: "fait" },
-      parents: ["joseph"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
-      note: "Épouse Ghislaine de Coussemaker (Geneanet).",
+      parents: ["joseph", "marietherese"], conjoints: [], statut: "fait", sources: ["geneanet_wikifrat"],
+      note: "Épouse Ghislaine de Coussemaker (Geneanet). Né en 1922, après le second mariage de Joseph (1911) : sa mère est Marie-Thérèse du Passage.",
       inconnus: ["Son parcours"] },
 
     { id: "pere", prenom: "Ton père", nom: "à compléter", sexe: "M", generation: 11, placeholder: true, vivant: true,
