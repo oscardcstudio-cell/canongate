@@ -1,14 +1,14 @@
-// Textes de la maquette Canongate  accueil, récits, fiches, lacunes.
-// Matière  research/famille-sources.md, xxe-siecle-sources.md, contexte-historique.md et la transcription de Mahul, t. III (pp. 192-202).
-// Règle (CLAUDE.md, #famille-dit-vrai)  ce que la famille affirme s'écrit comme un fait, à l'affirmatif.
-// Aucune réserve dans la phrase  la source va dans le champ `source`. Les déductions du site (hors famille) restent marquées comme telles.
-// Champ `contexte` (#contexte-historique)  ce qui se passe au même moment, une phrase datée, avec l'adresse de la page lue.
+// Textes de la maquette Canongate : accueil, récits, fiches, lacunes.
+// Matière : research/famille-sources.md, xxe-siecle-sources.md, contexte-historique.md et la transcription de Mahul, t. III (pp. 192-202) et les écrits de la famille.
+// Règle (CLAUDE.md, #famille-dit-vrai) : ce que la famille affirme s'écrit comme un fait, à l'affirmatif.
+// Aucune réserve dans la phrase : la source va dans le champ `source`. Les déductions du site (hors famille) restent marquées comme telles.
+// Champ `contexte` (#contexte-historique) : ce qui se passe au même moment, une phrase datée, avec l'adresse de la page lue.
 
 window.CANON_RECITS = {
   accueil: {
     titre: "de Canongettes de Canecaude",
     sousTitre: "L’histoire vivante de la famille",
-    intro: "La famille vient d’Édimbourg, où elle s’appelait Canongate, et elle est venue en France à la suite des Stuart. La plus ancienne trace écrite d’un de Canongettes en France date de 1618, dans l’Aude. En 1772, André part pour l’Oise, et le XXe siècle mène jusqu’à Paris, chez Havas. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie  elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
+    intro: "La famille vient d’Édimbourg, où elle s’appelait Canongate. Des forgerons devenus tailleurs de pierre quittent l’Écosse vers 1600, à la suite des Stuart, et la plus ancienne trace écrite d’un de Canongettes en France date de 1618, dans l’Aude. Elle y achète une métairie, puis une seigneurie, et elle y plaide souvent. En 1772, André part pour l’Oise, et le XXe siècle mène jusqu’à Paris, chez Havas. Chaque fait garde ici sa source, et chaque trou reste visible. Cette histoire n’est pas finie, et elle se construit avec la famille, un souvenir, une photo, un acte à la fois."
   },
 
   recits: [
@@ -16,9 +16,9 @@ window.CANON_RECITS = {
       id: "origine-canongate",
       numero: 1,
       titre: "Canongate, à Édimbourg",
-      periode: "avant 1618",
-      accroche: "Avant la France, la famille s’appelait Canongate et vivait à Édimbourg, au pied de Holyrood. Elle est venue en France à la suite des Stuart, et en 1618 Louis est bailli de Cuxac, dans l’Aude.",
-      pourquoi: "Le nom de la famille et son premier pays tiennent dans ce récit  tout ce qui suit en part.",
+      periode: "1300 – 1966",
+      accroche: "Avant la France, la famille s’appelait Canongate et vivait à Édimbourg, au pied de Holyrood. Des forgerons devenus tailleurs de pierre quittent l’Écosse vers 1600, à la suite des Stuart, et en 1618 Louis est bailli de Cuxac, dans l’Aude.",
+      pourquoi: "Le nom de la famille, son métier et son premier pays tiennent dans ce récit, et tout ce qui suit en part.",
       sections: [
         {
           texte: "Avant de venir en France, la famille s’appelait Canongate et vivait à Édimbourg, au Canongate. Le Canongate est le bourg des chanoines, sur le Royal Mile, au pied de l’abbaye de Holyrood que David Ier fonde en 1128. Son nom veut dire « la route des chanoines ».",
@@ -33,19 +33,51 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "La famille est venue en France à la suite des Stuart. L’État présent de la noblesse française de 1886 écrit « Venue en France à la suite des Stuart » et ajoute qu’elle « n’a cessé depuis de servir dans les armées ». Mailhol, en 1895, la dit « originaire d’Écosse » et ses membres, soldats. Chaix d’Est-Ange, vers 1910, donne lui aussi l’origine écossaise. Aucun des trois ne dit l’année du passage ni le nom de celui qui a traversé, et la famille est déjà dans l’Aude en 1618.",
+          texte: "Vers 1300, l’ancêtre Smith vient de Norvège et s’installe à Édimbourg, au Canongate. Il y travaille le fer, puis il devient avocat sous le nom de Smith de Canongate. Le nom de la famille naît de là, puisque Smith, le forgeron, devient Smith-Canongate, du nom du lieu où l’on habite.",
+          annee: 1300,
+          camera: { lat: 55.9515, lng: -3.1799, zoom: 13 },
+          personnes: [],
+          lieux: ["ecosse"],
+          source: "depot_emmanuel_20261206",
+          contexte: {
+            texte: "Le 11 septembre 1297, les Écossais battent les Anglais à la bataille du pont de Stirling.",
+            url: "https://fr.wikipedia.org/wiki/Bataille_du_pont_de_Stirling"
+          }
+        },
+        {
+          texte: "Les gens de métier du Canongate se réunissent à l’église du bourg, puis à la Mary Chapel. Les Smith y sont forgerons, puis tailleurs de pierre, et ils travaillent aux sculptures de l’abbaye de Melrose jusqu’à la fin du chantier, vers 1600. Sans chantier, la famille part pour Carcassonne, où les murailles donnent du travail aux tailleurs de pierre. Elle reste ensuite aux alentours de la ville jusque vers 1780.",
+          annee: 1600,
+          camera: { lat: 43.213, lng: 2.349, zoom: 8 },
+          personnes: [],
+          lieux: ["ecosse", "carcassonne"],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "En 1590, le dernier moine de Melrose meurt, et l’abbaye, gravement endommagée en 1544 par les armées anglaises, ne sera jamais entièrement restaurée.",
+            url: "https://fr.wikipedia.org/wiki/Abbaye_de_Melrose"
+          }
+        },
+        {
+          texte: "Les cousins Smith restés en Écosse s’enrichissent, les liens avec Carcassonne se coupent, et la branche de Carcassonne reste la pauvre de la famille Smith. La première devise, « Sic itur ad astra », vient des maçons, qui regardent en l’air, et elle veut dire « c’est ainsi qu’on va aux étoiles ». Vers 1850, la famille adopte une devise française, « Droit et fidèle ».",
+          annee: 1600,
+          camera: { lat: 55.9515, lng: -3.1799, zoom: 7 },
+          personnes: [],
+          lieux: ["ecosse"],
+          source: "ecrits_emmanuel"
+        },
+        {
+          texte: "La famille est venue en France à la suite des Stuart, et les imprimés disent la même chose. L’État présent de la noblesse française de 1886 écrit « Venue en France à la suite des Stuart » et ajoute qu’elle « n’a cessé depuis de servir dans les armées ». Mailhol, en 1895, la dit « originaire d’Écosse » et ses membres, soldats. Chaix d’Est-Ange, vers 1910, donne lui aussi l’origine écossaise. Aucun des trois ne dit l’année du passage ni le nom de celui qui a traversé, et la famille est déjà dans l’Aude en 1618.",
           annee: 1618,
           camera: { lat: 51.5, lng: -1.5, zoom: 5 },
           personnes: [],
           lieux: ["ecosse"],
           source: "stuart",
           contexte: {
-            texte: "L’alliance franco-écossaise naît du traité de Paris du 23 octobre 1295  le traité d’Édimbourg du 15 décembre 1543 la renouvelle et promet le mariage de Marie Stuart au futur François II.",
+            texte: "L’alliance franco-écossaise naît du traité de Paris du 23 octobre 1295, et le traité d’Édimbourg du 15 décembre 1543 la renouvelle et promet le mariage de Marie Stuart au futur François II.",
             url: "https://fr.wikipedia.org/wiki/Auld_Alliance"
           }
         },
         {
-          texte: "La famille quitte l’Écosse pour la France, et son nom change de forme en route  Canongate devient Canongettes. Le bourg des chanoines d’Édimbourg reste ainsi inscrit dans le nom que la famille porte encore aujourd’hui.",
+          texte: "En France, le nom change de forme. Smith-Canongate devient Canongète, avec la même sonorité, puis Canongettes. Le bourg des chanoines d’Édimbourg reste ainsi inscrit dans le nom que la famille porte encore aujourd’hui.",
           annee: 1618,
           camera: { lat: 55.9515, lng: -3.1799, zoom: 12 },
           personnes: [],
@@ -53,7 +85,7 @@ window.CANON_RECITS = {
           source: "temoignage_oscar"
         },
         {
-          texte: "Le premier ancêtre que les textes nomment en France est Louis de Canongettes. En 1618, il est bailli de Cuxac, c’est-à-dire juge du seigneur, et il possède des terres dans la paroisse de Canecaude, dans l’Aude. Cuxac est Cuxac-Cabardès  Mahul écrit que la famille en est « sortie ». C’est là qu’elle s’enracine, avec une métairie en 1643 et la seigneurie en 1676.",
+          texte: "Le premier ancêtre que les textes nomment en France est Louis de Canongettes. En 1618, il est bailli de Cuxac, c’est-à-dire juge du seigneur, et il possède des terres dans la paroisse de Canecaude, dans l’Aude. Cuxac est Cuxac-Cabardès : Mahul écrit que la famille en est « sortie ». C’est là qu’elle s’enracine, avec une métairie en 1643 et la seigneurie en 1676.",
           annee: 1618,
           camera: { lat: 43.37, lng: 2.28, zoom: 11 },
           personnes: ["louis"],
@@ -63,6 +95,42 @@ window.CANON_RECITS = {
             texte: "Le 23 mai 1618, la défenestration de Prague ouvre la guerre de Trente Ans.",
             url: "https://fr.wikipedia.org/wiki/Guerre_de_Trente_Ans"
           }
+        },
+        {
+          texte: "En 1626, un Jean de Canongettes est juge de Cuxac, d’après un arrêt du parlement de Toulouse. Le dossier de la famille cite cet arrêt à l’association d’entraide de la noblesse française, et la cote de l’arrêt reste à retrouver. Ce Jean est peut-être le frère de Pierre qui possède La Galiberne en 1632, ce qui reste une déduction.",
+          annee: 1626,
+          camera: { lat: 43.37, lng: 2.28, zoom: 11 },
+          personnes: [],
+          lieux: ["cuxac"],
+          source: "anf_2020",
+          contexte: {
+            texte: "En 1626, le traité de Paris rétablit la liberté de culte des protestants, mais il interdit à La Rochelle d’avoir une flotte.",
+            url: "https://fr.wikipedia.org/wiki/R%C3%A9bellions_huguenotes"
+          }
+        },
+        {
+          texte: "Un registre paroissial d’Aragon nomme, le 24 août 1640, Jane Canongetes, femme de Jean Teyssié, marraine d’un baptême. Aragon se trouve à environ trois kilomètres de Canecaude, et le registre précède de trois ans l’achat de la métairie par Pierre. La lecture de l’écriture reste à confirmer sur le registre, dont la cote aux Archives de l’Aude est à retrouver. Le site ne sait pas encore de qui Jane est la parente.",
+          annee: 1640,
+          camera: { lat: 43.2986, lng: 2.3125, zoom: 13 },
+          personnes: [],
+          lieux: ["aragon", "canecaude"],
+          source: "registre_aragon",
+          contexte: {
+            texte: "Le 7 juin 1640, la révolte du Corpus de Sang ouvre en Catalogne la guerre des faucheurs, qui s’achève au traité des Pyrénées de 1659 et donne le Roussillon à la France.",
+            url: "https://fr.wikipedia.org/wiki/R%C3%A9volte_des_faucheurs"
+          }
+        },
+        {
+          texte: "En 1966, à la veille de partir pour son service militaire à Trèves, un neveu écoute son oncle Jacques, colonel. Jacques lui raconte les traditions de la famille et son origine écossaise. Plus tard, l’oncle Bernard, qui tient la généalogie de la famille, a vu un document ancien signé « Smith-Canongate », et il confie à son neveu la mission de retrouver d’où vient la famille. Un test ADN de la lignée masculine rattache la famille à l’Écosse, près du clan Scott.",
+          annee: 1966,
+          camera: { lat: 49.7596, lng: 6.6439, zoom: 7 },
+          personnes: ["jacques", "bernard"],
+          lieux: [],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "Le 7 mars 1966, de Gaulle annonce le retrait de la France du commandement militaire intégré de l’OTAN, alors que Trèves abrite depuis 1951 l’état-major de la 1re division blindée française.",
+            url: "https://fr.wikipedia.org/wiki/Forces_fran%C3%A7aises_en_Allemagne"
+          }
         }
       ]
     },
@@ -71,12 +139,12 @@ window.CANON_RECITS = {
       id: "metairie-seigneurie",
       numero: 2,
       titre: "De la métairie à la seigneurie",
-      periode: "1632 – 1678",
-      accroche: "En 1632, deux frères de Cuxac tiennent La Galiberne. En 1643, Pierre achète la métairie de Canecaude, et en 1676 son fils Jean obtient la seigneurie.",
-      pourquoi: "C’est l’ascension de la famille en chiffres  une terre d’abord, puis un nom de lieu qui devient le sien.",
+      periode: "1632 – 1711",
+      accroche: "En 1632, deux frères de Cuxac tiennent La Galiberne. En 1643, Pierre achète la métairie de Canecaude, et en 1676 son fils Jean obtient la seigneurie. Vers 1685, la justice occupe la famille. Un tenancier injurie le seigneur Pierre, des soldats lui tendent un guet-apens sur le chemin de Labonde, et une succession refusée finit en procès.",
+      pourquoi: "C’est l’ascension de la famille en chiffres, une terre d’abord, puis un nom de lieu qui devient le sien. Les liasses de la justice montrent ensuite ce que coûte une seigneurie, un seigneur qui plaide, se défend et surveille ses valets.",
       sections: [
         {
-          texte: "En 1632, Jean et Pierre de Canongettes, frères, de Cuxac, sont propriétaires à La Galiberne, avec deux paires de bœufs, cent vingt bêtes à laine et quatre chèvres. Le château de La Galiberne est la résidence de la famille avant Villardonnel et Canecaude. Le 6 juillet de cette année, le compoix de Canecaude, le registre des terres du lieu, est signé d’un de Canongettes. Ce Pierre est très probablement celui de 1643, et ce Jean un frère de Pierre, différent du Jean de 1676  c’est une déduction.",
+          texte: "En 1632, Jean et Pierre de Canongettes, frères, de Cuxac, sont propriétaires à La Galiberne, avec deux paires de bœufs, cent vingt bêtes à laine et quatre chèvres. Le château de La Galiberne est la résidence de la famille avant Villardonnel et Canecaude. Le 6 juillet de cette année, le compoix de Canecaude, le registre des terres du lieu, est signé d’un de Canongettes. Ce Pierre est très probablement celui de 1643, et ce Jean un frère de Pierre, différent du Jean de 1676 : c’est une déduction.",
           annee: 1632,
           camera: { lat: 43.322, lng: 2.328, zoom: 12 },
           personnes: ["pierre1"],
@@ -84,14 +152,14 @@ window.CANON_RECITS = {
           source: "mahul3"
         },
         {
-          texte: "En novembre 1643, Pierre de Canongettes, de Cuxac, achète la métairie de Canecaude devant Me Aussenac, notaire à Carcassonne. La seigneurie appartient alors aux Reich, qui la tiennent encore vers 1654. Chaix écrit qu’« on croit » Pierre fils de Louis, le bailli de 1618  la filiation reste à prouver. Cet achat ouvre tout ce qui suit.",
+          texte: "En novembre 1643, Pierre de Canongettes, de Cuxac, achète la métairie de Canecaude devant Me Aussenac, notaire à Carcassonne. La seigneurie appartient alors aux Reich, qui la tiennent encore vers 1654. Chaix écrit qu’« on croit » Pierre fils de Louis, le bailli de 1618 : la filiation reste à prouver. Cet achat ouvre tout ce qui suit.",
           annee: 1643,
           camera: { lat: 43.322, lng: 2.328, zoom: 12 },
           personnes: ["pierre1", "louis"],
           lieux: ["canecaude", "cuxac"],
           source: "mahul3",
           contexte: {
-            texte: "Louis XIII meurt le 14 mai 1643  Louis XIV, quatre ans, lui succède sous la régence d’Anne d’Autriche.",
+            texte: "Louis XIII meurt le 14 mai 1643 : Louis XIV, quatre ans, lui succède sous la régence d’Anne d’Autriche.",
             url: "https://fr.wikipedia.org/wiki/Louis_XIII"
           }
         },
@@ -106,6 +174,70 @@ window.CANON_RECITS = {
             texte: "En 1673, le canal du Midi est achevé jusqu’à Trèbes, dans l’Aude, et il ouvre à la navigation le 15 mai 1681.",
             url: "https://fr.wikipedia.org/wiki/Canal_du_Midi"
           }
+        },
+        {
+          texte: "En 1685, noble Pierre de Canongettes, seigneur de Canecaude, que le site appelle Pierre II, fait un procès à Raymond Escourrou, de Villardonnel. Escourrou tient sa terre du seigneur en emphytéose, et il l’a couvert d’injures. La liasse B 406 des Archives de l’Aude garde cette plainte, et elle montre un seigneur qui fait valoir ses droits devant la justice de Carcassonne.",
+          annee: 1685,
+          camera: { lat: 43.322, lng: 2.328, zoom: 13 },
+          personnes: ["pierre2"],
+          lieux: ["canecaude", "villardonnel"],
+          source: "ad11_2485",
+          contexte: {
+            texte: "En mars 1685, l’arrêté de réception des travaux du canal du Midi est publié.",
+            url: "https://fr.wikipedia.org/wiki/Canal_du_Midi"
+          }
+        },
+        {
+          texte: "En 1686, Pierre porte plainte pour un assassinat « de guet a pan en plain chemin », le terme que la liasse B 407 emploie. Sur le chemin qui mène de sa maison de Labonde à sa terre de Canecaude, des soldats que le sieur de Salles, seigneur de Cuxac, a postés à cet endroit l’attaquent, lui et son valet. Les pièces résumées ne disent pas ce qui oppose les deux seigneurs.",
+          annee: 1686,
+          camera: { lat: 43.322, lng: 2.328, zoom: 13 },
+          personnes: ["pierre2"],
+          lieux: ["canecaude", "cuxac"],
+          source: "ad11_2485",
+          contexte: {
+            texte: "Le 18 octobre 1685, Louis XIV signe l’édit de Fontainebleau, qui révoque l’édit de Nantes.",
+            url: "https://fr.wikipedia.org/wiki/%C3%89dit_de_Fontainebleau"
+          }
+        },
+        {
+          texte: "La même année, noble Jean de Bezard, seigneur de Brousses, ouvre un procès contre Pierre et Jean, sieurs de Canecaude, devant la Cour des comptes, aides et finances de Montpellier. Le litige porte sur des améliorations que Pierre et Jean disent avoir faites aux biens de Bezard, et il dure jusqu’en 1700.",
+          annee: 1686,
+          camera: { lat: 43.6119, lng: 3.8772, zoom: 9 },
+          personnes: ["pierre2", "jean"],
+          lieux: ["canecaude"],
+          source: "ad11_2485"
+        },
+        {
+          texte: "En 1689, demoiselle Dorothée de Canongettes, veuve de maître Jean Sabatié, avocat, se plaint à Trèbes. Le sieur Colin, entrepreneur des travaux du canal près du lieu, tolère que ses domestiques jettent des pierres à ses fenêtres. Le site ne sait pas encore de quelle branche Dorothée est la fille.",
+          annee: 1689,
+          camera: { lat: 43.2097, lng: 2.4417, zoom: 12 },
+          personnes: [],
+          lieux: ["trebes"],
+          source: "ad11_2485",
+          contexte: {
+            texte: "De 1686 à 1694, Vauban fait inspecter le canal du Midi, puis Antoine Niquet y réalise des travaux de renforcement et d’alimentation en eau.",
+            url: "https://fr.wikipedia.org/wiki/Canal_du_Midi"
+          }
+        },
+        {
+          texte: "Entre 1686 et 1690, Jean, « ancien seigneur de Canecaude », plaide contre Basile Nègre, bourgeois de Caudebronde et mari de Marguerite de Canongettes. Jean a refusé la succession de feu Pierre de Canongettes, et il demande que les legs de Marguerite reviennent à la masse de l’héritage, pour payer les créanciers du défunt. Le titre d’ancien seigneur dit que la seigneurie n’est déjà plus à Jean, et les liasses appellent Pierre seigneur de Canecaude dès 1685. Le site ne sait pas encore qui est ce feu Pierre, ni de qui Marguerite est la fille.",
+          annee: 1690,
+          camera: { lat: 43.37, lng: 2.288, zoom: 12 },
+          personnes: ["jean", "marguerite_negre"],
+          lieux: ["caudebronde", "canecaude"],
+          source: "ad11_2485"
+        },
+        {
+          texte: "En 1711, Pierre porte plainte contre Noé Cauture, son maître valet à la métairie de Canecaude. Cauture a mis le désordre parmi ses camarades, puis il s’enfuit de nuit et abandonne les bœufs. La liasse B 448 montre Canecaude comme une exploitation de métairie, avec un maître valet, des valets et des bœufs, sans château.",
+          annee: 1711,
+          camera: { lat: 43.322, lng: 2.328, zoom: 13 },
+          personnes: ["pierre2"],
+          lieux: ["canecaude"],
+          source: "ad11_2485",
+          contexte: {
+            texte: "Le grand hiver de 1709, qui commence le 6 janvier, détruit les blés du nord de la France et fait monter le prix du grain.",
+            url: "https://fr.wikipedia.org/wiki/Grand_hiver_de_1709"
+          }
         }
       ]
     },
@@ -115,7 +247,7 @@ window.CANON_RECITS = {
       numero: 3,
       titre: "Gabriel-Melchior et la noblesse",
       periode: "1659 – 1763",
-      accroche: "En 1704, les habitants de Canecaude prêtent serment à Pierre II. Son fils Gabriel-Melchior, capitaine de cavalerie, s’agrège le premier à la noblesse, d’après Chaix, sans acte d’anoblissement connu.",
+      accroche: "En 1704, les habitants de Canecaude prêtent serment à Pierre II. Un arrêt de 1730 juge « Canongetes père et fils », et Gabriel-Melchior, capitaine de cavalerie, s’agrège le premier à la noblesse, d’après Chaix, sans acte d’anoblissement connu.",
       pourquoi: "Ce moment montre une famille qui change de rang, et que les sources décrivent sans en donner la raison.",
       sections: [
         {
@@ -131,7 +263,7 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Son fils Gabriel-Melchior est capitaine de cavalerie au régiment de Royal-Roussillon. Il épouse Françoise de Belissens de Milhegrand, à une date inconnue avant 1726. Dix enfants naissent à Villardonnel entre 1726 et 1742  Jean-Pierre-Hyacinthe, Rose, André, Pierre-Victor, Louis-Jacob, Anne, Henri-Constans, Jean-François, Jeanne-Rose et Jeanne. Pierre-Victor vit six jours. Les Mahul, marchands de Villardonnel, figurent aux baptêmes dès 1732, comme témoins ou marraines.",
+          texte: "Son fils Gabriel-Melchior est capitaine de cavalerie au régiment de Royal-Roussillon. Il épouse Françoise de Belissens de Milhegrand, à une date inconnue avant 1726. Dix enfants naissent à Villardonnel entre 1726 et 1742 : Jean-Pierre-Hyacinthe, Rose, André, Pierre-Victor, Louis-Jacob, Anne, Henri-Constans, Jean-François, Jeanne-Rose et Jeanne. Pierre-Victor vit six jours. Les Mahul, marchands de Villardonnel, figurent aux baptêmes dès 1732, comme témoins ou marraines.",
           annee: 1726,
           camera: { lat: 43.3361, lng: 2.3122, zoom: 13 },
           personnes: ["gabriel", "francoise", "jeanpierre", "rose", "andre", "pierrevictor", "louisjacob", "anne", "henriconstans", "jeanfrancois", "jeannerose", "jeanne"],
@@ -140,6 +272,18 @@ window.CANON_RECITS = {
           contexte: {
             texte: "Le 11 juin 1726, André Hercule de Fleury devient ministre d’État de Louis XV, et il gouverne jusqu’à sa mort, le 29 janvier 1743.",
             url: "https://fr.wikipedia.org/wiki/Andr%C3%A9-Hercule_de_Fleury"
+          }
+        },
+        {
+          texte: "Le 1er juillet 1730, le parlement de Toulouse juge le procès d’Armengaud contre « Canongetes père et fils ». Prost de Royer le rapporte dans son dictionnaire de jurisprudence. Le père avait produit trois procurations, Armengaud demandait à s’inscrire en faux, et la cour a jugé qu’Armengaud n’était pas recevable à faire intervenir le fils. Ce père et ce fils sont très probablement Pierre II et Gabriel-Melchior, c’est une déduction.",
+          annee: 1730,
+          camera: { lat: 43.6047, lng: 1.4442, zoom: 9 },
+          personnes: ["pierre2", "gabriel"],
+          lieux: [],
+          source: "prost_1730",
+          contexte: {
+            texte: "Joseph-Gaspard de Maniban devient premier président du parlement de Toulouse en 1722, et le parlement juge en appel, au nom du roi, les affaires civiles et criminelles du Languedoc.",
+            url: "https://fr.wikipedia.org/wiki/Parlement_de_Toulouse"
           }
         },
         {
@@ -152,6 +296,18 @@ window.CANON_RECITS = {
           contexte: {
             texte: "La guerre de Succession de Pologne se poursuit, et elle s’achève en 1738 par le traité de Vienne, qui donne la Lorraine à Stanislas.",
             url: "https://fr.wikipedia.org/wiki/Guerre_de_Succession_de_Pologne_(1733-1738)"
+          }
+        },
+        {
+          texte: "En 1761, noble Gabriel-Melchior de Canongettes, seigneur de Canecaude, porte plainte contre des habitants de Lastours. Avec un faux billet, ils ont fait remettre à la femme de son métayer de La Galiberne dix setiers de seigle, ce que la liasse B 555 appelle un « vol manifeste ». Le seigneur de Canecaude défend encore ses terres, deux ans avant sa mort.",
+          annee: 1761,
+          camera: { lat: 43.3331, lng: 2.3786, zoom: 12 },
+          personnes: ["gabriel"],
+          lieux: ["lastours", "canecaude"],
+          source: "ad11_2485",
+          contexte: {
+            texte: "Le 15 août 1761, la France, l’Espagne et le duc de Parme signent le troisième pacte de famille, pendant la guerre de Sept Ans.",
+            url: "https://fr.wikipedia.org/wiki/Pacte_de_famille"
           }
         },
         {
@@ -178,7 +334,7 @@ window.CANON_RECITS = {
       pourquoi: "Une famille du Languedoc s’installe dans l’Oise en une génération, et rien dans les sources n’explique ce choix.",
       sections: [
         {
-          texte: "André naît le 22 août 1730 au château de Villardonnel, troisième des dix enfants de Gabriel-Melchior. Il devient capitaine de cavalerie, garde du corps du roi et chevalier de Saint-Louis  les sources ne datent pas ses états de service. Villardonnel est le point de départ de tout ce qui suit.",
+          texte: "André naît le 22 août 1730 au château de Villardonnel, troisième des dix enfants de Gabriel-Melchior. Il devient capitaine de cavalerie, garde du corps du roi et chevalier de Saint-Louis : les sources ne datent pas ses états de service. Villardonnel est le point de départ de tout ce qui suit.",
           annee: 1730,
           camera: { lat: 43.3361, lng: 2.3122, zoom: 12 },
           personnes: ["andre", "gabriel"],
@@ -198,7 +354,7 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Reine-Alexandrine porte le nom de Langlès chez Mahul et celui de Langlois chez Chaix. Sa naissance, ses parents et sa mort restent à retrouver. L’acte de mariage, qui n’est pas encore déposé ici, les donnera peut-être  nous tenons la date de deux livres, pas du document.",
+          texte: "Reine-Alexandrine porte le nom de Langlès chez Mahul et celui de Langlois chez Chaix. Sa naissance, ses parents et sa mort restent à retrouver. L’acte de mariage, qui n’est pas encore déposé ici, les donnera peut-être : nous tenons la date de deux livres, pas du document.",
           annee: 1772,
           camera: { lat: 49.43, lng: 2.081, zoom: 11 },
           personnes: ["reine", "andre"],
@@ -206,7 +362,7 @@ window.CANON_RECITS = {
           source: "mahul3"
         },
         {
-          texte: "André vit ensuite à Bongenoult, un hameau d’Allonne tout près de Beauvais. Le « château de Bongenoult » reste dans la famille  Chaix écrit, au début du XXe siècle, que la descendance de la branche le garde encore « jusqu’à nos jours ». Une famille née dans l’Aude vit donc plus d’un siècle dans l’Oise.",
+          texte: "André vit ensuite à Bongenoult, un hameau d’Allonne tout près de Beauvais. Le « château de Bongenoult » reste dans la famille : Chaix écrit, au début du XXe siècle, que la descendance de la branche le garde encore « jusqu’à nos jours ». Une famille née dans l’Aude vit donc plus d’un siècle dans l’Oise.",
           annee: 1772,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 13 },
           personnes: ["andre", "reine", "henri"],
@@ -219,13 +375,13 @@ window.CANON_RECITS = {
     {
       id: "versailles-gardes",
       numero: 5,
-      titre: "Versailles, la veille de la Révolution",
-      periode: "1779 – 1790",
-      accroche: "Trois fils de Gabriel-Melchior servent comme gardes du corps du roi. À Versailles, Jean-François appartient à la compagnie écossaise dès 1779, et un M. de Canecaude fait les honneurs du banquet du 1er octobre 1789.",
-      pourquoi: "La famille ne se limite pas à l’Aude et à l’Oise  au moment où la Révolution commence, elle vit aussi auprès du roi.",
+      titre: "Jean-François, garde du roi, de Versailles à l’exil",
+      periode: "1779 – 1805",
+      accroche: "Trois fils de Gabriel-Melchior servent comme gardes du corps du roi. Jean-François, de la compagnie écossaise, vit à Versailles en 1779, émigre à la Révolution, puis rentre sous surveillance en l’an XIII et demande à retrouver sa loge le 5 juin 1805.",
+      pourquoi: "La famille ne se limite pas à l’Aude et à l’Oise. Jean-François vit auprès du roi, perd tout à la Révolution et revient sous surveillance.",
       sections: [
         {
-          texte: "Mahul date la naissance de Jean-François du 19 juillet 1740, à Villardonnel. La fiche de la BnF dit Carcassonne, le 9 décembre 1741. L’acte de baptême tranchera, car une naissance en décembre 1741 ne peut pas précéder celle de sa sœur Jeanne, en février 1742. Jean-François est garde du corps du roi dans la compagnie écossaise, gouverneur des pages de la Chambre du roi et chevalier de Saint-Louis, et il vit à Versailles. La loge L’Héroïsme, celle des gardes du corps de la compagnie écossaise, le reçoit le 27 mars 1779.",
+          texte: "Mahul date la naissance de Jean-François du 19 juillet 1740, à Villardonnel. La fiche de la BnF dit Carcassonne, le 9 décembre 1741. L’acte de baptême tranchera, car une naissance en décembre 1741 ne peut pas précéder celle de sa sœur Jeanne, en février 1742. Jean-François est garde du corps du roi dans la compagnie écossaise, gouverneur des pages de la Chambre du roi et chevalier de Saint-Louis, et il vit à Versailles. La loge L’Héroïsme, celle des gardes du corps de la compagnie écossaise, le reçoit le 27 mars 1779. Une autre fiche le place en 1781 à la loge Les Trois Frères unis, à l’orient de la Cour.",
           annee: 1779,
           camera: { lat: 48.8049, lng: 2.1204, zoom: 12 },
           personnes: ["jeanfrancois"],
@@ -237,14 +393,38 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Le 1er octobre 1789, les gardes du corps donnent un banquet à Versailles. Chateaubriand note que M. de Canecaude, garde de la manche du roi et chevalier de Saint-Louis, y fait les honneurs en qualité de commissaire. Jean-François porte le même titre et la même croix, et c’est très probablement lui  c’est une déduction.",
+          texte: "Le 9 mai 1785, Jean-François visite à Paris la loge Le Contrat social. Ce jour-là, la loge réunit le Contrat social, Saint-Alexandre d’Écosse, le Patriotisme et la loge militaire des Trois Frères unis, et il signe le procès-verbal.",
+          annee: 1785,
+          camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
+          personnes: ["jeanfrancois"],
+          lieux: ["paris"],
+          source: "bnf_fm",
+          contexte: {
+            texte: "Le Grand Orient de France naît en 1773, et en 1789 il compte 629 loges, dont 63 à Paris.",
+            url: "https://fr.wikipedia.org/wiki/Grand_Orient_de_France"
+          }
+        },
+        {
+          texte: "Le 1er octobre 1789, les gardes du corps donnent un banquet à Versailles. Chateaubriand note que M. de Canecaude, garde de la manche du roi et chevalier de Saint-Louis, y fait les honneurs en qualité de commissaire. Jean-François porte le même titre et la même croix, et c’est très probablement lui : c’est une déduction.",
           annee: 1789,
           camera: { lat: 48.8049, lng: 2.1204, zoom: 13 },
           personnes: ["jeanfrancois"],
           lieux: ["versailles"],
           source: "chateaubriand",
           contexte: {
-            texte: "Le 1er octobre 1789, le banquet des gardes du corps à Versailles est jugé provocateur  le 6 octobre, deux gardes du corps sont tués et le roi part pour Paris.",
+            texte: "Le 1er octobre 1789, le banquet des gardes du corps à Versailles est jugé provocateur : le 6 octobre, deux gardes du corps sont tués et le roi part pour Paris.",
+            url: "https://fr.wikipedia.org/wiki/Journ%C3%A9es_des_5_et_6_octobre_1789"
+          }
+        },
+        {
+          texte: "La procédure criminelle instruite au Châtelet de Paris sur les journées des 5 et 6 octobre 1789 nomme « Jean-François de Canecaude, âgé de quarante-quatre ans, Guide de la Manche du Roi, Chevalier de l’Ordre Royal Militaire de Saint-Louis ». Cet âge placerait sa naissance vers 1745, ce qui ajoute une troisième date aux deux de Mahul et de la BnF.",
+          annee: 1789,
+          camera: { lat: 48.8049, lng: 2.1204, zoom: 12 },
+          personnes: ["jeanfrancois"],
+          lieux: ["versailles"],
+          source: "chatelet_1789",
+          contexte: {
+            texte: "Le 11 décembre 1789, le Grand Châtelet ouvre les auditions de la procédure sur les journées d’octobre, et elles se terminent le 20 avril 1790.",
             url: "https://fr.wikipedia.org/wiki/Journ%C3%A9es_des_5_et_6_octobre_1789"
           }
         },
@@ -255,6 +435,50 @@ window.CANON_RECITS = {
           personnes: [],
           lieux: ["versailles"],
           source: "archparl"
+        },
+        {
+          texte: "À la Révolution, Jean-François émigre à Coblence et rejoint l’armée de Condé. Pour vivre, il se fait barbier un temps.",
+          annee: 1791,
+          camera: { lat: 50.3569, lng: 7.589, zoom: 7 },
+          personnes: ["jeanfrancois"],
+          lieux: [],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "Le 19 avril 1791, le prince de Condé forme à Worms l’armée qui porte son nom, tandis que les frères du roi tiennent leur quartier général à Coblence.",
+            url: "https://fr.wikipedia.org/wiki/Arm%C3%A9e_de_Cond%C3%A9"
+          }
+        },
+        {
+          texte: "À Versailles, sa petite maison et sa bibliothèque sont saisies comme biens nationaux. Il perd tout ce qu’il a laissé derrière lui.",
+          annee: 1792,
+          camera: { lat: 48.8049, lng: 2.1204, zoom: 13 },
+          personnes: ["jeanfrancois"],
+          lieux: ["versailles"],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "Le 30 mars 1792, la confiscation des biens des émigrés est ordonnée, et un décret du 13 septembre 1792 leur applique la loi du 8 avril 1792 sur le séquestre.",
+            url: "https://fr.wikipedia.org/wiki/%C3%89migr%C3%A9s"
+          }
+        },
+        {
+          texte: "Les Archives nationales rangent « Canongettes de Canecaude (Jean-François) » parmi les demandes de passeports de l’an XIII, en 1804-1805. La notice le dit émigré amnistié, en surveillance à Versailles.",
+          annee: 1804,
+          camera: { lat: 48.8049, lng: 2.1204, zoom: 12 },
+          personnes: ["jeanfrancois"],
+          lieux: ["versailles"],
+          source: "an_f7_3566",
+          contexte: {
+            texte: "Le sénatus-consulte du 6 floréal an X, en avril 1802, accorde une amnistie générale aux émigrés, et environ un millier de personnes en sont exclues.",
+            url: "https://fr.wikipedia.org/wiki/%C3%89migr%C3%A9s"
+          }
+        },
+        {
+          texte: "Le 5 juin 1805, Jean-François, qui réside à Versailles, demande à être réintégré dans sa loge. Une fiche du fichier maçonnique de la BnF garde cette demande, tirée d’une histoire de loge imprimée en 1897.",
+          annee: 1805,
+          camera: { lat: 48.8049, lng: 2.1204, zoom: 13 },
+          personnes: ["jeanfrancois"],
+          lieux: ["versailles"],
+          source: "bnf_fm"
         }
       ]
     },
@@ -268,7 +492,7 @@ window.CANON_RECITS = {
       pourquoi: "La famille se trouve coupée en deux, entre le sud et le nord, au moment où la Révolution commence.",
       sections: [
         {
-          texte: "Le 6 février 1786, André de Canongettes de Canecaude, établi dans l’Oise depuis quatorze ans, vend à Antoine Mahul, citoyen de Carcassonne, les seigneuries de Canecaude, Villardonnel et Seriès, avec quatre métairies. Le contrat passe devant Me Plauzolles, notaire à Carcassonne. Mahul imprime 10 000 livres pour les immeubles de Canecaude et de la Royale, et 6 000 pour le mobilier agricole  quatre paires de bœufs et 389 bêtes à laine. La Galiberne et la métairie de Cumiès, dont Louis-Jacob porte le nom, passent aussi aux Mahul en 1786. Chaix date la vente de 1785  l’acte que cite Mahul porte 1786. Les Mahul, marchands de draps de Villardonnel, figurent aux baptêmes des enfants de Gabriel-Melchior dès 1732  André vend à une famille amie. En 1788, Antoine Mahul achète aussi la manufacture royale de draps de Villardonnel, pour 8 000 livres. Aucune source ne donne le motif de la vente.",
+          texte: "Le 6 février 1786, André de Canongettes de Canecaude, établi dans l’Oise depuis quatorze ans, vend à Antoine Mahul, citoyen de Carcassonne, les seigneuries de Canecaude, Villardonnel et Seriès, avec quatre métairies. Le contrat passe devant Me Plauzolles, notaire à Carcassonne. Mahul imprime 10 000 livres pour les immeubles de Canecaude et de la Royale, et 6 000 pour le mobilier agricole : quatre paires de bœufs et 389 bêtes à laine. La Galiberne et la métairie de Cumiès, dont Louis-Jacob porte le nom, passent aussi aux Mahul en 1786. Chaix date la vente de 1785 : l’acte que cite Mahul porte 1786. Les Mahul, marchands de draps de Villardonnel, figurent aux baptêmes des enfants de Gabriel-Melchior dès 1732 : André vend à une famille amie. En 1788, Antoine Mahul achète aussi la manufacture royale de draps de Villardonnel, pour 8 000 livres. Aucune source ne donne le motif de la vente.",
           annee: 1786,
           camera: { lat: 43.3361, lng: 2.3122, zoom: 13 },
           personnes: ["andre"],
@@ -287,7 +511,7 @@ window.CANON_RECITS = {
           lieux: ["carcassonne"],
           source: "laroque",
           contexte: {
-            texte: "Louis XVI convoque les états généraux le 8 août 1788  les élections se font de janvier à mai 1789 par bailliage et sénéchaussée, et les états s’ouvrent le 5 mai à Versailles.",
+            texte: "Louis XVI convoque les états généraux le 8 août 1788 : les élections se font de janvier à mai 1789 par bailliage et sénéchaussée, et les états s’ouvrent le 5 mai à Versailles.",
             url: "https://fr.wikipedia.org/wiki/%C3%89tats_g%C3%A9n%C3%A9raux_de_1789"
           }
         },
@@ -307,11 +531,11 @@ window.CANON_RECITS = {
       numero: 7,
       titre: "Henri, maire d’Allonne",
       periode: "1813 – 1854",
-      accroche: "Henri, fils d’André, est propriétaire de Bongenoult. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848, sous trois régimes  c’est très probablement lui.",
+      accroche: "Henri, fils d’André, est propriétaire de Bongenoult. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848, sous trois régimes : c’est très probablement lui.",
       pourquoi: "Ce moment montre la famille installée dans la vie locale de l’Oise, sous trois régimes, si le maire est bien Henri.",
       sections: [
         {
-          texte: "La liste des maires d’Allonne (Oise) donne un Henri de Canecaude en fonction de 1813 à 1848. Cela fait trente-cinq ans, de l’Empire à la veille de la Deuxième République. D’après Mahul, Henri, fils d’André, meurt en 1854 à 75 ans  il a donc une trentaine d’années en 1813. Que le maire soit ce même Henri reste à confirmer à l’état civil.",
+          texte: "La liste des maires d’Allonne (Oise) donne un Henri de Canecaude en fonction de 1813 à 1848. Cela fait trente-cinq ans, de l’Empire à la veille de la Deuxième République. D’après Mahul, Henri, fils d’André, meurt en 1854 à 75 ans : il a donc une trentaine d’années en 1813. Que le maire soit ce même Henri reste à confirmer à l’état civil.",
           annee: 1813,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 12 },
           personnes: ["henri"],
@@ -353,12 +577,24 @@ window.CANON_RECITS = {
       id: "henri-emmanuel",
       numero: 8,
       titre: "Henri-Emmanuel, officier d’artillerie",
-      periode: "1859 – 1899",
-      accroche: "Un capitaine d’artillerie de Canecaude est cité à Solférino en 1859. Henri-Emmanuel, très probablement le même homme, épouse Cécile Dubois en 1860, commande des mobiles en 1870 et marie sa fille à Beauvais en 1883.",
-      pourquoi: "Ce moment comble un trou de l’arbre  entre Henri, mort en 1854, et Joseph, né en 1872, un officier d’artillerie porte le nom, et ses actes restent à lire.",
+      periode: "1847 – 1899",
+      accroche: "L’annuaire militaire de 1847 compte un Canongète de Canecaude parmi les capitaines d’artillerie. Un capitaine de ce nom est cité à Solférino en 1859, et Henri-Emmanuel, très probablement le même homme, épouse Cécile Dubois en 1860, commande des mobiles en 1870 et marie sa fille à Beauvais en 1883.",
+      pourquoi: "Ce moment comble un trou de l’arbre : entre Henri, mort en 1854, et Joseph, né en 1872, un officier d’artillerie porte le nom, et ses actes restent à lire.",
       sections: [
         {
-          texte: "À Solférino, le 24 juin 1859, la 15e batterie du capitaine de Canecaude est citée avec éloges dans le rapport du maréchal Baraguey-d’Hilliers  la Revue de Toulouse reprend ces mots. Les textes ne donnent aucun prénom. Mahul parle d’un capitaine d’artillerie de la famille, E. de Canongettes de Canecaude, qui se marie l’année suivante  c’est très probablement lui.",
+          texte: "L’Annuaire militaire inscrit Canongète de Canecaude (Henri-Emmanuel) parmi les capitaines en second d’artillerie, avec la date du 7 février 1847.",
+          annee: 1847,
+          camera: { lat: 48.8566, lng: 2.3522, zoom: 6 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "presse_1847_1870",
+          contexte: {
+            texte: "Le 9 juillet 1847, le premier banquet réformiste se tient au Château-Rouge, à Paris, avec environ 1 200 convives.",
+            url: "https://fr.wikipedia.org/wiki/Campagne_des_banquets"
+          }
+        },
+        {
+          texte: "À Solférino, le 24 juin 1859, la 15e batterie du capitaine de Canecaude est citée avec éloges dans le rapport du maréchal Baraguey-d’Hilliers, et la Revue de Toulouse reprend ces mots. Les journaux de 1859 le placent au 10e régiment d’artillerie, capitaine, avec vingt-quatre ans de service effectif et une campagne. Les textes ne donnent aucun prénom. Mahul parle d’un capitaine d’artillerie de la famille, E. de Canongettes de Canecaude, qui se marie l’année suivante, et c’est très probablement lui.",
           annee: 1859,
           camera: { lat: 45.38, lng: 10.57, zoom: 9 },
           personnes: ["gen8"],
@@ -370,7 +606,19 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "En 1860, Henri-Emmanuel épouse Charlotte-Aimée-Cécile Dubois, fille de Théobald-Aimé-Florent Dubois, du château d’Ernemont, en Seine-Inférieure. Mahul écrit « Dubois d’Enemont » et Chaix « Dubois d’Ernemont ». Le 17 mai 1861, une demande de changement de nom vise Cécile et sa sœur Thérèse  elles veulent joindre « d’Ernemont » à leur nom. L’Annuaire de la noblesse de 1862 la dit « épouse de M. Canongète de Canecaude, à Beauvais ».",
+          texte: "À Solférino, la manœuvre personnelle d’Henri-Emmanuel clôt la bataille. Son cheval, blessé à mort, l’écrase, et il manque y laisser la vie. Il se plaint ensuite au maréchal de Mac-Mahon de n’avoir reçu ni médaille ni avancement depuis des années. Chaix l’appelle « Emmanuel Henri, héros de la bataille de Solférino ».",
+          annee: 1859,
+          camera: { lat: 45.38, lng: 10.57, zoom: 9 },
+          personnes: ["gen8"],
+          lieux: [],
+          source: "ecrits_emmanuel",
+          contexte: {
+            texte: "À Solférino, Mac-Mahon commande le IIe corps d’armée, rencontre vers 5 heures les divisions autrichiennes près de Medole, et fait mettre l’artillerie en place au centre de la bataille.",
+            url: "https://fr.wikipedia.org/wiki/Bataille_de_Solf%C3%A9rino"
+          }
+        },
+        {
+          texte: "En 1860, Henri-Emmanuel épouse Charlotte-Aimée-Cécile Dubois, fille de Théobald-Aimé-Florent Dubois, du château d’Ernemont, en Seine-Inférieure. Mahul écrit « Dubois d’Enemont » et Chaix « Dubois d’Ernemont ». Le 17 mai 1861, une demande de changement de nom vise Cécile et sa sœur Thérèse : elles veulent joindre « d’Ernemont » à leur nom. L’Annuaire de la noblesse de 1862 la dit « épouse de M. Canongète de Canecaude, à Beauvais ». Plus tard, Cécile devient oblate de Saint-Étienne et donne aux pauvres une grande part de sa fortune.",
           annee: 1860,
           camera: { lat: 49.43, lng: 2.081, zoom: 11 },
           personnes: ["gen8", "cecile"],
@@ -390,7 +638,15 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Joseph naît le 30 avril 1872 au château de Bongenoult, où il meurt en 1935. Aucun texte lu ne donne son père  Henri-Emmanuel est le plus probable, mais c’est une déduction, et l’acte de naissance la confirmera.",
+          texte: "En 1909, Paul Lambin raconte dans ses souvenirs de Compiègne que les mobiles quittent la ville pour Beauvais, sous le commandement successif du commandant Héricart de Thury et du lieutenant-colonel Canongète de Canécaude. Les journaux de 1869-1870 le disent chef d’escadrons d’artillerie en retraite.",
+          annee: 1870,
+          camera: { lat: 49.2, lng: 2.3, zoom: 9 },
+          personnes: ["gen8"],
+          lieux: ["beauvais"],
+          source: "lambin_1909"
+        },
+        {
+          texte: "Joseph naît le 30 avril 1872 au château de Bongenoult, où il meurt en 1935. Aucun texte lu ne donne son père : Henri-Emmanuel est le plus probable, mais c’est une déduction, et l’acte de naissance la confirmera.",
           annee: 1872,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 12 },
           personnes: ["gen8", "joseph"],
@@ -410,7 +666,7 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "En 1899, Chaix cite une alliance de Beaucorps. L’annuaire héraldique de 1903 place à Beauvais et à Bongenoult « M. de Canongètes de Canecaude et Mme, née de Beaucorps de la Bastière »  c’est très probablement Joseph et son épouse. Les actes qui relient Henri-Emmanuel à Joseph restent à trouver.",
+          texte: "En 1899, Chaix cite une alliance de Beaucorps. L’annuaire héraldique de 1903 place à Beauvais et à Bongenoult « M. de Canongètes de Canecaude et Mme, née de Beaucorps de la Bastière » : c’est très probablement Joseph et son épouse. Les actes qui relient Henri-Emmanuel à Joseph restent à trouver.",
           annee: 1899,
           camera: { lat: 49.4044, lng: 2.1128, zoom: 12 },
           personnes: ["joseph"],
@@ -430,7 +686,7 @@ window.CANON_RECITS = {
       titre: "André, de Bongenoult à Havas Voyages",
       periode: "1917 – 1995",
       accroche: "André naît en 1917 à Bongenoult, entre chez Havas en 1944 et devient PDG d’Havas Voyages. Le métier l’appelle « Monsieur 15 % ».",
-      pourquoi: "La famille passe de la terre au voyage en une génération  le fils du château de l’Oise dirige un puissant réseau d’agences de voyages.",
+      pourquoi: "La famille passe de la terre au voyage en une génération : le fils du château de l’Oise dirige un puissant réseau d’agences de voyages.",
       sections: [
         {
           texte: "André de Canongettes de Canecaude naît le 12 mai 1917 au château de Bongenoult, fils de Joseph. Joseph y est né en 1872 et y meurt en 1935. André a deux frères, Jacques, né en 1914, et Bernard, né en 1922.",
@@ -445,7 +701,7 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Le 4 mars 1941, André épouse Marie-Ange Fruchaud à Versailles. En 1944, il entre à l’agence Havas, à Paris. Entre ces deux dates, la guerre  ce que la famille se rappelle de ces années manque encore au site.",
+          texte: "Le 4 mars 1941, André épouse Marie-Ange Fruchaud à Versailles. En 1944, il entre à l’agence Havas, à Paris. Entre ces deux dates, la guerre : ce que la famille se rappelle de ces années manque encore au site.",
           annee: 1944,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2", "marieange"],
@@ -457,7 +713,19 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Au congrès du SNAV de 1972, en Grèce, TourMaG présente André comme le président du réseau Havas Voyages, face à Selectour, premier réseau volontaire d’agences, né en 1970. TourMaG rapporte qu’il a déclaré devant la profession  « un concurrent comme Selectour correspond à un besoin ». Un patron sûr de lui reconnaît un rival.",
+          texte: "En 1958, un fichier d’immigration de Rio de Janeiro porte le nom d’André, né en 1917. MyHeritage signale cette fiche, que personne dans la famille n’a encore relue. Elle laisse entendre un voyage ou un séjour au Brésil, que le site ne sait pas encore raconter.",
+          annee: 1958,
+          camera: { lat: -22.9068, lng: -43.1729, zoom: 8 },
+          personnes: ["andre2"],
+          lieux: [],
+          source: "myheritage_bresil",
+          contexte: {
+            texte: "La construction de Brasília commence en 1956 sous le président Kubitschek, et la ville est inaugurée le 21 avril 1960.",
+            url: "https://fr.wikipedia.org/wiki/Brasilia"
+          }
+        },
+        {
+          texte: "Au congrès du SNAV de 1972, en Grèce, TourMaG présente André comme le président du réseau Havas Voyages, face à Selectour, premier réseau volontaire d’agences, né en 1970. TourMaG rapporte qu’il a déclaré devant la profession : « un concurrent comme Selectour correspond à un besoin ». Un patron sûr de lui reconnaît un rival.",
           annee: 1972,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2"],
@@ -469,7 +737,7 @@ window.CANON_RECITS = {
           }
         },
         {
-          texte: "Dans le métier, on l’appelle « Monsieur 15 % »  le réseau Havas touche 15 % de commission des fournisseurs, quand les agences indépendantes restent à 10 %. André en est le PDG  Havas Voyages, c’est lui.",
+          texte: "Dans le métier, on l’appelle « Monsieur 15 % » : le réseau Havas touche 15 % de commission des fournisseurs, quand les agences indépendantes restent à 10 %. André en est le PDG : Havas Voyages, c’est lui.",
           annee: 1976,
           camera: { lat: 48.8698, lng: 2.3311, zoom: 11 },
           personnes: ["andre2"],
@@ -486,44 +754,49 @@ window.CANON_RECITS = {
 
   bios: {
     louis: "Louis de Canongettes est le plus ancien membre connu de la famille en France. En 1618, il est bailli de Cuxac, c’est-à-dire juge du seigneur, et il possède des terres dans la paroisse de Canecaude, dans l’Aude. Avant lui, la famille s’appelait Canongate, à Édimbourg.",
-    pierre1: "Pierre de Canongettes, de Cuxac, achète la métairie de Canecaude en novembre 1643, devant Me Aussenac, notaire à Carcassonne. Un Pierre de Canongettes possède La Galiberne avec son frère Jean en 1632  c’est très probablement lui. Chaix écrit qu’« on croit » qu’il est fils de Louis  la filiation reste à prouver.",
-    jean: "Jean de Canongettes succède à son père en 1673. Le 23 janvier 1676, la seigneurie de Canecaude lui est adjugée pour 6 104 livres, et une inféodation de 1678 la lui confirme en toute justice. Il meurt en 1718. Il est le fils de Pierre  son épouse reste à retrouver.",
-    pierre2: "Pierre II de Canongettes naît en 1659, d’après son épitaphe, et meurt le 12 septembre 1737. Docteur et avocat en Parlement, il est seigneur de Canecaude et de Villardonnel, et en 1704 les habitants de Canecaude lui prêtent serment. Il repose dans l’église de Villardonnel. Il est le fils de Jean.",
-    gabriel: "Gabriel-Melchior de Canongettes est seigneur de Canecaude et de Villardonnel, et capitaine de cavalerie au régiment de Royal-Roussillon. Il épouse Françoise de Belissens de Milhegrand, et dix enfants naissent à Villardonnel entre 1726 et 1742. Il meurt au château de Villardonnel le 4 octobre 1763. Chaix écrit qu’il « s’agrégea le premier à la noblesse, sans principe d’anoblissement connu ».",
+    pierre1: "Pierre de Canongettes, de Cuxac, achète la métairie de Canecaude en novembre 1643, devant Me Aussenac, notaire à Carcassonne. Un Pierre de Canongettes possède La Galiberne avec son frère Jean en 1632 : c’est très probablement lui. Chaix écrit qu’« on croit » qu’il est fils de Louis : la filiation reste à prouver.",
+    jean: "Jean de Canongettes succède à son père en 1673. Le 23 janvier 1676, la seigneurie de Canecaude lui est adjugée pour 6 104 livres, et une inféodation de 1678 la lui confirme en toute justice. Dès 1686, les Archives de l’Aude l’appellent « ancien seigneur de Canecaude », et il plaide contre Basile Nègre au sujet de la succession de feu Pierre. Il meurt en 1718. Il est le fils de Pierre, et son épouse reste à retrouver.",
+    pierre2: "Pierre II de Canongettes naît en 1659, d’après son épitaphe, et meurt le 12 septembre 1737. Docteur et avocat en Parlement, il est seigneur de Canecaude et de Villardonnel, et en 1704 les habitants de Canecaude lui prêtent serment. Il plaide souvent. En 1685, il poursuit un tenancier qui l’a injurié. En 1686, des soldats lui tendent un guet-apens sur le chemin de sa maison de Labonde. En 1711, il porte plainte contre son maître valet. Il repose dans l’église de Villardonnel. Il est le fils de Jean.",
+    gabriel: "Gabriel-Melchior de Canongettes est seigneur de Canecaude et de Villardonnel, et capitaine de cavalerie au régiment de Royal-Roussillon. Il épouse Françoise de Belissens de Milhegrand, et dix enfants naissent à Villardonnel entre 1726 et 1742. Un arrêt du parlement de Toulouse de 1730 juge « Canongetes père et fils », et c’est probablement lui, avec son père. En 1761, il porte plainte contre des habitants de Lastours qui ont volé du seigle à sa métairie de La Galiberne. Il meurt au château de Villardonnel le 4 octobre 1763. Chaix écrit qu’il « s’agrégea le premier à la noblesse, sans principe d’anoblissement connu ».",
     francoise: "Françoise de Belissens de Milhegrand épouse Gabriel-Melchior de Canongettes et lui donne dix enfants, nés de 1726 à 1742. Chaix écrit Bellissen, et Mahul Belissens. Ses dates, ses parents et son portrait restent à retrouver.",
     jeanpierre: "Jean-Pierre-Hyacinthe, fils aîné de Gabriel-Melchior, naît le 6 juillet 1726 à Villardonnel. En 1740, un acte le nomme « de Villaudran », d’après un lieu-dit de Canecaude. Sa vie ensuite reste à retrouver.",
     rose: "Rose naît le 7 juin 1728 à Villardonnel, deuxième enfant de Gabriel-Melchior. Son parrain est François de Belissens, chanoine et archidiacre de la cathédrale de Carcassonne. Son mariage et sa mort restent à retrouver.",
     pierrevictor: "Pierre-Victor naît le 21 août 1732 à Villardonnel et meurt six jours plus tard, le 27. Pierre Mahul, marchand de Villardonnel, est témoin de son baptême.",
     anne: "Anne naît le 15 août 1734 à Villardonnel, et Pierre Mahul est témoin de son baptême. Son mariage et sa mort restent à retrouver.",
     henriconstans: "Henri-Constans naît à Villardonnel le 1er août 1736. Le 10 décembre 1760, le chapitre de la cathédrale de Carcassonne le reçoit prébendier, et il est chanoine honoraire de Carcassonne depuis le concordat de 1802. La date de sa mort reste à retrouver.",
-    jeannerose: "Jeanne-Rose naît à Villardonnel le 13 juillet 1740, d’après Mahul, six jours avant Jean-François, dont Mahul date aussi la naissance de 1740  l’une des deux années est fausse. Sa vie ensuite reste à retrouver.",
-    jeanfrancois: "Jean-François de Canongettes de Canecaude naît à Villardonnel le 19 juillet 1740 d’après Mahul, à Carcassonne le 9 décembre 1741 d’après la BnF  l’acte de baptême tranchera. Garde du corps du roi dans la compagnie écossaise, gouverneur des pages de la Chambre du roi et chevalier de Saint-Louis, il vit à Versailles. La loge L’Héroïsme le reçoit le 27 mars 1779. Il est très probablement le M. de Canecaude qui fait les honneurs du banquet des gardes du corps, le 1er octobre 1789.",
+    jeannerose: "Jeanne-Rose naît à Villardonnel le 13 juillet 1740, d’après Mahul, six jours avant Jean-François, dont Mahul date aussi la naissance de 1740 : l’une des deux années est fausse. Sa vie ensuite reste à retrouver.",
+    jeanfrancois: "Jean-François de Canongettes de Canecaude naît à Villardonnel le 19 juillet 1740 d’après Mahul, à Carcassonne le 9 décembre 1741 d’après la BnF, et la procédure du Châtelet lui donne quarante-quatre ans en 1789. L’acte de baptême tranchera. Garde du corps du roi dans la compagnie écossaise, gouverneur des pages de la Chambre du roi et chevalier de Saint-Louis, il vit à Versailles. Grand, d’une stature imposante, c’est un bon géant. Les loges L’Héroïsme (1779), Les Trois Frères unis et la Cour (1781) le reçoivent, et il visite le Contrat social à Paris en 1785. Il est très probablement le M. de Canecaude qui fait les honneurs du banquet des gardes du corps, le 1er octobre 1789, et il témoigne devant le Châtelet. À la Révolution, il émigre à Coblence, vit un temps comme barbier, et ses biens de Versailles sont saisis. Amnistié, il rentre à Versailles sous surveillance en l’an XIII, et le 5 juin 1805 il demande à être réintégré dans sa loge.",
     jeanne: "Jeanne, dixième et dernière enfant de Gabriel-Melchior, naît le 5 février 1742 à Villardonnel. Son frère André est son parrain, et Jeanne Mahul sa marraine. Son mariage et sa mort restent à retrouver.",
     louisjacob: "Louis-Jacob de Canongettes de Canecaude de Cumiés est un fils de Gabriel-Melchior. Garde du corps du roi, il siège en 1789 aux assemblées de la noblesse de Carcassonne, où on l’appelle « M. de Cumiès ». Son nom vient de Cumiès, une métairie de la famille vendue aux Mahul en 1786. Ses dates et sa descendance restent inconnues.",
-    andre: "André de Canongettes de Canecaude naît le 22 août 1730 au château de Villardonnel, fils de Gabriel-Melchior. Capitaine de cavalerie, ancien garde du corps du roi et chevalier de Saint-Louis, il épouse Reine-Alexandrine Langlès à Beauvais le 24 mars 1772 et s’installe à Bongenoult. Le 6 février 1786, il vend Canecaude et Villardonnel à Antoine Mahul. Il serait mort à Beauvais le 22 février 1801  cette date n’est pas vérifiée, et l’acte reste à trouver.",
+    andre: "André de Canongettes de Canecaude naît le 22 août 1730 au château de Villardonnel, fils de Gabriel-Melchior. Capitaine de cavalerie, ancien garde du corps du roi et chevalier de Saint-Louis, il épouse Reine-Alexandrine Langlès à Beauvais le 24 mars 1772 et s’installe à Bongenoult. Le 6 février 1786, il vend Canecaude et Villardonnel à Antoine Mahul. Il serait mort à Beauvais le 22 février 1801 : cette date n’est pas vérifiée, et l’acte reste à trouver.",
     reine: "Reine-Alexandrine Langlès, que Chaix appelle Langlois, épouse André de Canongettes de Canecaude à Beauvais le 24 mars 1772. Le contrat passe devant Petit et Gauchès, notaires royaux à Beauvais. Ses dates, ses parents et sa famille restent à retrouver.",
-    henri: "Henri de Canongettes de Canecaude, fils d’André, meurt en son château de Bongenoult le 29 juillet 1854, à 75 ans. Chaix le dit propriétaire de Bongenoult, et Mahul lui donne pour héritier de son nom E. de Canongettes de Canecaude, capitaine d’artillerie. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848  ce maire est très probablement lui, mais c’est une déduction à confirmer à l’état civil.",
-    gen8: "Henri-Emmanuel de Canongettes de Canecaude est officier d’artillerie  lieutenant en premier en 1841, lieutenant-colonel du 2e régiment territorial d’artillerie en 1872, officier de la Légion d’honneur. Un capitaine de Canecaude, très probablement lui, est cité à Solférino en 1859, et un colonel de Canecaude commande des mobiles en 1870. Il épouse Cécile Dubois d’Ernemont en 1860. Mahul le nomme E. et le dit héritier du nom d’Henri  aucun texte lu ne l’écrit fils d’Henri, et sa naissance vers 1818 se déduit de son grade de 1841.",
-    cecile: "Charlotte-Aimée-Cécile Dubois, fille de Théobald-Aimé-Florent Dubois, du château d’Ernemont, en Seine-Inférieure, épouse Henri-Emmanuel en 1860. Elle et sa sœur Thérèse demandent en 1861 à joindre « d’Ernemont » à leur nom. Ses dates et le lieu de son mariage restent à retrouver.",
+    henri: "Henri de Canongettes de Canecaude, fils d’André, meurt en son château de Bongenoult le 29 juillet 1854, à 75 ans. Chaix le dit propriétaire de Bongenoult, et Mahul lui donne pour héritier de son nom E. de Canongettes de Canecaude, capitaine d’artillerie. Un Henri de Canecaude est maire d’Allonne de 1813 à 1848 : ce maire est très probablement lui, mais c’est une déduction à confirmer à l’état civil.",
+    gen8: "Henri-Emmanuel de Canongettes de Canecaude est officier d’artillerie. Capitaine en second en 1847, il est capitaine au 10e régiment d’artillerie à Solférino en 1859, chef d’escadrons en retraite en 1869, puis lieutenant-colonel des mobiles de Compiègne qui rejoignent Beauvais en 1870. Il est lieutenant-colonel du 2e régiment territorial d’artillerie en 1872 et officier de la Légion d’honneur. À Solférino, sa manœuvre décide de la fin de la bataille, son cheval blessé l’écrase, et il se plaint ensuite à Mac-Mahon de n’avoir ni médaille ni avancement. Il épouse Cécile Dubois d’Ernemont en 1860. Mahul le nomme E. et le dit héritier du nom d’Henri. Aucun texte lu ne l’écrit fils d’Henri.",
+    cecile: "Charlotte-Aimée-Cécile Dubois, fille de Théobald-Aimé-Florent Dubois, du château d’Ernemont, en Seine-Inférieure, épouse Henri-Emmanuel en 1860. Elle et sa sœur Thérèse demandent en 1861 à joindre « d’Ernemont » à leur nom. Oblate de Saint-Étienne, elle donne aux pauvres une grande part de la fortune de la famille.",
     mariececile: "Marie-Cécile-Fanny-Gabrielle de Canongettes de Canecaude naît à Ernemont le 7 février 1863, fille d’Henri-Emmanuel et de Cécile Dubois d’Ernemont. Elle épouse à Beauvais, le 28 juin 1883, Albert Aronio de Romblay, maire d’Ernemont-la-Villette, et ils ont quatre enfants entre 1884 et 1902.",
-    joseph: "Joseph de Canongettes de Canecaude (1872-1935) naît le 30 avril 1872 au château de Bongenoult, où il meurt en 1935. Il est le père de Jacques, d’André et de Bernard. Son père est très probablement Henri-Emmanuel, mais aucun acte lu ne le dit. Un annuaire de 1903 place à Beauvais et à Bongenoult « M. de Canongètes de Canecaude et Mme, née de Beaucorps de la Bastière »  probablement lui et son épouse.",
-    jacques: "Jacques de Canongettes de Canecaude (1914-1998) est le fils de Joseph et le frère aîné d’André et de Bernard. Geneanet le donne chevalier de la Légion d’honneur.",
+    joseph: "Joseph de Canongettes de Canecaude (1872-1935) naît le 30 avril 1872 au château de Bongenoult, où il meurt en 1935. Il est le père de Jacques, d’André et de Bernard. Son père est très probablement Henri-Emmanuel, mais aucun acte lu ne le dit. Un annuaire de 1903 place à Beauvais et à Bongenoult « M. de Canongètes de Canecaude et Mme, née de Beaucorps de la Bastière » : probablement lui et son épouse.",
+    jacques: "Jacques de Canongettes de Canecaude (1914-1998) est le fils de Joseph et le frère aîné d’André et de Bernard. Officier de cavalerie, puis de l’arme blindée et cavalerie, il devient colonel, et Geneanet le donne chevalier de la Légion d’honneur. En 1966, il raconte à son neveu les traditions de la famille et son origine écossaise.",
     andre2: "André de Canongettes de Canecaude (1917-1995) naît à Bongenoult, fils de Joseph. Il est PDG d’Havas Voyages, et dans le métier on le surnomme « Monsieur 15 % ». Il épouse Marie-Ange Fruchaud en 1941.",
-    marieange: "Marie-Ange Fruchaud (1919-2013) épouse André à Versailles, le 4 mars 1941. Sa famille et son visage restent à raconter  un souvenir ou une photo peut les combler.",
-    bernard: "Bernard de Canongettes de Canecaude (1922-2003) est le fils de Joseph et le frère d’André et de Jacques. Son parcours reste à raconter  un souvenir ou une photo peut le combler."
+    marieange: "Marie-Ange Fruchaud (1919-2013) épouse André à Versailles, le 4 mars 1941. Sa famille et son visage restent à raconter : un souvenir ou une photo peut les combler.",
+    bernard: "Bernard de Canongettes de Canecaude (1922-2003) est le fils de Joseph et le frère d’André et de Jacques. Généalogiste de la famille, il a vu un document ancien signé « Smith-Canongate », et il confie à son neveu la mission de retrouver d’où vient la famille. Le reste de son parcours reste à raconter, et un souvenir ou une photo peut le combler.",
+    marguerite_negre: "Marguerite de Canongettes épouse Basile Nègre, bourgeois de Caudebronde. Vers 1686-1690, Jean, « ancien seigneur de Canecaude », demande à son mari de rapporter ses legs à la succession de feu Pierre de Canongettes, que Jean a refusée. Le site ne sait pas encore de qui elle est la fille."
   },
 
   lieux: {
-    ecosse: "Le Canongate est le bourg des chanoines, à Édimbourg, au pied de l’abbaye de Holyrood, fondée en 1128. La famille y vivait avant de venir en France, à la suite des Stuart, sous le nom de Canongate  Canongettes en est la forme française. Les notices de 1886 et de 1895, puis Chaix d’Est-Ange vers 1910, donnent elles aussi l’origine écossaise.",
-    cuxac: "Cuxac est Cuxac-Cabardès, dans l’Aude. Louis y est bailli en 1618, Jean et Pierre, frères, s’y disent « de Cuxac » en 1632, et Mahul écrit que la famille en est « sortie ». Pierre y habite avant 1643. Les coordonnées de la carte restent approximatives.",
-    canecaude: "Canecaude est une ancienne paroisse, aujourd’hui comprise dans la commune de Villardonnel (Aude). Un acte de 1248 y met Pierre de Conques en saisine de la terre, et la communauté reste distincte de Villardonnel jusqu’en 1791. La famille y possède des terres en 1618, y achète une métairie en 1643, y obtient la seigneurie en 1676, et elle en prend le nom. Le lieu compte 5 feux en 1577, 10 en 1753 et 9 en 1789.",
-    villardonnel: "Le château de Villardonnel est la résidence des seigneurs de Canecaude et de Villardonnel au XVIIIe siècle. Les dix enfants de Gabriel-Melchior y naissent de 1726 à 1742, Pierre II et Gabriel-Melchior y reposent dans l’église, et Gabriel-Melchior y meurt le 4 octobre 1763. André vend Villardonnel à Antoine Mahul le 6 février 1786. Une manufacture royale de draps y existe depuis 1767, et Mahul l’achète en 1788.",
+    ecosse: "Le Canongate est le bourg des chanoines, à Édimbourg, au pied de l’abbaye de Holyrood, fondée en 1128. Vers 1300, l’ancêtre Smith, venu de Norvège, y est forgeron, puis avocat sous le nom de Smith de Canongate. La famille y vit sous le nom de Canongate avant de venir en France, à la suite des Stuart. Ses forgerons deviennent tailleurs de pierre et travaillent à l’abbaye de Melrose, jusqu’à la fin du chantier, vers 1600. Les cousins Smith restés en Écosse s’enrichissent, et les liens se perdent. Un test ADN de la lignée masculine rattache la famille à l’Écosse, près du clan Scott. Sa première devise est « Sic itur ad astra ». Canongettes en est la forme française, et les notices de 1886 et de 1895, puis Chaix d’Est-Ange vers 1910, donnent elles aussi l’origine écossaise.",
+    cuxac: "Cuxac est Cuxac-Cabardès, dans l’Aude. Un Jean de Canongettes y est juge en 1626, Louis y est bailli en 1618, Jean et Pierre, frères, s’y disent « de Cuxac » en 1632, et Mahul écrit que la famille en est « sortie ». Pierre y habite avant 1643. En 1686, le sieur de Salles, seigneur de Cuxac, fait guetter Pierre II sur le chemin de Labonde. Les coordonnées de la carte restent approximatives.",
+    canecaude: "Canecaude est une ancienne paroisse, aujourd’hui comprise dans la commune de Villardonnel (Aude). Un acte de 1248 y met Pierre de Conques en saisine de la terre, et la communauté reste distincte de Villardonnel jusqu’en 1791. La famille y possède des terres en 1618, y achète une métairie en 1643, y obtient la seigneurie en 1676, et elle en prend le nom. Les terres sont rocailleuses, en bordure de la Montagne Noire, et il n’y a pas de château, seulement une métairie avec maître valet et bœufs. Pierre II y a une maison à Labonde en 1686. Le lieu compte 5 feux en 1577, 10 en 1753 et 9 en 1789.",
+    villardonnel: "Le château de Villardonnel est la résidence des seigneurs de Canecaude et de Villardonnel au XVIIIe siècle. Les dix enfants de Gabriel-Melchior y naissent de 1726 à 1742, Pierre II et Gabriel-Melchior y reposent dans l’église, et Gabriel-Melchior y meurt le 4 octobre 1763. En 1685, Pierre II fait un procès à Raymond Escourrou, un tenancier de Villardonnel. André vend Villardonnel à Antoine Mahul le 6 février 1786. Une manufacture royale de draps y existe depuis 1767, et Mahul l’achète en 1788.",
     grotte: "La grotte de Canecaude est un site archéologique occupé de la préhistoire au Moyen Âge, fouillé dès 1966. Selon l’étymologie locale, son nom vient de « cauna cauda », la grotte chaude, et il a donné son nom au lieu. Elle n’a aucun lien historique avec la famille.",
-    carcassonne: "Carcassonne accueille en 1789 les assemblées de la noblesse où siège Louis-Jacob, ancien garde du corps du roi. Son frère Henri-Constans y est prébendier du chapitre de la cathédrale depuis 1760. Antoine Mahul, le citoyen de Carcassonne qui achète Villardonnel en 1786, y vit aussi. La famille compte alors des représentants ici et à Beauvais.",
-    beauvais: "Beauvais (Oise) est la ville où André épouse Reine-Alexandrine Langlès, le 24 mars 1772, devant les notaires Petit et Gauchès. André y figure en 1789 aux assemblées de la noblesse, et il y serait mort en 1801, selon une source non vérifiée. Henri-Emmanuel y vit en 1861, et Marie-Cécile y épouse Albert Aronio de Romblay en 1883. La ville marque l’arrivée de la famille dans le Beauvaisis.",
-    bongenoult: "Bongenoult est un hameau d’Allonne, près de Beauvais, où se trouve le « château de Bongenoult » de la branche de l’Oise. En 1772, André s’y dit seigneur en partie. Henri y meurt en 1854, Joseph y naît en 1872 et y meurt en 1935, et André y naît en 1917. Chaix écrit, au début du XXe siècle, que la descendance le garde encore  on ne sait pas si le château existe aujourd’hui.",
-    paris: "Paris est la ville où André entre chez Havas en 1944. TourMaG le montre à la tête du réseau Havas Voyages à l’époque du congrès de 1972. Le point de la carte reste approximatif  il marque la ville, pas une adresse.",
-    versailles: "Versailles est la ville de la cour  Jean-François y est garde du corps du roi et gouverneur des pages de la Chambre dès 1779, et un M. de Canecaude y fait les honneurs du banquet des gardes du corps le 1er octobre 1789. Le 4 mars 1941, André y épouse Marie-Ange Fruchaud. Ce qui lie le couple à la ville reste à raconter."
+    carcassonne: "La famille arrive à Carcassonne vers 1600, quand les tailleurs de pierre quittent l’Écosse, et elle reste aux alentours de la ville jusque vers 1780. Carcassonne accueille en 1789 les assemblées de la noblesse où siège Louis-Jacob, ancien garde du corps du roi. Son frère Henri-Constans y est prébendier du chapitre de la cathédrale depuis 1760. Antoine Mahul, le citoyen de Carcassonne qui achète Villardonnel en 1786, y vit aussi. La famille compte alors des représentants ici et à Beauvais.",
+    beauvais: "Beauvais (Oise) est la ville où André épouse Reine-Alexandrine Langlès, le 24 mars 1772, devant les notaires Petit et Gauchès. André y figure en 1789 aux assemblées de la noblesse, et il y serait mort en 1801, selon une source non vérifiée. Henri-Emmanuel y vit en 1861, les mobiles qu’il commande y arrivent de Compiègne en 1870, et Marie-Cécile y épouse Albert Aronio de Romblay en 1883. La ville marque l’arrivée de la famille dans le Beauvaisis.",
+    bongenoult: "Bongenoult est un hameau d’Allonne, près de Beauvais, où se trouve le « château de Bongenoult » de la branche de l’Oise. En 1772, André s’y dit seigneur en partie. Henri y meurt en 1854, Joseph y naît en 1872 et y meurt en 1935, et André y naît en 1917. Chaix écrit, au début du XXe siècle, que la descendance le garde encore : on ne sait pas si le château existe aujourd’hui.",
+    paris: "Paris est la ville où André entre chez Havas en 1944. TourMaG le montre à la tête du réseau Havas Voyages à l’époque du congrès de 1972. Jean-François y visite la loge du Contrat social le 9 mai 1785. Le point de la carte reste approximatif, car il marque la ville, pas une adresse.",
+    versailles: "Versailles est la ville de la cour. Jean-François y est garde du corps du roi et gouverneur des pages de la Chambre dès 1779, et un M. de Canecaude y fait les honneurs du banquet des gardes du corps le 1er octobre 1789. Émigré, Jean-François y perd sa petite maison et sa bibliothèque, puis il y revient sous surveillance en l’an XIII et y demande, le 5 juin 1805, à retrouver sa loge. Le 4 mars 1941, André y épouse Marie-Ange Fruchaud. Ce qui lie le couple à la ville reste à raconter.",
+    aragon: "Aragon est un village de l’Aude, à environ trois kilomètres de Canecaude. Un registre paroissial de 1640 y nomme Jane Canongetes, femme de Jean Teyssié, marraine d’un baptême, trois ans avant l’achat de la métairie de Canecaude. Les coordonnées de la carte restent approximatives.",
+    caudebronde: "Caudebronde est un village de l’Aude. Marguerite de Canongettes y vit comme épouse de Basile Nègre, bourgeois du lieu, et Jean, ancien seigneur de Canecaude, plaide contre lui entre 1686 et 1690.",
+    trebes: "Trèbes est une ville de l’Aude, sur le canal du Midi. En 1689, Dorothée de Canongettes, veuve d’un avocat, s’y plaint des ouvriers du canal qui jettent des pierres à ses fenêtres.",
+    lastours: "Lastours est un village de l’Aude. En 1761, des habitants du lieu se font remettre dix setiers de seigle, avec un faux billet, à la métairie de La Galiberne de Gabriel-Melchior."
   },
 
   lacunes: [
@@ -537,7 +810,7 @@ window.CANON_RECITS = {
     },
     {
       titre: "Ce que fait André entre 1939 et 1944",
-      appel: "André se marie à Versailles en 1941 et entre chez Havas en 1944, mais nous ne savons rien de la guerre qui sépare ces dates. Mobilisation, captivité, retour à Bongenoult  quelqu’un l’a peut-être entendu raconter, ou garde une lettre ou une photo de ces années. Un souvenir vague compte déjà."
+      appel: "André se marie à Versailles en 1941 et entre chez Havas en 1944, mais nous ne savons rien de la guerre qui sépare ces dates. Mobilisation, captivité, retour à Bongenoult : quelqu’un l’a peut-être entendu raconter, ou garde une lettre ou une photo de ces années. Un souvenir vague compte déjà."
     },
     {
       titre: "Une photo d’André",
@@ -549,15 +822,43 @@ window.CANON_RECITS = {
     },
     {
       titre: "Le départ d’Édimbourg",
-      appel: "La famille vient d’Édimbourg à la suite des Stuart, et le site ne sait pas encore quand elle est partie, ni quels Stuart elle a suivis. Quelqu’un a peut-être entendu l’histoire racontée à table, avec un détail de plus  une date, un port, une rue, le nom de celui qui a traversé. Qui la racontait, et que disait-elle d’autre  Un souvenir enregistré, même vague, vaut mieux qu’un oubli."
+      appel: "La famille quitte Édimbourg vers 1600, à la fin du chantier de Melrose, et elle vient à Carcassonne à la suite des Stuart. Le site ne sait pas encore le port, le jour exact ni le nom de celui qui a traversé. Le récit donne vers 1600, et d’autres fois 1607 ou 1610, et une version parle de Bordeaux. Quelqu’un a peut-être entendu l’histoire racontée à table, avec un détail de plus, une date, une rue, un nom. Qui la racontait, et que disait-elle d’autre ? Un souvenir enregistré, même vague, vaut mieux qu’un oubli."
     },
     {
       titre: "La vente de Villardonnel en 1786",
-      appel: "Mahul donne l’acte du 6 février 1786, devant Me Plauzolles à Carcassonne, mais il ne dit pas pourquoi André vend aux Mahul. Une lettre, un inventaire ou un papier de famille en parle peut-être. Quelqu’un garde-t-il des papiers sur Villardonnel ou sur Canecaude, même abîmés "
+      appel: "Mahul donne l’acte du 6 février 1786, devant Me Plauzolles à Carcassonne, mais il ne dit pas pourquoi André vend aux Mahul. Une lettre, un inventaire ou un papier de famille en parle peut-être. Quelqu’un garde-t-il des papiers sur Villardonnel ou sur Canecaude, même abîmés :"
     },
     {
       titre: "La femme de chambre de Madame Adélaïde",
       appel: "En 1790, une « Canongètes de Canecaude » touche une pension de 4 000 livres comme femme de chambre de Madame Adélaïde. Nous ne savons pas de qui elle est la fille ou la sœur. Un nom de baptême, un portrait ou une phrase entendue sur une parente à la cour suffit pour la placer dans l’arbre."
+    },
+    {
+      titre: "Les neuf liasses des Archives de l’Aude",
+      appel: "En décembre 2024, les Archives de l’Aude ont répondu à la famille par l’inventaire de neuf liasses de justice, de 1685 à 1761, où Pierre, Jean, Gabriel-Melchior, André, Dorothée et Marguerite plaident. Le site n’a lu que les résumés. Les pièces elles-mêmes restent à faire reproduire, la salle de lecture les prête et les vues se commandent à l’unité. Un déplacement, un coup de main pour demander des copies, ou une photo prise en salle de lecture suffit à commencer."
+    },
+    {
+      titre: "Le document « Smith-Canongate » de Bernard",
+      appel: "L’oncle Bernard a vu un document ancien signé « Smith-Canongate », et il a confié à son neveu la mission de retrouver d’où vient la famille. Le site n’a jamais vu ce document. Bernard est mort en 2003, et ses papiers de généalogiste dorment peut-être chez quelqu’un. Une photo du document, ou même le souvenir de ce qu’il racontait, suffit à reprendre la piste."
+    },
+    {
+      titre: "Le rapport du test ADN",
+      appel: "Un test ADN de la lignée masculine rattache la famille à l’Écosse, près du clan Scott. Le site n’a pas le rapport. Quel laboratoire l’a rédigé, à quelle date, et pour quel homme de la lignée ? Le fichier du laboratoire, une capture d’écran ou un simple courriel de résultats suffit pour l’ajouter ici."
+    },
+    {
+      titre: "Qui est Jane d’Aragon",
+      appel: "Un registre d’Aragon nomme en 1640 une Jane Canongetes, femme de Jean Teyssié, trois ans avant l’achat de la métairie de Canecaude. Nous ne savons pas de qui elle est la parente, ni si elle a des enfants. Un acte de baptême, de mariage ou de sépulture d’Aragon, ou une photo du registre avec sa cote, suffit pour la placer dans l’arbre."
+    },
+    {
+      titre: "Le dossier de la Légion d’honneur d’Henri-Emmanuel",
+      appel: "La base Léonore garde un dossier de Légion d’honneur au nom de Canongète de Canecaude, Henri-Emmanuel. Le site ne l’a pas ouvert. Il donnera peut-être sa naissance, ses états de service, Solférino et ses parents. Quelqu’un qui connaît la base Léonore, ou qui garde une copie du dossier, aide beaucoup."
+    },
+    {
+      titre: "Le dossier envoyé en 2020 à l’association d’entraide de la noblesse",
+      appel: "En mai 2020, l’association d’entraide de la noblesse française a demandé à la famille les documents d’avant 1790 de son dossier, dont l’arrêt du parlement de Toulouse de 1626 qui fait de Jean un juge de Cuxac. Le site ne retrouve ni la cote de cet arrêt ni ce que le dossier contenait. Une copie du dossier, imprimée ou en fichier, suffit à reprendre la piste."
+    },
+    {
+      titre: "Louis-François ou Jean-François",
+      appel: "Un extrait d’inventaire des Archives nationales cite un Louis-François de Canongette de Canecaude, gouverneur des pages de la Chambre du roi, et les fiches maçonniques, le Châtelet et l’an XIII disent Jean-François. Le site ne sait pas encore s’il s’agit du même homme. Une lettre, un acte de baptême ou un portrait qui donne son prénom aide à trancher."
     }
   ]
 };
