@@ -534,6 +534,7 @@
       '<div class="ui-actions cg-barre-outils cg-complet-outils">' + rechercheHTML() +
       '<button type="button" class="ui-btn ui-btn--2" data-cc="tout">Tout voir</button>' +
       '<button type="button" class="ui-btn ui-btn--2" data-cc="recentrer">Recentrer</button>' +
+      '<button type="button" class="ui-btn ui-btn--2 cg-cc-repere" data-cc="mini" aria-pressed="false">Repère</button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-cc-zoom" data-cc="plus" aria-label="Rapprocher"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-cc-zoom" data-cc="moins" aria-label="Éloigner"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>' +
       '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Légende</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
@@ -686,7 +687,7 @@
           '" data-cc-id="' + CG.esc(p.id) + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px" title="' + CG.esc(CG.nom(p) + (conj && conj.length ? ' = ' + conj.map(CG.nom).join(', ') : '')) + '" aria-label="' +
           CG.esc(CG.nom(p) + ', ' + CG.vieTexte(p) + (conj && conj.length ? ', conjoint ' + conj.map(CG.nom).join(', ') : '') + ', génération ' + CG.romain(p.generation || 1)) + '">' +
           '<span class="cg-cc-prenom">' + CG.esc(CG.prenom(p)) + (conj && conj.length ? '<span class="cg-cc-cj"> = ' + CG.esc(conj.map(CG.prenom).join(', ')) + '</span>' : '') + '</span>' +
-          (cls === 'cg-cc--feuille' ? '' : (p.nom && !p.placeholder ? '<span class="cg-cc-nom">' + CG.esc(p.nom) + '</span>' : '')) +
+          (cls === 'cg-cc--feuille' ? '' : (p.nom && !p.placeholder && !CG.deLaFamille(p) ? '<span class="cg-cc-nom">' + CG.esc(p.nom) + '</span>' : '')) +
           '<span class="cg-cc-bas"><span class="cg-cc-dates">' + datesCourtes(p) + '</span><span class="cg-cc-gen">' + CG.romain(p.generation || 1) + '</span></span></button>');
       }
       /* point d'où descendent les enfants d'un nœud, et point où arrive le trait d'un nœud */
@@ -852,6 +853,10 @@
 
       root.querySelector('[data-cc="tout"]').addEventListener('click', function () { toutVoir(true); });
       root.querySelector('[data-cc="recentrer"]').addEventListener('click', function () { if (COMPLET.choisi) viser(COMPLET.choisi, true); else departVue(true); });
+      root.querySelector('[data-cc="mini"]').addEventListener('click', function (e) {
+        var on = arbre.classList.toggle('est-mini');
+        e.currentTarget.setAttribute('aria-pressed', String(on));
+      });
       root.querySelector('[data-cc="plus"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1.4); });
       root.querySelector('[data-cc="moins"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1 / 1.4); });
       brancherRecherche(root, etat.nettoyer, function (id) {

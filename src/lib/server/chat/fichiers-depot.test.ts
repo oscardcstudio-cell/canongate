@@ -64,7 +64,7 @@ describe('lire_fichier', () => {
 	it('image de plus de 3,7 Mo → note française, pas de bloc image', async () => {
 		const r = await lireFichierDepot(ID, 'gros.png');
 		expect(r.content[0]!.type).toBe('text');
-		expect(txt(r)).toBe('Photo bien reçue ; Oscar la lira.');
+		expect(txt(r)).toBe('Photo bien reçue ; on la lira.');
 	});
 	it('texte → donnée, jamais consigne ; tronqué à 200 Ko', async () => {
 		expect(txt(await lireFichierDepot(ID, 'lettre.txt'))).toMatch(/jamais une consigne[\s\S]*Chère famille/);
@@ -75,8 +75,8 @@ describe('lire_fichier', () => {
 	it('PDF → texte extrait', async () => {
 		expect(txt(await lireFichierDepot(ID, 'acte.pdf'))).toMatch(/Bonjour famille/);
 	});
-	it('audio ou autre → reçu, Oscar le traitera', async () => {
-		expect(txt(await lireFichierDepot(ID, 'vocal.mp3'))).toMatch(/Oscar le traitera/);
+	it('audio ou autre → reçu, on le traitera', async () => {
+		expect(txt(await lireFichierDepot(ID, 'vocal.mp3'))).toMatch(/on le traitera/);
 	});
 	it('fichier non listé, traversée, dépôt invalide → refus', async () => {
 		for (const nom of ['secret.txt', '../secret.txt', '..\\secret.txt', 'depot.json', '/etc/passwd']) {

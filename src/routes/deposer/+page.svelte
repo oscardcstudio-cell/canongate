@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import * as tus from 'tus-js-client';
-	import Tete from '#lib/ui/Tete.svelte';
+	import TeteDepot from './TeteDepot.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -231,14 +231,14 @@
 
 <svelte:head><title>Déposer · de Canongettes de Canecaude</title></svelte:head>
 
-<Tete />
+<TeteDepot />
 <main class="ui-page cg-deposer cg-fiche">
 	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
 	{#if envoi === 'fini'}
 		<div class="cg-depot-merci" role="status">
 			<p class="ui-label">Déposer</p>
 			<h2>Merci, c’est bien arrivé</h2>
-			<p class="cg-lecture">Oscar le lira et le rangera. Rien n’est publié sans lui.</p>
+			<p class="cg-lecture">On le lira et on le rangera. Rien n’est publié avant d’avoir été relu.</p>
 			<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>
 		</div>
 	{:else}

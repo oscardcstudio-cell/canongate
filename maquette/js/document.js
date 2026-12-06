@@ -80,7 +80,7 @@
     if (d.url) return apercuLien(d);
     if (d.statut === 'manquant') return apercuManquant(d);
     return '<div class="ui-vide cg-docv-manque"><span class="cg-doc-ico" aria-hidden="true">' + CG.icoDoc(d.type) + '</span>' +
-      '<span class="ui-vide-titre">Arrivé, pas encore rangé</span><p>Le fichier est chez Oscar. Il s’affichera ici une fois rangé.</p></div>';
+      '<span class="ui-vide-titre">Arrivé, pas encore rangé</span><p>Le fichier est bien arrivé. Il s’affichera ici dès qu’il sera rangé.</p></div>';
   }
 
   function ligne(label, html) {

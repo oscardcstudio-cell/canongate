@@ -30,7 +30,7 @@
       var ev = exact.k === 'deces' ? 'mort' : 'naissance';
       return tete + '<div class="cg-cejour"><p class="cg-cejour-chiffre"><span>' + (an - exact.d.annee) + '</span><small>ans</small></p>' +
         '<div class="cg-cejour-texte"><p class="cg-lecture">Le ' + CG.esc(CG.dateFr(new Date(exact.d.date))) + ', ' + ev + ' de ' + CG.lienPersonne(exact.p) + '.</p>' +
-        '<p class="cg-cejour-meta">' + CG.marque(exact.d.statut, exact.p.sources) + '</p></div></div>';
+        '<p class="cg-cejour-meta">' + CG.marque(exact.d.statut, exact.p.sources) + ' <a class="cg-lien" href="#comment-lire" data-lire>Comment lire ces marques</a>' + '</p></div></div>';
     }
     if (!rond) return tete + '<p class="cg-lecture">Rien de connu n’est daté d’aujourd’hui.</p>' + appel;
     var l = CG.lieu(rond.lieu);
@@ -39,7 +39,7 @@
       '<p class="cg-cejour-chiffre"><span>' + (an - rond.annee) + '</span><small>ans cette année</small></p>' +
       '<div class="cg-cejour-texte">' +
       '<p class="cg-lecture"><b>' + rond.annee + '.</b> ' + CG.esc(rond.titre) + '.</p>' +
-      '<p class="cg-cejour-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(l) + ' ' + CG.marque(rond.statut, rond.source) + '</p>' +
+      '<p class="cg-cejour-meta">' + (qui ? qui + ' · ' : '') + CG.lienLieu(l) + ' ' + CG.marque(rond.statut, rond.source) + ' <a class="cg-lien" href="#comment-lire" data-lire>Comment lire ces marques</a>' + '</p>' +
       '<a class="cg-suite" href="#/carte/' + rond.annee + '">Voir ' + rond.annee + ' sur la carte</a>' +
       '</div></div>' + appel;
   }
@@ -95,8 +95,18 @@
         '<section class="ui-section cg-accueil-recits">' + recits() + '</section>' +
         '<section class="ui-section">' + ceJour() + '</section>' +
         '<section class="ui-section">' + lacunes() + '</section>' +
-        '<footer class="ui-section cg-pied">' + pied() + '</footer>' +
+        '<footer class="ui-section cg-pied" id="comment-lire" tabindex="-1">' + pied() + '</footer>' +
         '</div>';
+      /* la clé de lecture est en bas de page : le lien y mène sans quitter l'accueil */
+      CG.$$('[data-lire]', root).forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var pied = root.querySelector('#comment-lire');
+          if (!pied) return;
+          pied.scrollIntoView({ block: 'start', behavior: CG.reduit() ? 'auto' : 'smooth' });
+          pied.focus({ preventScroll: true });
+        });
+      });
       var voir = root.querySelector('[data-voir-lacunes]');
       if (voir) voir.addEventListener('click', function () {
         var cachees = CG.$$('[data-lacune-cachee]', root);

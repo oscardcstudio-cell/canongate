@@ -192,7 +192,7 @@ window.CANON_RECITS = {
 
     {
       id: "embuscade-labonde",
-      numero: 3,
+      numero: 6,
       titre: "L’embuscade de Labonde",
       periode: "1685 – 1700",
       accroche: "En 1686, Pierre II, seigneur de Canecaude, et son valet sont attaqués en plein chemin par des soldats que le sieur de Salles, seigneur de Cuxac, a postés pour eux. Autour de cette plainte, les procès de 1685 à 1700 occupent la famille devant les juges, jusqu’à la Cour des comptes de Montpellier.",
@@ -263,7 +263,7 @@ window.CANON_RECITS = {
 
     {
       id: "pierres-du-canal",
-      numero: 4,
+      numero: 5,
       titre: "Les pierres du canal, à Trèbes",
       periode: "1673 – 1694",
       accroche: "En 1689, Dorothée de Canongettes, veuve de maître Jean Sabatié, avocat, se plaint à Trèbes : les domestiques du sieur Colin, entrepreneur des travaux du canal, jettent des pierres à ses fenêtres.",
@@ -322,7 +322,7 @@ window.CANON_RECITS = {
 
     {
       id: "agregation-noblesse",
-      numero: 5,
+      numero: 4,
       titre: "Gabriel-Melchior et la noblesse",
       periode: "1659 – 1763",
       accroche: "En 1704, les habitants de Canecaude prêtent serment à Pierre II. Un arrêt de 1730 juge « Canongetes père et fils », et Gabriel-Melchior, capitaine de cavalerie, s’agrège le premier à la noblesse, d’après Chaix, sans acte d’anoblissement connu.",
@@ -393,7 +393,7 @@ window.CANON_RECITS = {
 
     {
       id: "seigle-galiberne",
-      numero: 6,
+      numero: 3,
       titre: "Le seigle de La Galiberne",
       periode: "1632 – 1761",
       accroche: "En 1761, Gabriel-Melchior, seigneur de Canecaude, porte plainte : avec un faux billet, des habitants de Lastours ont fait remettre dix setiers de seigle à la femme de son métayer de La Galiberne. L’inventaire des Archives de l’Aude y voit un « vol manifeste ».",

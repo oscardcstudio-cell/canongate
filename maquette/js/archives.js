@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var CG = window.CG, D = CG.D;
-  var TYPES = { livre: 'Livre', acte: 'Acte', registre: 'Registre', photo: 'Photo', blason: 'Blason', audio: 'Enregistrement', lettre: 'Lettre', document: 'Document' };
+  var TYPES = { livre: 'Livre', acte: 'Acte', registre: 'Registre', photo: 'Photo', blason: 'Blason', article: 'Article', audio: 'Enregistrement', lettre: 'Lettre', document: 'Document' };
   var nUp = 0;
   var S = null;
 
@@ -50,7 +50,7 @@
       var ou = (d.lieux || []).map(function (id) { return CG.lienLieu(CG.lieu(id)); }).join(', ') || '<span class="cg-a-ranger">à préciser</span>';
       var action = d.statut === 'manquant'
         ? '<a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet(d.titre) + '">Je l’ai</a>'
-        : (d.statut === 'a_valider' ? '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>' : '<span class="ui-meta">' + CG.esc(d.depose_par || '') + '</span>');
+        : (d.depose_par ? '<span class="ui-meta">' + CG.esc(d.depose_par) + '</span>' : '');
       return '<tr data-etat="' + etat + '" data-doc="' + CG.esc(d.id) + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
         '<td class="titre" data-label="Document"><a class="cg-doc" href="#/document/' + encodeURIComponent(d.id) + '">' +
         (d.vignette ? '<img class="cg-doc-vignette" src="' + d.vignette + '" alt="">' : '<span class="cg-doc-ico" data-type="' + d.type + '" aria-hidden="true">' + ico(d.type) + '</span>') +
@@ -126,18 +126,20 @@
   }
 
   /* Toutes les sources citées par les faits du site, avec le nombre de faits qui s'appuient sur chacune. */
-  function sources() {
+  function sources(ouvert) {
     var n = {};
     function compter(ids) { (ids || []).forEach(function (k) { n[k] = (n[k] || 0) + 1; }); }
     D.persons.forEach(function (p) { compter(p.sources); });
     D.places.forEach(function (l) { compter(l.sources); });
     D.events.forEach(function (e) { compter(e.source ? [e.source] : []); });
     var ids = Object.keys(D.sources).sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); });
-    return '<section class="ui-section" id="sources"><div class="ui-section-tete"><h2>Les sources</h2><span class="ui-meta">' + ids.length + ' sources</span></div>' +
+    /* une référence qu'on ouvre, pas un mur qu'on traverse : repliée, sauf quand on arrive par « Toutes les sources » */
+    return '<section class="ui-section" id="sources"><details class="cg-sources-det"' + (ouvert ? ' open' : '') + '>' +
+      '<summary class="cg-sources-resume"><h2>Les ' + ids.length + ' sources</h2><svg class="cg-ico cg-sources-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></summary>' +
       '<p class="cg-lecture">Les livres, les archives, les arbres et la mémoire de la famille sur lesquels s’appuient les faits du site.</p>' +
       '<ul class="cg-sources">' + ids.map(function (k) {
         return '<li>' + CG.lienSource(k) + (n[k] ? ' <span class="ui-meta">· ' + n[k] + (n[k] > 1 ? ' faits' : ' fait') + '</span>' : '') + '</li>';
-      }).join('') + '</ul></section>';
+      }).join('') + '</ul></details></section>';
   }
 
   CG.views.documents = {
@@ -164,13 +166,13 @@
         '<label class="ui-btn ui-btn--2" for="depot-fichier" hidden>Choisir un fichier</label>' +
         '<input class="ui-sr" id="depot-fichier" type="file" multiple tabindex="-1">' +
         '</div>' +
-        '<p class="ui-aide">Tout arrive à Oscar, qui le range avec le reste.</p>' +
+        '<p class="ui-aide">Ce que vous déposez est lu, puis rangé avec le reste des documents.</p>' +
         '<p class="cg-annonce" data-annonce role="status" hidden></p>' +
         '</div></section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Les documents</h2><span class="ui-meta" data-compte></span></div>' +
         filtres(sel) +
         '<table class="ui-table cg-table-docs"><thead><tr><th>Document</th><th class="c-date">Année</th><th>Personnes</th><th>Lieux</th><th class="c-etat">État</th><th><span class="ui-sr">Action</span></th></tr></thead><tbody></tbody></table>' +
-        '</section>' + sources() + '</div>';
+        '</section>' + sources(args[0] === 'sources') + '</div>';
       brancherFiltres();
       lignes();
       if (args[0] === 'sources') setTimeout(function () { var ancre = root.querySelector('#sources'); if (ancre) ancre.scrollIntoView({ block: 'start' }); }, 80);

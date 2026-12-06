@@ -67,6 +67,15 @@
     return demande.then(function (nouv) {
       if (!nouv || !Array.isArray(nouv.persons)) throw new Error('données vides');
       CLES.forEach(function (k) { if (nouv[k] !== undefined) D[k] = nouv[k]; });
+      /* Récits privés (vivants) venus de la base : remplacent par id, sinon s'ajoutent aux récits publics. */
+      if (Array.isArray(nouv.recits)) {
+        R.recits = (R.recits || []).filter(function (r) { return !r.prive; });
+        nouv.recits.forEach(function (r) {
+          r.prive = true;
+          var i = R.recits.findIndex(function (x) { return x.id === r.id; });
+          if (i >= 0) R.recits[i] = r; else R.recits.push(r);
+        });
+      }
       CG.emit('donnees');
       return true;
     });
@@ -225,9 +234,17 @@
     if (p.actif && p.actif.annee) return 'cité en ' + p.actif.annee;
     return 'dates inconnues';
   };
+  /* Le nom commun à toute la famille se dit une fois (titre des vues) : en liste, une personne de la famille
+     se nomme par son prénom, et la génération départage les homonymes (Pierre, gén. II). */
+  CG.deLaFamille = function (p) { return !!p && !p.placeholder && p.nom === CG.accueil().titre; };
+  CG.nomLien = function (p) {
+    if (!p) return '';
+    if (!CG.deLaFamille(p)) return CG.nom(p);
+    return CG.prenom(p) + (p.generation ? ', gén. ' + CG.romain(p.generation) : '');
+  };
   CG.lienPersonne = function (p) {
     if (!p) return '';
-    return '<a href="#/personne/' + CG.esc(p.id) + '">' + CG.esc(CG.nom(p)) + '</a>';
+    return '<a href="#/personne/' + CG.esc(p.id) + '">' + CG.esc(CG.nomLien(p)) + '</a>';
   };
   CG.lienLieu = function (l) {
     if (!l) return '';

@@ -20,6 +20,12 @@
           id: 'relief', type: 'raster', source: 'ne2_shaded', maxzoom: 12,
           paint: { 'raster-saturation': -1, 'raster-opacity': 0.2, 'raster-fade-duration': 0 }
         });
+        /* la mention des fonds, en français comme sur la carte du temps (sans elle, la tuile écrit « Data from OpenStreetMap ») */
+        if (s.sources && s.sources.openmaptiles) {
+          s.sources.openmaptiles.attribution = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · ' +
+            '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · ' +
+            '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>';
+        }
         /* tous les noms en français quand la tuile le connaît, sinon le nom local */
         s.layers.forEach(function (l) {
           if (l.type === 'symbol' && l.layout && l.layout['text-field']) {

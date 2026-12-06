@@ -13,7 +13,7 @@
     var x = function (y) { return ((y - a) / (b - a) * 100).toFixed(2) + '%'; };
     return '<ul class="cg-habitants">' + rs.map(function (r) {
       var p = CG.personne(r.personne);
-      return '<li><span class="cg-hab-nom"><a href="#/personne/' + p.id + '">' + CG.esc(CG.nom(p)) + '</a><small>' + r.de + ' – ' + r.a + '</small></span>' +
+      return '<li><span class="cg-hab-nom"><a href="#/personne/' + p.id + '">' + CG.esc(CG.nomLien(p)) + '</a><small>' + r.de + ' – ' + r.a + '</small></span>' +
         '<span class="cg-hab-piste"><span class="cg-sejour" data-statut="' + (r.statut || 'fait') + '" style="left:' + x(r.de) + ';width:' + ((r.a - r.de) / (b - a) * 100).toFixed(2) + '%"></span></span>' +
         '<span class="cg-hab-statut">' + CG.marque(r.statut || 'fait', p.sources, { seul: true }) + '</span></li>';
     }).join('') + '</ul><div class="cg-hab-axe" aria-hidden="true"><span>' + a + '</span><span>' + b + '</span></div>';
@@ -24,7 +24,7 @@
     if (!es.length) return '<p class="ui-meta">Aucun événement noté ici.</p>';
     return '<ul class="ui-liste cg-chrono">' + es.map(function (e) {
       var qui = e.personnes.map(function (id) { return CG.lienPersonne(CG.personne(id)); }).join(', ');
-      return '<li class="ui-ligne"><span class="cg-chrono-an">' + e.annee + '</span><span class="cg-chrono-txt"><b>' + CG.esc(e.titre) + '</b>' + (qui ? ' · ' + qui : '') + '</span>' + CG.marque(e.statut, e.source, { seul: true }) + '</li>';
+      return '<li class="ui-ligne"><span class="cg-chrono-an">' + e.annee + '</span><span class="cg-chrono-txt"><b>' + CG.esc(e.titre) + '</b>' + (qui ? ' · ' + qui : '') + '</span>' + ((e.statut || 'fait') !== 'fait' ? CG.marque(e.statut, e.source, { seul: true }) : '') + '</li>';
     }).join('') + '</ul>';
   }
 
@@ -34,13 +34,15 @@
       var l = CG.lieu(args[0]);
       if (!l) { root.innerHTML = '<div class="ui-page"><div class="ui-vide"><span class="ui-vide-titre">Lieu introuvable</span><a class="ui-btn ui-btn--2" href="#/carte">Revenir à la carte</a></div></div>'; return; }
       var modif = (CG.modifs || {})[l.id];
+      /* un nom historique qui répète le titre ne dit rien de plus */
+      var autres = (l.nomsHistoriques || []).filter(function (n) { return n.toLowerCase().indexOf(l.nom.toLowerCase()) !== 0; });
       var premiere = D.residences.filter(function (r) { return r.lieu === l.id; }).map(function (r) { return r.de; }).sort()[0];
       root.innerHTML = '<article class="ui-page cg-fiche cg-fiche-lieu">' +
         '<nav class="cg-fil" aria-label="Retour"><a href="#/carte' + (premiere ? '/' + premiere : '') + '">← Retour à la carte</a></nav>' +
         '<header class="cg-fiche-tete">' +
         '<p class="ui-label">' + CG.esc(l.type) + '</p>' +
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(l.nom) + '</h1>' +
-        ((l.nomsHistoriques || []).length ? '<p class="cg-petit">Aussi : ' + l.nomsHistoriques.map(CG.esc).join(', ') + '</p>' : '') +
+        (autres.length ? '<p class="cg-petit">Aussi : ' + autres.map(CG.esc).join(', ') + '</p>' : '') +
         '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('places', l.id) + '">Je sais quelque chose</a>' +
         '</header>' +
         '<div class="cg-lieu-grille">' +

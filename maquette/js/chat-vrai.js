@@ -516,7 +516,7 @@
       if (a) a.remove();
       var ok = document.createElement('p');
       ok.setAttribute('role', 'status');
-      ok.textContent = 'Bien reçu : Oscar le lira.';
+      ok.textContent = 'Bien reçu : on le lira.';
       zone.querySelector('div').appendChild(ok);
     }).catch(function () {
       bouton.disabled = false;
@@ -633,7 +633,7 @@
             var brut = texte || '';
             if (monBloc && brut) { monBloc.remove(); el.texte.value = brut; ajusterTexte(); }
             var dit = j.erreur === 'non_branche' ? 'Le chat n’est pas encore branché. ' : CG.esc(j.message || 'Le chat est en pause.') + ' ';
-            probleme(rep, dit + (depots.length ? 'Vos documents sont bien arrivés : Oscar les lira. ' : '') + 'En attendant, vous pouvez déposer ce que vous savez, Oscar le range.',
+            probleme(rep, dit + (depots.length ? 'Vos documents sont bien arrivés : on les lira. ' : '') + 'En attendant, vous pouvez déposer ce que vous savez : on le range avec le reste.',
               { deposer: true, note: brut || null });
           }
           else if (r.status === 429 && j.erreur === 'limite')
@@ -799,4 +799,6 @@
   try { el.nom.value = localStorage.getItem(CLE_NOM) || ''; } catch (e) { /* stockage refusé */ }
   majSigne();
   majEnvoyer();
+  /* « Demander » depuis une autre page du site (la page de dépôt) rouvre la maquette avec le panneau ouvert */
+  if (/[?&]demander=1(&|$)/.test(location.search)) setTimeout(ouvrir, 300);
 })();

@@ -58,7 +58,18 @@
     var c = sec.camera || {};
     var zoom = (c.zoom || 9) - (CG.mobile() ? 1 : 0);
     var opts = { center: [c.lng, c.lat], zoom: zoom, duration: CG.reduit() ? 0 : 2200, essential: true, curve: 1.3 };
-    if (CG.reduit()) S.map.jumpTo(opts); else S.map.flyTo(opts);
+    /* quand le récit change de lieu, la carte montre le trajet : les deux lieux dans le cadre, avec la trace de l'un à l'autre */
+    var avant = i > 0 ? CG.lieu(((S.recit.sections[i - 1].lieux || [])[0])) : null;
+    var ici = CG.lieu((sec.lieux || [])[0]);
+    var trajet = avant && ici && avant.id !== ici.id;
+    var src = S.map.getSource('traces');
+    if (src) src.setData({ type: 'FeatureCollection', features: trajet ? [{ type: 'Feature', properties: { statut: 'fait', opacite: 1 }, geometry: { type: 'LineString', coordinates: CG.arc(CG.coord(avant), CG.coord(ici)) } }] : [] });
+    if (trajet) {
+      var cont = S.map.getContainer(), marge = Math.round(Math.min(cont.clientWidth, cont.clientHeight) * 0.22);
+      var bornes = new maplibregl.LngLatBounds(CG.coord(avant), CG.coord(avant)).extend(CG.coord(ici));
+      var cadre = { padding: marge, maxZoom: zoom, duration: CG.reduit() ? 0 : 2200, essential: true };
+      S.map.fitBounds(bornes, cadre);
+    } else if (CG.reduit()) S.map.jumpTo(opts); else S.map.flyTo(opts);
     Object.keys(S.lieux).forEach(function (id) {
       S.lieux[id].el.classList.toggle('est-occupe', (sec.lieux || []).indexOf(id) >= 0);
     });

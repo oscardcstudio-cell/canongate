@@ -33,7 +33,7 @@ export async function lireFichierDepot(depotId: string, nom: string): Promise<Re
 	const { size } = await stat(chemin);
 
 	if (IMAGES[ext]) {
-		if (size > IMAGE_MAX) return texte('Photo bien reçue ; Oscar la lira.');
+		if (size > IMAGE_MAX) return texte('Photo bien reçue ; on la lira.');
 		return { content: [{ type: 'image', data: (await readFile(chemin)).toString('base64'), mimeType: IMAGES[ext]! }] };
 	}
 	if (TEXTES.has(ext)) {
@@ -41,19 +41,19 @@ export async function lireFichierDepot(depotId: string, nom: string): Promise<Re
 		return texte(donnee(nom, brut + (size > TEXTE_MAX ? '\n\n[Fichier tronqué à 200 Ko.]' : '')));
 	}
 	if (ext === '.pdf') {
-		if (size > PDF_MAX) return texte(`Le PDF « ${nom} » est trop lourd pour être lu ici ; Oscar le traitera.`);
+		if (size > PDF_MAX) return texte(`Le PDF « ${nom} » est trop lourd pour être lu ici ; on le traitera.`);
 		try {
 			const { extractText, getDocumentProxy } = await import('unpdf');
 			const pdf = await getDocumentProxy(new Uint8Array(await readFile(chemin)));
 			const { text } = await extractText(pdf, { mergePages: true });
 			const t = String(text).trim();
-			if (!t) return texte(`Le PDF « ${nom} » ne contient pas de texte lisible (probablement un scan) ; Oscar le traitera.`);
+			if (!t) return texte(`Le PDF « ${nom} » ne contient pas de texte lisible (probablement un scan) ; on le traitera.`);
 			return texte(donnee(nom, t.slice(0, TEXTE_MAX) + (t.length > TEXTE_MAX ? '\n\n[Texte tronqué à 200 Ko.]' : '')));
 		} catch {
-			return texte(`Le PDF « ${nom} » n'a pas pu être lu ; Oscar le traitera.`);
+			return texte(`Le PDF « ${nom} » n'a pas pu être lu ; on le traitera.`);
 		}
 	}
-	return texte(`Le fichier « ${nom} » a bien été reçu ; Oscar le traitera (ce type de fichier ne se lit pas dans le chat).`);
+	return texte(`Le fichier « ${nom} » a bien été reçu ; on le traitera (ce type de fichier ne se lit pas dans le chat).`);
 }
 
 /** Id court d'un dépôt (ses six derniers caractères) : préfixe des noms de fichiers en double. */

@@ -34,9 +34,9 @@
       '<div class="cg-atlas-zone">' +
       '<div class="cg-atlas-carte" aria-label="Carte des lieux de la famille"></div>' +
       '<section class="cg-atlas-faits" aria-live="polite" aria-label="Faits de l’année"></section>' +
-      '<div class="cg-atlas-outils">' +
+      '<div class="cg-atlas-outils"><div class="cg-atlas-btns">' +
       '<button type="button" class="ui-btn ui-btn--2 cg-papier-btn" data-suivre aria-pressed="true"><span class="cg-long">Suivre la famille</span><span class="cg-court">Suivre</span></button>' +
-      '<button type="button" class="ui-btn ui-btn--2 cg-papier-btn" data-legende aria-expanded="false" aria-controls="atlas-legende"><span class="cg-long">Lire la carte</span><span class="cg-court">Légende</span></button>' +
+      '<button type="button" class="ui-btn ui-btn--2 cg-papier-btn" data-legende aria-expanded="false" aria-controls="atlas-legende"><span class="cg-long">Lire la carte</span><span class="cg-court">Légende</span></button></div>' +
       '<div class="cg-atlas-legende" id="atlas-legende" hidden>' +
       '<p class="cg-petit">Un point, un lieu. Sous chaque lieu, les personnes qui y vivent l’année choisie. Les traits relient les lieux successifs d’une même personne.</p>' +
       CG.legende() + '</div>' +
@@ -189,7 +189,8 @@
     var tous = gens.map(function (o) { return CG.prenom(o.p); }).join(', ');
     return '<a class="cg-m-g-lieu" href="#/lieu/' + CG.esc(lid) + '">' + CG.esc(CG.nomCourt(l)) + '</a>' +
       '<span class="cg-m-g-gens">' + pers + '</span>' +
-      '<a class="cg-m-g-compte" href="#/lieu/' + CG.esc(lid) + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '">' + gens.length + '</a>';
+      '<a class="cg-m-g-compte" href="#/lieu/' + CG.esc(lid) + '" title="' + CG.esc(CG.nomCourt(l) + ' : ' + tous) + '" aria-label="' + CG.esc(CG.nomCourt(l) + ' : ' + gens.length + (gens.length > 1 ? ' personnes' : ' personne') + ', ' + tous) + '">' +
+      '<svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5"/></svg>' + gens.length + '</a>';
   }
 
   function placer(occupes, opts) {
