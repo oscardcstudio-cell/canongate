@@ -1,12 +1,10 @@
 /* Arbre. Deux échelles, toujours dans cet ordre : la famille entière d'abord, une personne ensuite.
-   Vue d'ensemble (#/arbre) : toute la descendance depuis l'ancêtre le plus ancien.
-     Bureau et tablette couchée : arbre dessiné de haut en bas, une rangée par génération, repères dans la marge ;
-     la lignée descend en colonne, les branches s'ouvrent vers la droite, la dernière génération en « +N » qu'on déplie ;
-     on parcourt et on zoome (glisser, pincer, Ctrl + molette) ; les ancêtres qui ont une suite sont toujours nommés.
-     Téléphone et tablette debout (sous 960 px) : la même famille en arborescence verticale, générations I à IX ouvertes, chaque branche se replie.
+   Vue d'ensemble (#/arbre) : toute la descendance depuis l'ancêtre le plus ancien, mise en page comme une page qui se remplit :
+     la lignée jusqu'à la personne où la famille se divise, puis une carte par branche, en colonnes équilibrées ;
+     la hauteur s'allonge et la page défile, jamais la largeur. La dernière génération est repliée en « +N ».
    Détail (#/arbre/<id>) : la personne au centre, ses parents, sa fratrie, ses enfants, sa lignée ; retour à toute la famille.
    La forme du trait dit le statut du lien (plein, tirets, pointillés, double), jamais une couleur.
-   Composants inventés (absents du kit ui-) : cg-ens (dessin d'ensemble), cg-plan (arborescence), cg-pers, cg-branche,
+   Composants inventés (absents du kit ui-) : cg-ens (vue d'ensemble : lignée et cartes de branche), cg-pers, cg-branche,
    cg-lignee, cg-chercher. */
 (function () {
   'use strict';
@@ -319,446 +317,156 @@
   }
 
   /* ---------- état gardé d'une visite à l'autre (on revient d'une fiche là où on était) ---------- */
-  var ENS = { t: null, choisi: null };
-  var PLAN = { ouverts: {}, trouve: null, dernier: null, tout: null };
+  var ENS = { ouverts: {}, groupes: {}, tout: false, dernier: null, trouve: null };
   var etat = null;
-  var PLAN_OUVERT_JUSQUA = 9;   /* au téléphone, les générations I à IX ouvertes : on lit jusqu'à la Xe sans rien toucher */
 
-  /* ================= vue d'ensemble, bureau et tablette : l'arbre de descendance dessiné ================= */
-  function vueDessin(root) {
-    var F = foret();
-    document.body.classList.add('vue-pleine');
-    root.innerHTML = '<div class="cg-plein cg-arbre-plein">' +
-      '<div class="cg-barre">' +
-      '<div class="cg-barre-titre"><h1 class="cg-titre-vue">L’arbre</h1>' +
-      '<p class="ui-meta">' + resumeFamille(F) + '</p></div>' +
-      '<div class="ui-actions cg-barre-outils">' + rechercheHTML() +
-      '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-z="plus" aria-label="Rapprocher"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>' +
-      '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-z="moins" aria-label="Éloigner"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>' +
-      '<button type="button" class="ui-btn ui-btn--2" data-z="tout">Tout voir</button>' +
-      '<button type="button" class="ui-btn ui-btn--2" data-ens-tout></button>' +
-      '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Lire les traits</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
-      '</div></div>' +
-      '<div class="cg-ens">' +
-      '<svg class="cg-arbre-svg" role="img" aria-label="Arbre de la famille, une rangée par génération"><g class="cg-arbre-monde"></g></svg>' +
-      '<div class="cg-ens-noms"></div>' +
-      '<div class="cg-ens-gens" aria-hidden="true"></div>' +
-      '<section class="cg-ens-fiche" aria-live="polite" hidden></section>' +
-      '</div></div>';
-
-    var zone = root.querySelector('.cg-ens');
-    var svgEl = root.querySelector('.cg-arbre-svg');
-    var monde = d3.select(svgEl).select('.cg-arbre-monde');
-    var nomsEl = root.querySelector('.cg-ens-noms');
-    var gensEl = root.querySelector('.cg-ens-gens');
-    var fiche = root.querySelector('.cg-ens-fiche');
-    var toutBtn = root.querySelector('[data-ens-tout]');
-    var arbre = root.querySelector('.cg-arbre-plein');
-    arbre.setAttribute('data-vue', 'ensemble');
-    arbre.setAttribute('data-personnes', String(D.persons.length));
-
-    var SLOT = CG.jetonNum('--cg-ens-col'), ROW = CG.jetonNum('--cg-ens-rang'), PAS = CG.jetonNum('--cg-ens-ligne');
-    var RETRAIT = CG.jetonNum('--cg-ens-retrait'), POINT = CG.jetonNum('--cg-ens-point'), GOUT = CG.jetonNum('--cg-ens-gouttiere');
-    var MARGE = CG.jetonNum('--s5'), ECART = CG.jetonNum('--s2'), ETIQ = CG.jetonNum('--cg-ens-etiquette-max');
-    var gmin = Infinity, gmax = -Infinity;
-    Object.keys(F.noeuds).forEach(function (id) { var g = F.noeuds[id].gen; gmin = Math.min(gmin, g); gmax = Math.max(gmax, g); });
-    ENS.ouverts = ENS.ouverts || {}; ENS.groupes = ENS.groupes || {};
-
-    /* ce qui se voit d'emblée : tout jusqu'à l'avant-dernière génération ; la dernière, la plus nombreuse, en « +N » qu'on déplie */
-    function ouvert(n) { if (ENS.tout) return true; if (ENS.ouverts[n.p.id] != null) return ENS.ouverts[n.p.id]; return n.gen <= gmax - 2; }
-    function visibles(n) { return n.kids.length && ouvert(n) ? n.kids : []; }
-    function groupeOuvert(n) { return ENS.tout || !!ENS.groupes[n.p.id]; }
-    function rangY(g) { return (g - gmin) * ROW; }
-
-    /* mise en page : une rangée par génération ; la lignée descend dans sa colonne, les enfants qui ont une suite s'ouvrent
-       vers la droite, une fratrie sans suite pend en liste sous son parent. Quand une fratrie a des branches, ses membres
-       sans suite se resserrent en « +N frères et sœurs » à côté du dernier qui en a une. */
-    var liste = [];
-    function disposer() {
-      liste = [];
-      Object.keys(F.noeuds).forEach(function (id) { var n = F.noeuds[id]; n.pile = null; n.note = null; n.vu = false; n.lien = null; });
-      function place(n, s) {
-        n.X = s * SLOT; n.Y = rangY(n.gen); n.vu = true; liste.push(n);
-        var ks = visibles(n);
-        var lignes = ks.filter(function (k) { return visibles(k).length; });
-        var feuilles = ks.filter(function (k) { return !visibles(k).length; });
-        var next = s;
-        /* la mention se pose sur le dernier enfant qui a une suite : à sa droite, la rangée est libre */
-        if (feuilles.length && lignes.length && !groupeOuvert(n)) lignes[lignes.length - 1].note = { parent: n, feuilles: feuilles };
-        else if (feuilles.length) {
-          feuilles.forEach(function (k, i) { k.X = n.X + RETRAIT; k.Y = rangY(k.gen) + i * PAS; k.pile = n; k.vu = true; liste.push(k); });
-          if (lignes.length) next = s + 1;
-        }
-        lignes.forEach(function (k) { next = place(k, next); });
-        return Math.max(next, s + 1);
-      }
-      var s = 0;
-      F.racines.forEach(function (r) { s = place(r, s); });
-    }
-
-    function etiquette(n) {
-      var p = n.p, cache = n.kids.length && !visibles(n).length;
-      var h = '<div class="cg-ens-n' + (p.placeholder ? ' cg-ens-n--vide' : '') + '" data-ens="' + CG.esc(p.id) + '" hidden>' +
-        '<span class="cg-ens-l1"><button type="button" class="cg-ens-nom" aria-label="' + CG.esc(CG.nom(p) + ', ' + CG.vieTexte(p) + ', génération ' + CG.romain(n.gen)) + '">' +
-        '<span class="cg-ens-prenom">' + CG.esc(CG.prenom(p)) + '</span>' +
-        (n.conj.length ? '<span class="cg-ens-cj">= ' + CG.esc(n.conj.map(CG.prenom).join(', ')) + '</span>' : '') +
-        '<span class="cg-ens-dates">' + datesNoeud(p) + '</span></button>' +
-        (cache ? '<button type="button" class="cg-ens-plus" data-plus="' + CG.esc(p.id) + '" aria-label="' + CG.esc('Afficher les ' + nbEnfants(n.kids.length) + ' de ' + CG.prenom(p)) + '">+' + n.kids.length + '</button>' : '');
-      /* les frères et sœurs sans descendance, resserrés sur la même ligne : un ou deux par leur prénom, au-delà leur nombre */
-      if (n.note) {
-        var f = n.note.feuilles;
-        h += '<button type="button" class="cg-ens-note" data-groupe="' + CG.esc(n.note.parent.p.id) + '" aria-label="' + CG.esc('Afficher ' + (f.length > 1 ? 'les ' + f.length + ' frères et sœurs' : 'le frère ou la sœur') + ' de ' + CG.prenom(p) + ' : ' + f.map(function (k) { return CG.prenom(k.p); }).join(', ')) + '">' +
-          (f.length <= 2 ? '+ ' + CG.esc(f.map(function (k) { return CG.prenom(k.p); }).join(', ')) : '+' + f.length + ' frères et sœurs') + '</button>';
-      }
-      return h + '</span></div>';
-    }
-
-    var boutons = {}, ordre = [], points;
-    function construire() {
-      disposer();
-      monde.selectAll('*').remove();
-      /* liens : la forme dit le statut */
-      var liensG = monde.append('g').attr('class', 'cg-ens-liens');
-      var R = CG.jetonNum('--s2');
-      function coude(x1, y1, x2, y2, ym) {
-        if (Math.abs(x1 - x2) < 1) return 'M' + x1 + ' ' + y1 + 'V' + y2;
-        var sx = x2 > x1 ? 1 : -1;
-        if (ym == null) return 'M' + x1 + ' ' + y1 + 'V' + (y2 - R) + 'Q' + x1 + ' ' + y2 + ' ' + (x1 + sx * R) + ' ' + y2 + 'H' + x2;
-        return 'M' + x1 + ' ' + y1 + 'V' + (ym - R) + 'Q' + x1 + ' ' + ym + ' ' + (x1 + sx * R) + ' ' + ym + 'H' + (x2 - sx * R) + 'Q' + x2 + ' ' + ym + ' ' + x2 + ' ' + (ym + R) + 'V' + y2;
-      }
-      liste.forEach(function (n) {
-        if (!n.haut || !n.haut.vu) return;
-        var a = n.haut;
-        var d = n.pile ? coude(a.X, a.Y, n.X, n.Y) : coude(a.X, a.Y, n.X, n.Y, n.Y - ROW / 2);
-        var st = statutLien(n.p);
-        n.lien = liensG.append('path').attr('class', 'cg-ens-lien').attr('data-statut', st).attr('d', d);
-        if (st === 'legende') liensG.append('path').attr('class', 'cg-ens-lien-creux').attr('d', d);
-      });
-      points = monde.append('g').attr('class', 'cg-ens-points').selectAll('circle').data(liste).enter().append('circle')
-        .attr('class', function (n) { return 'cg-ens-point' + (n.p.placeholder ? ' est-vide' : ''); })
-        .attr('data-id', function (n) { return n.p.id; })
-        .attr('cx', function (n) { return n.X; }).attr('cy', function (n) { return n.Y; });
-      points.on('click', function (e, n) { choisir(n.p.id); });
-
-      /* noms : deux mesures, complet (prénom, conjoint, dates) et court (prénom seul) */
-      /* place libre à droite de chaque personne : jusqu'à la prochaine personne de sa rangée */
-      liste.forEach(function (n) {
-        n.libre = Infinity;
-        liste.forEach(function (m) { if (m !== n && m.X > n.X && Math.abs(m.Y - n.Y) < PAS * 0.9) n.libre = Math.min(n.libre, m.X - n.X); });
-      });
-      nomsEl.innerHTML = liste.map(etiquette).join('');
-      boutons = {};
-      CG.$$('.cg-ens-n', nomsEl).forEach(function (b) { boutons[b.getAttribute('data-ens')] = b; });
-      nomsEl.classList.add('est-mesure');
-      liste.forEach(function (n) { boutons[n.p.id].hidden = false; });
-      liste.forEach(function (n) { var b = boutons[n.p.id]; n.wl = b.offsetWidth; n.h = b.offsetHeight; });
-      liste.forEach(function (n) { boutons[n.p.id].classList.add('est-court'); });
-      liste.forEach(function (n) { n.wc = boutons[n.p.id].offsetWidth; });
-      liste.forEach(function (n) { boutons[n.p.id].classList.add('est-mini'); });
-      liste.forEach(function (n) { var b = boutons[n.p.id]; n.wp = b.offsetWidth; b.classList.remove('est-court', 'est-mini'); b.hidden = true; n.mode = null; });
-      nomsEl.classList.remove('est-mesure');
-      /* ordre de pose : la personne choisie et ses ancêtres, puis toute personne qui a une suite (de la plus ancienne génération
-         à la plus récente), puis celles qui ont des enfants repliés, puis les autres */
-      function rang(n) { return visibles(n).length ? 0 : (n.kids.length ? 1 : 2); }
-      ordre = liste.slice().sort(function (a, b) { return rang(a) - rang(b) || a.gen - b.gen || a.X - b.X || a.Y - b.Y; });
-      choisirClasses();
-      toutBtn.textContent = ENS.tout ? 'Replier' : 'Tout déplier';
-      zoom.scaleExtent([Math.min(cadre().k * 0.7, 0.4), 3]);
-    }
-
-    var t = d3.zoomIdentity, prevu = false;
-    function prioritaires() { var n = ENS.choisi && F.noeuds[ENS.choisi]; return n && n.vu ? cheminVers(n).reverse() : []; }
-    function poser() {
-      prevu = false;
-      var W = zone.clientWidth, H = zone.clientHeight, k = t.k;
-      svgEl.style.setProperty('--k', k);
-      if (points) points.attr('r', Math.min(POINT, PAS * k / 4) / k);
-      var places = [], vus = {}, tol = CG.jetonNum('--bw-focus');
-      var bas = H;
-      function essayer(n) {
-        if (vus[n.p.id]) return;
-        vus[n.p.id] = 1;
-        var b = boutons[n.p.id];
-        /* place jusqu'à la colonne suivante : un nom ne déborde jamais sur la colonne d'à côté */
-        var x = t.x + k * n.X + POINT + ECART / 2;
-        var lmax = Math.min(n.libre * k - POINT - ECART * 2, ETIQ, W - x - ECART);
-        /* un ancêtre qui a une suite est toujours nommé : au moins son prénom */
-        if (visibles(n).length) lmax = Math.max(lmax, n.wp);
-        /* trois longueurs : complet (conjoint, dates), court (prénom et mentions), prénom seul */
-        var mode = n.wl <= lmax ? 'long' : (n.wc <= lmax ? 'court' : 'mini');
-        if (mode !== n.mode) { n.mode = mode; b.classList.toggle('est-court', mode !== 'long'); b.classList.toggle('est-mini', mode === 'mini'); }
-        var w = Math.min(mode === 'long' ? n.wl : (mode === 'court' ? n.wc : n.wp), lmax);
-        b.style.maxWidth = Math.max(lmax, 0) + 'px';
-        var y = t.y + k * n.Y - CG.jetonNum('--cg-ens-cible') / 2;
-        var ok = lmax > 0 && x < W && x + w > GOUT && y < bas && y + n.h > 0;
-        if (ok) for (var i = 0; i < places.length; i++) {
-          var o = places[i];
-          if (x < o.x + o.w && x + w > o.x && y + tol < o.y + o.h && y + n.h > o.y + tol) { ok = false; break; }
-        }
-        if (!ok) { if (!b.hidden) b.hidden = true; return; }
-        places.push({ x: x, y: y, w: w, h: n.h });
-        b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-        if (b.hidden) b.hidden = false;
-      }
-      prioritaires().forEach(essayer);
-      ordre.forEach(essayer);
-      /* repères de génération, dans la marge de gauche, exactement sur leur rangée */
-      gensEl.textContent = '';
-      var fin = -Infinity, sDer = null;
-      var gens = [];
-      liste.forEach(function (n) { if (gens.indexOf(n.gen) < 0 && !n.pile) gens.push(n.gen); });
-      liste.forEach(function (n) { if (n.pile && gens.indexOf(n.gen) < 0) gens.push(n.gen); });
-      gens.sort(function (a, b) { return a - b; });
-      gens.forEach(function (g) {
-        var y = t.y + k * rangY(g);
-        if (y < 0 || y > H) return;
-        var s = libelleGen(g).replace(' siècle', '');
-        var el = document.createElement('span');
-        el.className = 'cg-ens-gen';
-        el.innerHTML = '<span class="ui-label">' + CG.romain(g) + '</span>' + (s !== sDer ? '<span class="cg-ens-siecle">' + CG.esc(s) + '</span>' : '');
-        if (s !== sDer) el.setAttribute('title', libelleGen(g));
-        gensEl.appendChild(el);
-        var hh = el.offsetHeight, top = y - CG.jetonNum('--cg-ens-cible') / 2;
-        if (top < fin) { el.remove(); return; }
-        el.style.transform = 'translateY(' + Math.round(top) + 'px)';
-        fin = top + hh;
-        sDer = s;
-      });
-    }
-    function demander() { if (!prevu) { prevu = true; requestAnimationFrame(poser); } }
-
-    var dur = CG.reduit() ? 0 : CG.jetonMs('--cg-d-panneau');
-    /* le geste se prend sur toute la zone, noms compris ; pas depuis les panneaux */
-    var cible = d3.select(zone);
-    var zoom = d3.zoom().clickDistance(6)
-      .filter(function (e) { return e.type !== 'wheel' && !e.button && !e.target.closest('.cg-ens-fiche, .cg-ens-legende'); })
-      .on('zoom', function (e) { t = e.transform; ENS.t = t; monde.attr('transform', t); demander(); });
-    cible.call(zoom).on('dblclick.zoom', null);
-    /* molette et pavé tactile : on parcourt ; pincer (ou Ctrl + molette) zoome, en douceur, sous le pointeur */
-    zone.addEventListener('wheel', function (e) {
-      if (e.target.closest('.cg-ens-fiche, .cg-ens-legende')) return;
-      e.preventDefault();
-      if (e.ctrlKey || e.metaKey) {
-        var r = zone.getBoundingClientRect();
-        cible.call(zoom.scaleBy, Math.pow(2, -e.deltaY * (e.deltaMode ? 0.05 : 0.002) * (e.ctrlKey && Math.abs(e.deltaY) < 50 ? 5 : 1)), [e.clientX - r.left, e.clientY - r.top]);
-      } else cible.call(zoom.translateBy, -e.deltaX / t.k, -e.deltaY / t.k);
-    }, { passive: false });
-
-    /* « Tout voir » : cadrage serré sur ce qui est dessiné, à droite de la marge des générations */
-    function cadre() {
-      var W = zone.clientWidth, H = zone.clientHeight;
-      var maxX = d3.max(liste, function (n) { return n.X; }) + SLOT, minY = -ROW / 2;
-      var maxY = d3.max(liste, function (n) { return n.Y; }) + PAS;
-      var k = Math.min((W - GOUT - MARGE * 2) / maxX, (H - MARGE * 2) / (maxY - minY), CG.jetonNum('--cg-ens-zoom-max'));
-      /* jamais sous un zoom où les noms se lisent : si tout ne tient pas, on part d'en haut à gauche, de l'ancêtre */
-      k = Math.max(k, CG.jetonNum('--cg-ens-zoom-lisible'));
-      return { k: k, x: GOUT + MARGE + Math.max(0, (W - GOUT - MARGE * 2 - k * maxX) / 2), y: MARGE - k * minY + Math.max(0, (H - MARGE * 2 - k * (maxY - minY)) / 2) };
-    }
-    function toutVoir(anime) {
-      var c = cadre(), tr = d3.zoomIdentity.translate(c.x, c.y).scale(c.k);
-      (anime ? cible.transition().duration(dur).ease(d3.easeCubicOut) : cible).call(zoom.transform, tr);
-    }
-    function viser(n) {
-      var W = zone.clientWidth, H = zone.clientHeight, k = Math.max(t.k, 1);
-      var tr = d3.zoomIdentity.translate(GOUT + (W - GOUT) * 0.3 - k * n.X, H * 0.4 - k * n.Y).scale(k);
-      cible.transition().duration(dur).ease(d3.easeCubicOut).call(zoom.transform, tr);
-    }
-    /* déplier ou replier sans perdre sa place : la personne touchée reste sous le doigt */
-    function rebatir(ancre, fn) {
-      var a = F.noeuds[ancre], ax = a && a.vu ? a.X : null, ay = a && a.vu ? a.Y : null;
-      fn();
-      construire();
-      if (ax != null && a.vu) cible.call(zoom.translateBy, ax - a.X, ay - a.Y); else demander();
-    }
-
-    function noeudDe(id) {
-      return F.noeuds[id] || (CG.personne(id) && CG.conjoints(CG.personne(id)).map(function (c) { return F.noeuds[c.id]; }).filter(Boolean)[0]);
-    }
-    /* rendre visible : ouvrir les ancêtres repliés et la fratrie resserrée qui la contient */
-    function reveler(n) {
-      cheminVers(n).forEach(function (m) {
-        if (m === n) return;
-        if (!ouvert(m)) ENS.ouverts[m.p.id] = true;
-      });
-      if (n.haut) {
-        var a = n.haut, lignes = visibles(a).filter(function (k) { return visibles(k).length; });
-        if (lignes.length && lignes.indexOf(n) < 0) ENS.groupes[a.p.id] = true;
-      }
-    }
-    function choisirClasses() {
-      var n = ENS.choisi && F.noeuds[ENS.choisi];
-      var chemin = n && n.vu ? cheminVers(n) : [];
-      liste.forEach(function (m) {
-        var dans = chemin.indexOf(m) >= 0;
-        if (m.lien) m.lien.classed('est-chemin', dans);
-        boutons[m.p.id].classList.toggle('est-choisi', m === n);
-        boutons[m.p.id].classList.toggle('est-chemin', dans && m !== n);
-      });
-    }
-    function choisir(id, opts) {
-      opts = opts || {};
-      var n = noeudDe(id);
-      if (!n) return;
-      if (!n.vu) { rebatir(null, function () { reveler(n); }); }
-      var p = CG.personne(id) || n.p;
-      ENS.choisi = n.p.id;
-      choisirClasses();
-      var cj = CG.conjoints(p), ks = CG.enfants(p.id);
-      var nn = F.noeuds[p.id];
-      var bascule = nn && nn.kids.length ? '<button type="button" class="ui-btn ui-btn--2" data-fiche-plier="' + CG.esc(p.id) + '">' +
-        (visibles(nn).length ? 'Masquer ses enfants' : 'Afficher ses ' + nbEnfants(nn.kids.length)) + '</button>' : '';
-      fiche.innerHTML = '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-fiche-fermer" aria-label="Fermer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' +
-        '<p class="ui-label">Génération ' + CG.romain(p.generation || n.gen) + '</p>' +
-        '<h2 class="cg-fiche-nom">' + CG.esc(CG.nom(p)) + '</h2>' +
-        '<p class="cg-fiche-vie">' + CG.vie(p) + ' ' + CG.marque(p.statut, p.sources) + '</p>' +
-        (cj.length ? '<p class="cg-fiche-fonction">= ' + cj.map(function (c) { return CG.esc(CG.nom(c)); }).join(', ') + '</p>' : '') +
-        (ks.length ? '<p class="cg-fiche-fonction">' + nbEnfants(ks.length) + '</p>' : '') +
-        '<div class="ui-actions"><a class="ui-btn" href="#/arbre/' + CG.esc(p.id) + '">Voir sa famille</a>' +
-        '<a class="ui-btn ui-btn--2" href="#/personne/' + CG.esc(p.id) + '">Ouvrir la fiche</a>' + bascule + '</div>';
-      fiche.hidden = false;
-      demander();
-      if (opts.viser) viser(n);
-      if (opts.focus) { var a = fiche.querySelector('.ui-btn'); if (a) a.focus({ preventScroll: true }); }
-    }
-    function fermerFiche() { fiche.hidden = true; ENS.choisi = null; choisirClasses(); demander(); }
-
-    fiche.addEventListener('click', function (e) {
-      if (e.target.closest('.cg-fiche-fermer')) { fermerFiche(); return; }
-      var b = e.target.closest('[data-fiche-plier]');
-      if (b) {
-        var id = b.getAttribute('data-fiche-plier'), n = F.noeuds[id];
-        rebatir(id, function () { ENS.ouverts[id] = !visibles(n).length; });
-        choisir(id);
-      }
-    });
-    nomsEl.addEventListener('click', function (e) {
-      var plus = e.target.closest('[data-plus]');
-      if (plus) { var id = plus.getAttribute('data-plus'); rebatir(id, function () { ENS.ouverts[id] = true; }); return; }
-      var g = e.target.closest('[data-groupe]');
-      if (g) { var c = g.closest('[data-ens]').getAttribute('data-ens'); rebatir(c, function () { ENS.groupes[g.getAttribute('data-groupe')] = true; }); return; }
-      var b = e.target.closest('.cg-ens-nom');
-      if (b) choisir(b.closest('[data-ens]').getAttribute('data-ens'));
-    });
-    function echap(e) { if (e.key === 'Escape' && !fiche.hidden && !document.querySelector('#bulle:not([hidden])')) fermerFiche(); }
-    document.addEventListener('keydown', echap);
-    etat.nettoyer.push(function () { document.removeEventListener('keydown', echap); });
-
-    root.querySelector('[data-z="plus"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1.4); });
-    root.querySelector('[data-z="moins"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1 / 1.4); });
-    root.querySelector('[data-z="tout"]').addEventListener('click', function () { toutVoir(true); });
-    toutBtn.addEventListener('click', function () {
-      ENS.tout = !ENS.tout; ENS.ouverts = {}; ENS.groupes = {};
-      construire(); toutVoir(true);
-    });
-    brancherRecherche(root, etat.nettoyer, function (id) { choisir(id, { viser: true, focus: true }); });
-
-    function surTaille() { demander(); }
-    window.addEventListener('resize', surTaille);
-    etat.nettoyer.push(function () { window.removeEventListener('resize', surTaille); });
-    etat.svgEl = svgEl;
-
-    construire();
-    if (ENS.t) cible.call(zoom.transform, ENS.t); else toutVoir(false);
-    if (ENS.choisi && F.noeuds[ENS.choisi] && F.noeuds[ENS.choisi].vu) choisir(ENS.choisi); else ENS.choisi = null;
-    poser();
-  }
-
-  /* ================= vue d'ensemble, téléphone : toute la famille en arborescence verticale ================= */
-  function vuePlan(root) {
+  /* ================= vue d'ensemble : la page se remplit, la hauteur s'allonge, jamais la largeur =================
+     À gauche (au-dessus sous 1024 px) : la lignée, de l'ancêtre le plus ancien jusqu'à la personne où la famille se divise
+     en plusieurs branches. À droite : une carte par enfant de cette personne, ses descendants en liste à filets dedans ;
+     les cartes se rangent en colonnes qui s'équilibrent en hauteur. La dernière génération est repliée en « +N ». */
+  function vueEnsemble(root) {
     var F = foret();
     document.body.classList.remove('vue-pleine');
-    root.innerHTML = '<div class="ui-page cg-arbre cg-arbre--plan">' +
+    var gmax = -Infinity;
+    Object.keys(F.noeuds).forEach(function (id) { gmax = Math.max(gmax, F.noeuds[id].gen); });
+    function ouvert(n) { if (ENS.ouverts[n.p.id] != null) return ENS.ouverts[n.p.id]; if (ENS.tout) return true; return n.gen <= gmax - 2; }
+    function groupeOuvert(id) { return ENS.groupes[id] != null ? ENS.groupes[id] : ENS.tout; }
+
+    /* la lignée : on descend tant qu'un seul enfant a une suite ; le pivot est la personne où la famille se divise */
+    var racine = F.racines[0], lignee = [];
+    for (var n = racine; n;) {
+      lignee.push(n);
+      var suites = n.kids.filter(function (k) { return k.kids.length; });
+      n = suites.length === 1 ? suites[0] : null;
+    }
+    var pivot = lignee[lignee.length - 1];
+    var autres = F.racines.slice(1);
+
+    function cj(n) { return n.conj.length ? '<span class="cg-ens-cj">= ' + CG.esc(n.conj.map(CG.nom).join(', ')) + '</span>' : ''; }
+    function nom(n, cls) {
+      return '<a class="cg-ens-nom' + (cls ? ' ' + cls : '') + (n.p.placeholder ? ' cg-ens-nom--vide' : '') + '" href="#/arbre/' + CG.esc(n.p.id) + '" data-id="' + CG.esc(n.p.id) + '">' +
+        '<span class="cg-ens-prenom">' + CG.esc(CG.prenom(n.p)) + '</span>' + cj(n) +
+        '<span class="cg-ens-dates">' + datesNoeud(n.p) + '</span></a>';
+    }
+    function plus(n) {
+      if (!n.kids.length) return '';
+      var o = ouvert(n);
+      return '<button type="button" class="cg-ens-plus" data-plier="' + CG.esc(n.p.id) + '" aria-expanded="' + o + '" aria-label="' +
+        CG.esc((o ? 'Replier' : 'Afficher') + ' les ' + nbEnfants(n.kids.length) + ' de ' + CG.prenom(n.p)) + '">' +
+        (o ? '−' : '+' + n.kids.length) + '</button>';
+    }
+    /* une liste à filets : chaque enfant pend au trait de ses parents, le trait a la forme du statut du lien */
+    function liste(ns) {
+      return '<ul class="cg-branche cg-ens-liste" role="list">' + ns.map(function (k, i) {
+        var s = ns[i + 1] ? ' data-suite="' + statutLien(ns[i + 1].p) + '"' : '';
+        return '<li data-statut="' + statutLien(k.p) + '"' + s + '>' + rangee(k) + '</li>';
+      }).join('') + '</ul>';
+    }
+    function rangee(k) {
+      return '<div class="cg-ens-rang' + (ENS.trouve === k.p.id ? ' est-trouve' : '') + '">' + nom(k) + plus(k) + '</div>' +
+        (k.kids.length && ouvert(k) ? liste(k.kids) : '');
+    }
+
+    /* la lignée, génération par génération ; les frères et sœurs sans suite resserrés en « +N », qu'on déplie */
+    var sDer = null;
+    var htmlLignee = '<ol class="cg-ens-lignee" role="list">' + lignee.map(function (m, i) {
+      var s = libelleGen(m.gen).replace(' siècle', '');
+      var gen = '<span class="cg-ens-gen"><span class="ui-label">' + CG.romain(m.gen) + '</span>' + (s !== sDer ? '<span class="cg-ens-siecle">' + CG.esc(s) + '</span>' : '') + '</span>';
+      sDer = s;
+      var freres = i ? lignee[i - 1].kids.filter(function (k) { return k !== m; }) : [];
+      var parentId = i ? lignee[i - 1].p.id : null;
+      var note = '';
+      if (freres.length) {
+        var o = groupeOuvert(parentId);
+        note = '<button type="button" class="cg-ens-note" data-groupe="' + CG.esc(parentId) + '" aria-expanded="' + o + '">' +
+          (o ? 'Replier ' + (freres.length > 1 ? 'les frères et sœurs' : 'le frère ou la sœur') :
+            (freres.length <= 2 ? '+ ' + CG.esc(freres.map(function (k) { return CG.prenom(k.p); }).join(', ')) : '+' + freres.length + ' frères et sœurs')) + '</button>' +
+          (o ? liste(freres) : '');
+      }
+      var dernier = m === pivot && m.kids.length;
+      var suite = lignee[i + 1] ? ' data-suite="' + statutLien(lignee[i + 1].p) + '"' : '';
+      return '<li data-statut="' + (i ? statutLien(m.p) : 'fait') + '"' + suite + (dernier ? ' class="est-pivot"' : '') + '>' + gen +
+        '<div class="cg-ens-qui"><div class="cg-ens-rang' + (ENS.trouve === m.p.id ? ' est-trouve' : '') + '">' + nom(m, 'cg-ens-nom--lignee') + '</div>' + note +
+        (dernier ? '<p class="cg-ens-vers">Ses ' + CG.esc(nbEnfants(m.kids.length)) + '</p>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+
+    /* une carte par enfant du pivot ; son trait du haut est le lien vers le pivot, avec la forme de son statut */
+    var cartes = pivot.kids.map(function (k) {
+      return '<article class="cg-ens-carte" data-statut="' + statutLien(k.p) + '">' +
+        '<header class="cg-ens-carte-tete">' +
+        '<div class="cg-ens-rang' + (ENS.trouve === k.p.id ? ' est-trouve' : '') + '">' + nom(k, 'cg-ens-nom--carte') + plus(k) + '</div>' +
+        (k.kids.length ? '<p class="cg-ens-compte">' + nbEnfants(k.kids.length) + '</p>' : '') + '</header>' +
+        (k.kids.length && ouvert(k) ? liste(k.kids) : '') + '</article>';
+    }).join('');
+
+    root.innerHTML = '<div class="ui-page cg-arbre cg-arbre--ens">' +
       '<header class="cg-arbre-tete">' +
       '<div class="cg-arbre-titre"><h1 class="cg-titre-vue">L’arbre</h1>' +
-      '<p class="ui-meta">' + resumeFamille(F) + ' Touchez un nom pour voir la personne.</p></div>' +
-      rechercheHTML() +
-      '<button type="button" class="ui-btn ui-btn--2 cg-plan-tout" data-plan-tout></button>' +
-      '</header>' +
-      '<nav class="cg-plan-zone" aria-label="Toute la famille, génération par génération"></nav>' +
-      '<div class="cg-arbre-legende"><p class="ui-label">Lire les traits</p>' + CG.legende() + '</div>' +
+      '<p class="ui-meta">' + resumeFamille(F) + ' Touchez un nom pour voir sa famille.</p></div>' +
+      '<div class="ui-actions cg-ens-outils">' + rechercheHTML() +
+      '<button type="button" class="ui-btn ui-btn--2" data-ens-tout aria-pressed="' + !!ENS.tout + '">' + (ENS.tout ? 'Replier' : 'Tout déplier') + '</button>' +
+      '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Lire les traits</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
+      '</div></header>' +
+      '<div class="cg-ens-corps">' +
+      '<section class="cg-ens-zone-lignee" aria-label="La lignée"><h2 class="ui-label cg-ens-titre">La lignée</h2>' + htmlLignee + '</section>' +
+      (pivot.kids.length ? '<section class="cg-ens-zone-branches" aria-label="' + CG.esc('Les enfants de ' + CG.prenom(pivot.p)) + '">' +
+        '<h2 class="ui-label cg-ens-titre">Les enfants de ' + CG.esc(CG.prenom(pivot.p)) + ' · génération ' + CG.romain(pivot.gen + 1) + '</h2>' +
+        '<div class="cg-ens-cartes">' + cartes + '</div></section>' : '') +
+      '</div>' +
+      (autres.length ? '<section class="cg-ens-autres" aria-label="Pas encore rattachés à l’arbre"><h2 class="ui-label cg-ens-titre">Pas encore rattachés à l’arbre</h2>' +
+        '<div class="cg-ens-autres-liste">' + autres.map(function (r) { return '<div class="cg-ens-rang">' + nom(r) + plus(r) + '</div>' + (r.kids.length && ouvert(r) ? liste(r.kids) : ''); }).join('') + '</div></section>' : '') +
       '</div>';
+
     var arbre = root.querySelector('.cg-arbre');
     arbre.setAttribute('data-vue', 'ensemble');
     arbre.setAttribute('data-personnes', String(D.persons.length));
-    var zoneEl = root.querySelector('.cg-plan-zone');
-    var toutBtn = root.querySelector('[data-plan-tout]');
 
-    function ouvert(n) {
-      if (PLAN.ouverts[n.p.id] != null) return PLAN.ouverts[n.p.id];
-      if (PLAN.tout != null) return PLAN.tout;
-      return n.gen <= PLAN_OUVERT_JUSQUA;
+    function redessiner(ancre) {
+      var el = ancre && root.querySelector('[data-plier="' + CSS.escape(ancre) + '"], [data-groupe="' + CSS.escape(ancre) + '"]');
+      var y = el ? el.getBoundingClientRect().top : null;
+      vueEnsemble(root);
+      var neuf = ancre && root.querySelector('[data-plier="' + CSS.escape(ancre) + '"], [data-groupe="' + CSS.escape(ancre) + '"]');
+      if (neuf && y != null) { window.scrollBy(0, neuf.getBoundingClientRect().top - y); neuf.focus({ preventScroll: true }); }
     }
-    function ligne(n) {
-      var ks = n.kids, ouv = ks.length && ouvert(n);
-      var h = '<div class="cg-plan-rang' + (PLAN.trouve === n.p.id ? ' est-trouve' : '') + (n.p.placeholder ? ' cg-plan-rang--vide' : '') + '"' +
-        (ouv ? ' data-vers="' + statutLien(ks[0].p) + '"' : '') + '>';
-      h += ks.length ? '<button type="button" class="cg-plan-plier" data-plier="' + CG.esc(n.p.id) + '" aria-expanded="' + (ouv ? 'true' : 'false') + '" aria-label="' +
-        CG.esc((ouv ? 'Replier' : 'Déplier') + ' les ' + nbEnfants(ks.length) + ' de ' + CG.prenom(n.p)) + '"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 6l4 4-4 4"/></svg></button>' :
-        '<span class="cg-plan-feuille" aria-hidden="true"></span>';
-      h += '<a class="cg-plan-n" href="#/arbre/' + CG.esc(n.p.id) + '" data-plan="' + CG.esc(n.p.id) + '">' +
-        '<span class="cg-plan-l1"><span class="cg-plan-prenom">' + CG.esc(CG.prenom(n.p)) + '</span><span class="cg-plan-gen">' + CG.romain(n.gen) + '</span></span>' +
-        '<span class="cg-plan-l2"><span class="cg-plan-dates">' + datesNoeud(n.p) + '</span>' + (ks.length && !ouv ? '<span class="cg-plan-nb">' + nbEnfants(ks.length) + '</span>' : '') + '</span>' +
-        (n.conj.length ? '<span class="cg-plan-cj">= ' + CG.esc(n.conj.map(CG.nom).join(', ')) + '</span>' : '') +
-        '</a></div>';
-      if (ouv) h += liste(ks, ks.length === 1);
-      return h;
-    }
-    /* un enfant unique continue la ligne sans retrait : la lignée ne s'enfonce pas pour rien */
-    function liste(ns, suite) {
-      return '<ul class="cg-branche cg-plan' + (suite ? ' cg-plan--suite' : '') + '" role="list">' + ns.map(function (n, i) {
-        var s = ns[i + 1] ? ' data-suite="' + statutLien(ns[i + 1].p) + '"' : '';
-        return '<li data-statut="' + (n.haut ? statutLien(n.p) : 'fait') + '"' + s + (n.haut ? '' : ' class="est-racine"') + '>' + ligne(n) + '</li>';
-      }).join('') + '</ul>';
-    }
-    function dessiner() {
-      zoneEl.innerHTML = liste(F.racines, false);
-      var tous = Object.keys(F.noeuds).every(function (id) { var n = F.noeuds[id]; return !n.kids.length || ouvert(n); });
-      toutBtn.textContent = tous ? 'Replier' : 'Tout déplier';
-      toutBtn.setAttribute('data-plan-tout', tous ? 'replier' : 'deplier');
-    }
-    dessiner();
-
-    zoneEl.addEventListener('click', function (e) {
+    root.querySelector('.cg-arbre').addEventListener('click', function (e) {
       var b = e.target.closest('[data-plier]');
-      if (b) {
-        var id = b.getAttribute('data-plier'), n = F.noeuds[id];
-        PLAN.ouverts[id] = !ouvert(n);
-        var y = b.getBoundingClientRect().top;
-        dessiner();
-        var nb = zoneEl.querySelector('[data-plier="' + CSS.escape(id) + '"]');
-        if (nb) {
-          window.scrollBy(0, nb.getBoundingClientRect().top - y);
-          nb.focus({ preventScroll: true });
-          var sous = nb.closest('li').querySelector(':scope > .cg-plan');
-          if (sous && !CG.reduit()) sous.classList.add('est-deplie');
-        }
-        return;
-      }
-      var a = e.target.closest('[data-plan]');
-      if (a) PLAN.dernier = a.getAttribute('data-plan');
+      if (b) { var id = b.getAttribute('data-plier'); ENS.ouverts[id] = !ouvert(F.noeuds[id]); redessiner(id); return; }
+      var g = e.target.closest('[data-groupe]');
+      if (g) { var p = g.getAttribute('data-groupe'); ENS.groupes[p] = !groupeOuvert(p); redessiner(p); return; }
+      var a = e.target.closest('a[data-id]');
+      if (a) ENS.dernier = a.getAttribute('data-id');
     });
-    toutBtn.addEventListener('click', function () {
-      PLAN.tout = toutBtn.getAttribute('data-plan-tout') === 'deplier';
-      PLAN.ouverts = {};
-      dessiner();
+    root.querySelector('[data-ens-tout]').addEventListener('click', function () {
+      ENS.tout = !ENS.tout; ENS.ouverts = {}; ENS.groupes = {};
+      var y = window.scrollY;
+      vueEnsemble(root);
+      window.scrollTo(0, y);
+      var b = root.querySelector('[data-ens-tout]'); if (b) b.focus({ preventScroll: true });
     });
-    function montrer(id, rang) {
-      var a = zoneEl.querySelector('[data-plan="' + CSS.escape(id) + '"]');
+    function montrer(id, focus) {
+      var a = root.querySelector('a[data-id="' + CSS.escape(id) + '"]');
       if (!a) return;
       var haut = CG.jetonNum('--hdr') + CG.jetonNum('--rail-h');
-      window.scrollTo({ top: window.scrollY + a.getBoundingClientRect().top - haut - (rang ? CG.jetonNum('--s8') : window.innerHeight / 3), behavior: 'auto' });
-      if (rang) a.focus({ preventScroll: true });
+      var r = a.getBoundingClientRect();
+      if (r.top < haut || r.bottom > window.innerHeight) window.scrollTo({ top: window.scrollY + r.top - haut - window.innerHeight / 3, behavior: 'auto' });
+      if (focus) a.focus({ preventScroll: true });
     }
+    /* recherche : on ouvre ce qui cache la personne, on la montre, sans quitter la vue d'ensemble */
     brancherRecherche(root, etat.nettoyer, function (id) {
-      var n = F.noeuds[id] || CG.conjoints(CG.personne(id)).map(function (c) { return F.noeuds[c.id]; }).filter(Boolean)[0];
-      if (!n) return;
-      cheminVers(n).forEach(function (m) { if (m !== n) PLAN.ouverts[m.p.id] = true; });
-      PLAN.trouve = n.p.id;
-      dessiner();
-      montrer(n.p.id, true);
+      var m = F.noeuds[id] || CG.conjoints(CG.personne(id)).map(function (c) { return F.noeuds[c.id]; }).filter(Boolean)[0];
+      if (!m) return;
+      cheminVers(m).forEach(function (x, i, ch) {
+        if (x === m) return;
+        if (!ouvert(x)) ENS.ouverts[x.p.id] = true;
+        var j = lignee.indexOf(x);
+        if (j >= 0 && ch[i + 1] && lignee[j + 1] !== ch[i + 1] && x !== pivot) ENS.groupes[x.p.id] = true;
+      });
+      ENS.trouve = m.p.id; ENS.dernier = m.p.id;
+      vueEnsemble(root);
+      montrer(m.p.id, true);
     });
     /* retour d'une fiche : on retrouve la personne qu'on venait de toucher */
-    if (PLAN.dernier) requestAnimationFrame(function () { if (zoneEl.isConnected) montrer(PLAN.dernier, false); });
+    if (ENS.dernier && !etat.vu) { etat.vu = true; requestAnimationFrame(function () { if (root.isConnected) montrer(ENS.dernier, false); }); }
   }
 
   /* ================= détail : une personne au centre ================= */
@@ -832,7 +540,7 @@
       if (id === etat.centre) { location.hash = '#/personne/' + id; return; }
       dessiner(id, { anime: true, montrer: true });
       history.pushState(null, '', '#/arbre/' + id);
-      ENS.choisi = id; PLAN.dernier = id;
+      ENS.dernier = id;
     }
 
     /* toucher : une personne la met au centre, la personne au centre ouvre sa fiche, « N enfants » déplie */
@@ -869,26 +577,21 @@
     brancherRecherche(root, etat.nettoyer, centrer);
 
     dessiner((reprise && reprise.centre && CG.personne(reprise.centre) ? reprise.centre : id));
-    ENS.choisi = etat.centre; PLAN.dernier = etat.centre;
+    ENS.dernier = etat.centre;
   }
 
   /* ---------- la vue ---------- */
-  var tablette = window.matchMedia('(min-width: 960px)');   /* dessin dès la tablette couchée ; debout et au téléphone, l'arborescence */
-
   CG.views.arbre = {
     titre: 'L’arbre',
     render: function (root, args) {
       var reprise = this.reprise;
-      var vue = this;
       etat = { nettoyer: [], reprise: reprise };
       var id = args[0] && CG.personne(args[0]) ? args[0] : (reprise && reprise.mode === 'detail' ? reprise.centre : null);
       if (id) { etat.mode = 'detail'; vueDetail(root, id); return; }
-      etat.mode = tablette.matches ? 'dessin' : 'plan';
-      if (etat.mode === 'dessin') vueDessin(root); else vuePlan(root);
-      /* on passe de la tablette au téléphone (ou l'inverse) : la vue d'ensemble change de forme */
-      function bascule() { vue.destroy(); window.scrollTo(0, 0); vue.render(root, []); }
-      tablette.addEventListener('change', bascule);
-      etat.nettoyer.push(function () { tablette.removeEventListener('change', bascule); });
+      etat.mode = 'ensemble';
+      /* une donnée qui change (le chat écrit) redessine la page : pas de retour à la dernière personne touchée */
+      if (reprise) etat.vu = true;
+      vueEnsemble(root);
     },
     memoire: function () {
       if (!etat) return null;

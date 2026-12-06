@@ -78,26 +78,18 @@
     --cg-rail-y: 26px;         /* hauteur du crochet : la ligne du prénom */
     --cg-rail-y-centre: 36px;  /* la personne au centre : la ligne de sa génération */
 
-    /* arbre, vue d'ensemble dessinée (nombres lus par le script, en px du dessin à zoom 1) */
-    --cg-ens-col: 180;         /* une colonne : une branche et la liste de ses enfants */
-    --cg-ens-rang: 44;         /* d'une génération à la suivante */
-    --cg-ens-ligne: 26;        /* d'un nom au suivant dans une liste d'enfants */
-    --cg-ens-retrait: 14;      /* retrait d'une liste d'enfants sous leur parent */
-    --cg-ens-point: 4;         /* rayon du point d'une personne, à l'écran */
-    --cg-ens-gouttiere: 96px;  /* marge des repères de génération */
-    --cg-ens-etiquette-max: 560px; /* un nom ne s'allonge pas au-delà, même avec toute la place */
-    --cg-ens-zoom-max: 1.25;   /* « Tout voir » ne grossit pas au-delà */
-    --cg-ens-zoom-lisible: .6; /* ni ne réduit en deçà : 16 px y deviennent 10, la limite */
-    --cg-ens-cible: 22px;      /* hauteur d'un nom à la souris ; au doigt, --hit */
-    --cg-ens-trait: 1.5px;
-    --cg-ens-trait-fort: 3px;
-    --cg-ens-tiret: 6px;
-    --cg-ens-vide: 5px;
-    /* arbre, vue d'ensemble au téléphone */
-    --cg-plan-retrait: 14px;   /* retrait d'une génération */
-    --cg-plan-max: 640px;      /* l'arborescence ne s'étale pas : la génération reste près du nom */
-    --cg-plan-rail-x: 4px;
-    --cg-plan-rail-y: 24px;
+    /* arbre, vue d'ensemble : la page se remplit en hauteur */
+    --cg-ens-page-max: 1680px;  /* l'arbre prend plus large que les autres pages : pas de grands vides sur grand écran */
+    --cg-ens-lignee-l: clamp(300px, 26vw, 400px);   /* colonne de la lignée, à gauche dès 1024 px : deux cartes de front restent possibles à 1024 */
+    --cg-ens-carte-l: 270px;    /* largeur mini d'une carte de branche : 3 de front à 1440, 2 à 1024 */
+    --cg-ens-gen-l: 7ch;        /* repère de génération et siècle */
+    --cg-ens-rang-h: 48px;      /* une personne de la lignée */
+    --cg-ens-point: 8px;        /* le point d'une personne */
+    --cg-ens-point-x: 10px;     /* où tombe le point, et le filet, dans la marge d'une personne */
+    --cg-ens-point-y: calc(var(--s3) + var(--t-body) * var(--lh-tight) / 2);   /* hauteur du point : le milieu du prénom */
+    --cg-ens-retrait: 20px;     /* retrait d'une génération dans une liste */
+    --cg-ens-rail-y: 19px;      /* hauteur du crochet : la ligne du prénom */
+    --cg-t-carte: 22px;         /* le nom en tête d'une carte de branche */
 
     /* grammaire de la certitude : un fait se dit par la forme du trait, jamais par une teinte */
     --cg-tiret: 6 4;           /* déduction */
