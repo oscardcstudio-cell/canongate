@@ -179,7 +179,8 @@ export async function exportCanonData(
 			};
 			if (gen.has(p.id)) o.generation = gen.get(p.id);
 			if (p.living) o.vivant = true;
-			if (s.placeholder) o.placeholder = true;
+			// L'emplacement vide cède la place dès que la ligne n'est plus celle de data.js (import privé, chat, formulaire).
+			if (s.placeholder && p.given === s.prenom && p.surname === s.nom) o.placeholder = true;
 			if (hors) o.parentStatut = statutSain(hors.status);
 			if (!cache) {
 				if (s.actif) o.actif = s.actif;
