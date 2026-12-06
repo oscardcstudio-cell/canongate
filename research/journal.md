@@ -180,3 +180,15 @@ Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople
 - [FAIT NÉGATIF, dans ce qui a pu être lu] Ni avocat, ni forgeron, ni nom Canongate porté par une personne, ni France, ni Norvège.
 
 > Solde ScotlandsPeople : 0 crédit. Les trois testaments (1579, 1606, 1607) demandent une relecture par un paléographe.
+
+### Disque d'ordinateur de la famille : recherches déjà faites, courriers d'archives
+
+Nouveau document · Fichiers : data/private/documents/2026-12-06-disque-pere/ (dépôt privé : 79 fichiers, INVENTAIRE.tsv, texte/, FAITS.md)
+
+- [FAIT, courrier d'archives] Archives départementales de l'Aude, réponse 2485/AD11-2024 du 4 décembre 2024 : liasses B 251, B 406, B 407, B 448, B 550, B 555, B 956, B 1017, B 1060 (1685-1761) sur Pierre, Jean et André de Canongettes. Entre autres : procès de Jean de Bezard, seigneur de Brousses, contre Pierre et Jean Canongettes, sieurs de Canecaude (Cour des comptes de Montpellier, 1686-1700) ; guet-apens de 1686 contre Pierre, sur le chemin de sa maison de Labonde à Canecaude, par des soldats du sieur de Salles, seigneur de Cuxac (B 407) ; plainte de Pierre contre Noé Cauture, maître valet de la métairie de Canecaude (B 448, 1711) ; plainte contre André des Canongettes de Villaudran (B 550, 1759). Personnes nouvelles : Marguerite de Canongettes, épouse de Basile Nègre, de Caudebronde ; Dorothée de Canongettes, veuve Sabatié, à Trèbes.
+- [FAIT, courrier d'archives] Archives nationales (ANF), mai-juin 2020 : Jean juge de Cuxac en 1626, d'après un arrêt du parlement de Toulouse dont la cote reste à obtenir.
+- [FAIT, imprimé cité] Arrêt du parlement de Toulouse du 1er juillet 1730, Armengaud contre Canongetes père et fils (*Journal* de M. de Juin, t. 5, arrêt 40, p. 68).
+- [À VÉRIFIER] B 1017 dit Jean « ancien seigneur de Canecaude » dès 1686-1690 et cite l'hérédité répudiée d'un « feu Pierre » : contredit la chronologie de Chaix d'Est-Ange, à lire sur pièces.
+- [PISTE] Capture Geneanet : « Jane Canongetes, femme de Jean Teyssié », marraine à Aragon le 24 août 1640, sans cote.
+
+> Les écrits de la famille sur l'origine écossaise (Canongate, Smith, loge de Kilwinning) sont relevés dans FAITS.md. Le « Mahul » qu'ils citent est la notice de Chaix d'Est-Ange [DÉDUCTION par comparaison des textes]. Les liasses B de l'Aude sont à demander en reproduction.
