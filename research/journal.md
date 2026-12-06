@@ -117,3 +117,15 @@ Nouveau document, Découverte, Piste · Fichiers : maquette/data.js, research/ag
 - Dépôt « lignée des enfants de Gabriel-Melchior » : recherche lancée, dépôt laissé ouvert.
 
 > Correction : le registre du conseil du bourg du Canongate 1561-1588 est bien dans Maitland Miscellany II (vues ~305-380), contrairement à l'entrée du 4 décembre ; à dépouiller en entier. Restent : Grant, *Faculty of Advocates* (1944, sous droits, à consulter en bibliothèque ou à acheter), testaments d'Édimbourg 1601-1700 lettre S, Edinburgh City Archives SL150/SL141, Fabre/Fèvre dans les actes du Cabardès avant 1650. Ne pas confondre avec Adam Smith (Panmure House, Canongate, 1778-1790).
+
+### Les neuf autres enfants de Gabriel-Melchior : première passe
+
+Recherche vide, Découverte, Piste · Fichiers : research/agents/2026-12-06-enfants-gabriel-melchior.md
+
+- [FAIT, relu sur l'image] Henri-Constans, « clerc tonsuré », reçu à la prébende diaconale le 9 décembre 1760 (Inventaire des archives de l'Aude, série G, p. 55) : prêtre, sans descendance.
+- [FAIT, relu sur l'image] « F.-C. Canonguette-de-Cannecaude, garde du corps du 16 décembre 1759, garde de la Manche du 29 septembre 1789 », arrivé à Coblentz le 20 octobre 1791 (Flavigny, *Coblentz*, p. 53) : émigré ; identité avec Jean-François [DÉDUCTION] (initiales différentes).
+- [FAIT, relu sur l'image] Marguerite La Morte, épouse de Jean-François, femme de chambre de Madame Adélaïde, pension de 4 000 livres (Archives parlementaires, 21 avril 1790, p. 402).
+- [FAIT NÉGATIF] Mahul, Chaix, Bachelin, La Roque (1789) ne suivent que la branche d'André : rien sur les enfants de Jean-Pierre-Hyacinthe, Rose, Louis-Jacob, Anne, Jeanne-Rose, Jeanne.
+- [DÉDUCTION] « Tanneguy André de Canongette de Canecaude » (Mémoires, 1934 ; Mémoires de l'Oise) est André (1730-1801) : à vérifier sur l'acte de Beauvais.
+
+> Suite : Geneanet dans le Chrome d'Oscar (non connecté pendant cette passe) ; succession de Gabriel-Melchior (1763, notaires de Carcassonne ou Villardonnel, AD Aude), qui nomme tous les héritiers ; AD Tarn (Dourgne, mariage 1756) ; AD Yvelines (Jean-François) ; SHD Yb.
