@@ -244,6 +244,24 @@ test('l’arbre : de la vue d’ensemble au détail et retour, la recherche, la 
 	await expect(page).toHaveURL(/#\/personne\/gabriel$/);
 });
 
+test('l’arbre complet : le sélecteur y mène, toutes les personnes reliées sont dessinées, la recherche choisit', async ({ page }) => {
+	await page.goto(`${CHAT}/maquette/#/arbre`);
+	await page.getByRole('link', { name: 'Arbre complet' }).click();
+	await expect(page).toHaveURL(/#\/arbre\/complet$/);
+	const vue = page.locator('.cg-complet');
+	await expect(vue).toHaveAttribute('data-vue', 'complet');
+	/* family-chart se charge depuis le CDN (version figée, SRI) puis dessine une case par personne reliée */
+	await expect.poll(() => page.locator('.cg-cc').count(), { timeout: 20000 }).toBeGreaterThan(10);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+	await page.getByRole('combobox', { name: 'Chercher une personne' }).fill('Gabriel-Melchior');
+	await page.getByRole('option').first().click();
+	await expect(page.locator('.cg-cc.est-choisi[data-cc-id="gabriel"]').first()).toBeVisible();
+	const fiche = page.locator('.cg-complet-fiche');
+	await expect(fiche.getByRole('link', { name: 'Voir sa famille' })).toHaveAttribute('href', '#/arbre/gabriel');
+	await page.getByRole('link', { name: 'Vue d’ensemble' }).click();
+	await expect(page.locator('.cg-arbre')).toHaveAttribute('data-vue', 'ensemble');
+});
+
 test('le flux se coupe : le début reste, « Réessayer » relance', async ({ page }) => {
 	await ouvrir(page);
 	await page.route('**/api/chat', (route) =>

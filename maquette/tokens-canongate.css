@@ -91,6 +91,23 @@
     --cg-ens-rail-y: 19px;      /* hauteur du crochet : la ligne du prénom */
     --cg-t-carte: 22px;         /* le nom en tête d'une carte de branche */
 
+    /* arbre complet (dessin family-chart ; nombres lus par le script, en px du dessin à zoom 1) */
+    --cg-cc-l: 136px;          /* largeur d'une case */
+    --cg-cc-h: 96;             /* hauteur d'une case : prénom, nom sur deux lignes, dates */
+    --cg-cc-x: 150;            /* d'une case à la voisine */
+    --cg-cc-y: 168;            /* d'une génération à la suivante */
+    --cg-cc-zoom-depart: .85;  /* à l'ouverture : l'ancêtre en haut, lisible */
+    --cg-cc-gouttiere: 96px;   /* marge des repères de génération */
+    --cg-cc-gouttiere-mob: 48px; /* au téléphone : le numéro seul */
+    --cg-cc-mini-l: 240px;     /* mini-carte */
+    --cg-cc-mini-h: 96px;
+    --cg-cc-mini-l-mob: 132px;
+    --cg-cc-mini-h-mob: 56px;
+    --cg-ens-trait: 1.5px;
+    --cg-ens-trait-fort: 3px;
+    --cg-ens-tiret: 6px;
+    --cg-ens-vide: 5px;
+
     /* grammaire de la certitude : un fait se dit par la forme du trait, jamais par une teinte */
     --cg-tiret: 6 4;           /* déduction */
     --cg-point: 1 4;           /* non vérifié */
