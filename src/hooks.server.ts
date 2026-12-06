@@ -28,7 +28,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return new Response(null, { status: 405, headers: { allow: 'OPTIONS, POST, HEAD, PATCH', 'x-robots-tag': 'noindex' } });
 
 	// La boîte de réception d'Oscar : pas de cookie, un jeton (les handlers le re-vérifient).
-	if (decode.startsWith('/api/inbox')) {
+	if (decode.startsWith('/api/inbox') || decode.startsWith('/api/import')) {
 		if (!bearerValide(event.request.headers.get('authorization'), process.env.CANON_ADMIN_TOKEN)) return nonAutorise();
 		const response = await resolve(event);
 		response.headers.set('x-robots-tag', 'noindex');

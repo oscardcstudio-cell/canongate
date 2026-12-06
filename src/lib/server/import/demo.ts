@@ -54,10 +54,10 @@ export type CanonData = {
 const AUTHOR = 'import-demo';
 const year = (n: number): FuzzyDate => ({ kind: 'exact', from: String(n) });
 
-type Planned = { table: Change['table']; rowId: string; values: Record<string, unknown> };
+export type Planned = { table: Change['table']; rowId: string; values: Record<string, unknown> };
 
 /** Lignes de faits dérivées de data.js, dans l'ordre d'écriture (les clés étrangères d'abord). */
-function derive(data: CanonData): { rows: Planned[]; report: ImportReport } {
+export function derive(data: CanonData): { rows: Planned[]; report: ImportReport } {
 	const report: ImportReport = { persons: 0, places: 0, events: 0, warnings: [] };
 	const rows: Planned[] = [];
 	const add = (table: Change['table'], rowId: string, values: Record<string, unknown>) =>
@@ -188,7 +188,7 @@ const norm = (v: unknown): string =>
 /**
  * Aligne la base sur data.js à chaque démarrage, sans rien écraser de ce que des humains ont écrit.
  * Ligne absente : insérée (sauf si un humain l'a supprimée). Ligne présente et différente : mise à jour
- * seulement si sa dernière écriture au journal est un import ; sinon ignorée. Ne supprime que les lignes de liens
+ * seulement si sa dernière écriture au journal est un import de la démo ; sinon ignorée. Ne supprime que les lignes de liens
  * (filiations, unions, event_persons, residences, fact_sources) devenues absentes de data.js et jamais touchées par un humain.
  * Une seule transaction ; idempotent.
  */
@@ -197,25 +197,41 @@ export async function syncDemo(
 	data: CanonData
 ): Promise<{ ajoutes: number; misAJour: number; ignores: number; supprimes: number }> {
 	const { rows } = derive(data);
-	return db.transaction(async (tx) => {
-		const t = tx as unknown as Db;
+	return db.transaction((tx) =>
+		syncRows(tx as unknown as Db, rows, { author: SYNC_AUTHOR, touchables: DEMO_AUTHORS, supprimer: true })
+	);
+}
+
+/**
+ * Cœur commun de syncDemo et de l'import privé : applique des lignes prévues par applyChange (origine `import`),
+ * dans la transaction `t`. Une ligne dont la dernière écriture n'est pas un import d'un des auteurs `touchables`
+ * (chat, formulaire, annulation, autre import) est ignorée. `supprimer` : retire les lignes de liens devenues absentes.
+ */
+export async function syncRows(
+	t: Db,
+	rows: Planned[],
+	opts: { author: string; touchables: string[]; supprimer: boolean }
+): Promise<{ ajoutes: number; misAJour: number; ignores: number; supprimes: number }> {
+	const { author: SYNC, touchables } = { author: opts.author, touchables: opts.touchables };
+	{
 		const out = { ajoutes: 0, misAJour: 0, ignores: 0, supprimes: 0 };
 
-		const lastLog = new Map<string, { origin: string; undoOf: number | null }>();
+		const lastLog = new Map<string, { origin: string; author: string; undoOf: number | null }>();
 		for (const l of await t
 			.selectDistinctOn([changeLog.tableName, changeLog.rowId], {
 				table: changeLog.tableName,
 				rowId: changeLog.rowId,
 				origin: changeLog.origin,
+				author: changeLog.author,
 				undoOf: changeLog.undoOf
 			})
 			.from(changeLog)
 			.orderBy(changeLog.tableName, changeLog.rowId, desc(changeLog.id)))
 			lastLog.set(`${l.table}|${l.rowId}`, l);
-		/** Dernière écriture faite par l'import lui-même (pas une annulation). */
+		/** Dernière écriture faite par un import autorisé (pas une annulation). */
 		const byImport = (table: string, rowId: string) => {
 			const l = lastLog.get(`${table}|${rowId}`);
-			return !l || (l.origin === 'import' && l.undoOf === null);
+			return !l || (l.origin === 'import' && l.undoOf === null && touchables.includes(l.author));
 		};
 
 		const existing = new Map<string, Record<string, unknown>>();
@@ -232,7 +248,7 @@ export async function syncDemo(
 					out.ignores++;
 					continue;
 				}
-				await applyChange(t, { table: r.table, rowId: r.rowId, op: 'insert', values: r.values }, SYNC_AUTHOR, 'import');
+				await applyChange(t, { table: r.table, rowId: r.rowId, op: 'insert', values: r.values }, SYNC, 'import');
 				out.ajoutes++;
 				continue;
 			}
@@ -244,10 +260,11 @@ export async function syncDemo(
 				out.ignores++;
 				continue;
 			}
-			await applyChange(t, { table: r.table, rowId: r.rowId, op: 'update', values: diff }, SYNC_AUTHOR, 'import');
+			await applyChange(t, { table: r.table, rowId: r.rowId, op: 'update', values: diff }, SYNC, 'import');
 			out.misAJour++;
 		}
 
+		if (!opts.supprimer) return out;
 		// Suppression, tables de liens seulement : ligne absente de data.js dont tout le journal est de la démo
 		// (import par `import-demo` ou `démo`, jamais le chat, un formulaire, une annulation ni un autre import comme GEDCOM).
 		const wanted = new Set(rows.map((r) => `${r.table}|${r.rowId}`));
@@ -273,10 +290,10 @@ export async function syncDemo(
 				const rowId = pk.map((k) => String(row[k])).join('|');
 				const k = `${name}|${rowId}`;
 				if (wanted.has(k) || pure.get(k) !== true) continue;
-				await applyChange(t, { table: name, rowId, op: 'delete' }, SYNC_AUTHOR, 'import');
+				await applyChange(t, { table: name, rowId, op: 'delete' }, SYNC, 'import');
 				out.supprimes++;
 			}
 		}
 		return out;
-	});
+	}
 }
