@@ -519,8 +519,8 @@
   /* le sélecteur des deux vues, en tête de l'arbre */
   function selecteurVues(actif) {
     return '<nav class="cg-vues" aria-label="Deux façons de voir l’arbre">' +
-      '<a class="cg-vues-lien" href="#/arbre"' + (actif === 'ensemble' ? ' aria-current="page"' : '') + '>Vue d’ensemble</a>' +
-      '<a class="cg-vues-lien" href="#/arbre/complet"' + (actif === 'complet' ? ' aria-current="page"' : '') + '>Arbre complet</a>' +
+      '<a class="cg-vues-lien" href="#/arbre/ensemble"' + (actif === 'ensemble' ? ' aria-current="page"' : '') + '>Vue d’ensemble</a>' +
+      '<a class="cg-vues-lien" href="#/arbre"' + (actif === 'complet' ? ' aria-current="page"' : '') + '>Arbre complet</a>' +
       '</nav>';
   }
 
@@ -565,7 +565,7 @@
       etatEl.hidden = true;
       dessiner();
     }, function () {
-      etatEl.innerHTML = 'L’arbre complet n’a pas pu se charger. <a href="#/arbre">Revenir à la vue d’ensemble</a>';
+      etatEl.innerHTML = 'L’arbre complet n’a pas pu se charger. <a href="#/arbre/ensemble">Revenir à la vue d’ensemble</a>';
     });
 
     function dessiner() {
@@ -755,7 +755,7 @@
       var hors = D.persons.length - new Set(cases.map(function (c) { return c.id; })).size;
       if (hors > 0) {
         etatEl.hidden = false;
-        etatEl.innerHTML = hors + (hors > 1 ? ' personnes pas encore reliées' : ' personne pas encore reliée') + ' à ' + CG.esc(CG.prenom(racine.p)) + ' : dans la <a href="#/arbre">vue d’ensemble</a>.';
+        etatEl.innerHTML = hors + (hors > 1 ? ' personnes pas encore reliées' : ' personne pas encore reliée') + ' à ' + CG.esc(CG.prenom(racine.p)) + ' : dans la <a href="#/arbre/ensemble">vue d’ensemble</a>.';
       }
 
       /* ---- déplacement et zoom ---- */
@@ -995,8 +995,9 @@
     render: function (root, args) {
       var reprise = this.reprise;
       etat = { nettoyer: [], reprise: reprise };
-      if (args[0] === 'complet') { etat.mode = 'complet'; vueComplet(root); return; }
-      var id = args[0] && CG.personne(args[0]) ? args[0] : (reprise && reprise.mode === 'detail' ? reprise.centre : null);
+      /* l'arbre complet par défaut (choix d'Oscar) ; la vue d'ensemble a son adresse, #/arbre/ensemble */
+      var id = args[0] && CG.personne(args[0]) ? args[0] : ((!args[0] || args[0] === 'ensemble') && reprise && reprise.mode === 'detail' ? reprise.centre : null);
+      if (!id && args[0] !== 'ensemble') { etat.mode = 'complet'; vueComplet(root); return; }
       if (id) { etat.mode = 'detail'; vueDetail(root, id); return; }
       etat.mode = 'ensemble';
       /* une donnée qui change (le chat écrit) redessine la page : pas de retour à la dernière personne touchée */

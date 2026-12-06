@@ -169,8 +169,8 @@ data: {"type":"fin","conversation":"c1"}
 });
 
 test('l’arbre se redessine quand le chat écrit, sans perdre ce qu’on a déplié', async ({ page }) => {
-	/* sans personne dans l'adresse : la vue d'ensemble de toute la famille */
-	await page.goto(`${CHAT}/maquette/#/arbre`);
+	/* la vue d'ensemble de toute la famille a son adresse ; #/arbre seul ouvre l'arbre complet */
+	await page.goto(`${CHAT}/maquette/#/arbre/ensemble`);
 	const arbre = page.locator('.cg-arbre');
 	await expect(arbre).toHaveAttribute('data-vue', 'ensemble');
 	/* on déplie une branche repliée : c'est ce que le redessin doit garder */
@@ -220,7 +220,7 @@ test('l’arbre, détail d’une personne : le chat écrit, la personne regardé
 });
 
 test('l’arbre : de la vue d’ensemble au détail et retour, la recherche, la fiche', async ({ page }) => {
-	await page.goto(`${CHAT}/maquette/#/arbre`);
+	await page.goto(`${CHAT}/maquette/#/arbre/ensemble`);
 	const arbre = page.locator('.cg-arbre');
 	await expect(arbre).toHaveAttribute('data-vue', 'ensemble');
 	/* aucune largeur ne déborde : la page défile en hauteur */
@@ -245,9 +245,9 @@ test('l’arbre : de la vue d’ensemble au détail et retour, la recherche, la 
 });
 
 test('l’arbre complet : le sélecteur y mène, toutes les personnes reliées sont dessinées, la recherche choisit', async ({ page }) => {
-	await page.goto(`${CHAT}/maquette/#/arbre`);
+	await page.goto(`${CHAT}/maquette/#/arbre/ensemble`);
 	await page.getByRole('link', { name: 'Arbre complet' }).click();
-	await expect(page).toHaveURL(/#\/arbre\/complet$/);
+	await expect(page).toHaveURL(/#\/arbre$/);
 	const vue = page.locator('.cg-complet');
 	await expect(vue).toHaveAttribute('data-vue', 'complet');
 	/* family-chart se charge depuis le CDN (version figée, SRI) puis dessine une case par personne reliée */
