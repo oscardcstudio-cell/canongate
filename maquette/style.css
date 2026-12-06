@@ -408,6 +408,16 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .cg-arbre--ens .cg-arbre-tete { align-items: end; }
 .cg-ens-outils { flex-wrap: wrap; justify-content: flex-end; }
 .cg-ens-outils .cg-chercher { width: var(--cg-chercher-barre-l); max-width: 100%; }
+.cg-arbre-titre > .cg-vues { justify-self: start; }
+/* au bureau : le sélecteur et les commandes sur la même ligne, la phrase de comptage dessous sur toute la largeur */
+@media (min-width: 1200px) {
+  .cg-arbre--ens .cg-arbre-tete { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2) var(--s6); }
+  .cg-arbre--ens .cg-arbre-titre { display: contents; }
+  .cg-arbre--ens .cg-titre-vue { grid-column: 1 / -1; }
+  .cg-arbre--ens .cg-vues { grid-column: 1; grid-row: 2; margin-top: 0; }
+  .cg-arbre--ens .cg-ens-outils { grid-column: 2; grid-row: 2; justify-self: end; flex-wrap: nowrap; }
+  .cg-arbre--ens .cg-arbre-titre > .ui-meta { grid-column: 1 / -1; grid-row: 3; }
+}
 .cg-ens-corps { display: grid; grid-template-columns: minmax(0, var(--cg-ens-lignee-l)) minmax(0, 1fr); gap: var(--s6) var(--s7); align-items: start; }
 .cg-ens-titre { padding-bottom: var(--s3); margin-bottom: var(--s3); border-bottom: var(--bw) solid var(--rule); }
 /* la lignée reste à l'écran pendant qu'on lit les branches, si elle y tient */
