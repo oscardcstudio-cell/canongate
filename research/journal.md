@@ -150,3 +150,13 @@ Recherche vide, Piste · Fichiers : research/agents/2026-12-06-ecosse-archives.m
 - ScotlandsPeople : compte obligatoire même pour l'index ; 1 crédit = 25 p ; testament 10 crédits, entrée de registre d'église 6 crédits. Compte d'Oscar créé et validé le 6 décembre 2026 (il règle les crédits ; aucun achat sans son accord).
 
 > Non trouvables en ligne : testaments d'Édimbourg 1601-1700 (Colt à Zuitt), Grant (*Faculty of Advocates*, 1944, sous droits), rôle des bourgeois d'Édimbourg ; Brunton-Haig sans OCR. Smith → Fabre/Fèvre dans les actes du Cabardès : déduction non testée.
+
+### ScotlandsPeople, index (compte d'Oscar, aucun crédit dépensé)
+
+Recherche vide, Piste · Fichiers : research/agents/2026-12-06-scotlandspeople-index.md
+
+- [FAIT NÉGATIF] « Canongate » comme nom de personne (neuf graphies, toute l'Écosse, baptêmes, mariages, décès jusqu'en 1625, testaments jusqu'en 1700) : 0 résultat. Aucun « alias Canongate », aucune mention de France ou de Norvège dans les testaments.
+- [FAIT, index] Canongate : 66 baptêmes Smyth (1564-1625), 55 mariages Smyth (1600-1625), 14 décès ; testaments CC8 de Smyth « du Canongate » avant 1625 : Thomas, malteur (1579, CC8/8/7), Andro, malteur (1606, CC8/8/41), Salamon (1607, CC8/8/42), Helein, épouse d'un tailleur (1622, CC8/8/51), Edmond, tailleur et bourgeois (1623, CC8/8/52). Aucun avocat ni forgeron. Un mariage Helene Smyth × Antoine Anregino (1611), nom étranger, piste très faible.
+- Coûts : testament 10 crédits, entrée de registre 6 crédits (1 crédit = 25 p) ; sélection proposée à Oscar : au plus 70 crédits (17,50 £). Le ScotlandsPeople Centre à Édimbourg : 15 £ la journée, consultation illimitée.
+
+> Non lus : Smith du Midlothian (18), Smythe d'Édimbourg (23), baptêmes d'Édimbourg et de St Cuthbert hors Canongate. Pas d'index de kirk session : CH2/122 à demander aux NRS.
