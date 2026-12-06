@@ -129,3 +129,13 @@ Recherche vide, Découverte, Piste · Fichiers : research/agents/2026-12-06-enfa
 - [DÉDUCTION] « Tanneguy André de Canongette de Canecaude » (Mémoires, 1934 ; Mémoires de l'Oise) est André (1730-1801) : à vérifier sur l'acte de Beauvais.
 
 > Suite : Geneanet dans le Chrome d'Oscar (non connecté pendant cette passe) ; succession de Gabriel-Melchior (1763, notaires de Carcassonne ou Villardonnel, AD Aude), qui nomme tous les héritiers ; AD Tarn (Dourgne, mariage 1756) ; AD Yvelines (Jean-François) ; SHD Yb.
+
+### Branches cousines sur Geneanet (Chrome d'Oscar, connecté)
+
+Recherche vide, Découverte · Fichiers : research/agents/2026-12-06-collateraux-geneanet.md, maquette/data.js
+
+- [FAIT NÉGATIF, 6 décembre 2026] Aucune descendance en ligne (arbres lionserge, wikifrat, pierfit, vinassa ; recherches CANECAUDE p. 1-2/10, CANONGETTES 1750-1860 p. 1/5, CANOUGETE) pour les neuf autres enfants de Gabriel-Melchior, ni pour ses frères et sœurs, ni pour d'autres enfants de Jean. Restent non lues : CANECAUDE p. 3-10, CANONGETTES 1750-1860 p. 2-5, arbres museetrochu, wailly, bjp, jeadeg60yahoo, cedricderrien.
+- [NON VÉRIFIÉ, index Geneanet] Louis-Jacob épouse le 6 octobre 1756 à Dourgne Marie-Marguerite de Forges, fille d'Aimé de Forges et de Marguerite Galaup. Ajoutée à l'arbre.
+- [NON VÉRIFIÉ, arbre lionserge] Frères et sœurs de Gabriel-Melchior : Marie-Magdeleine (1696-1697), Marie-Catherine (1697), Alexis, Anne. Ajoutés à l'arbre.
+- [DÉDUCTION à vérifier] Insinuations de Versailles, 1775 : « Gabriel Melchior × Françoise de Bellissin » à côté de « Jean François × Marguerite La Morte » (image non lue) : parents cités comme ascendants dans un acte de Jean-François, probablement.
+- Demande de copie aux AD de l'Aude (succession de 1763, vente de 1786, baptêmes de Villardonnel) rédigée : `data/private/demandes/2026-12-06-ad-aude-succession-gabriel-melchior.md`, à envoyer par Oscar à archives@aude.fr.

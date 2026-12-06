@@ -82,6 +82,22 @@ window.CANON_DATA = {
       note: "Dix enfants nés à Villardonnel entre 1726 et 1742. Geneanet (lionserge) : né le 4 janvier 1686 à Cuxac-Cabardès, marié le 1er avril 1723 à Françoise de Bellissen de Milhegrand, fils de Pierre et de Marguerite de Gritti (non vérifié, sans source citée).",
       inconnus: ["Acte de naissance (archives de l'Aude)", "Acte de mariage (1er avril 1723 selon Geneanet)"] },
 
+    { id: "mariemagdeleine", prenom: "Marie-Magdeleine", nom: "de Canongettes de Canecaude", sexe: "F", generation: 5,
+      naissance: { annee: 1696, statut: "non_verifie" }, deces: { annee: 1697, statut: "non_verifie" },
+      parents: ["pierre2", "gritti"], conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"], inconnus: [] },
+
+    { id: "mariecatherine", prenom: "Marie-Catherine", nom: "de Canongettes de Canecaude", sexe: "F", generation: 5,
+      naissance: { annee: 1697, statut: "non_verifie" }, deces: null,
+      parents: ["pierre2", "gritti"], conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"], inconnus: ["Sa vie après 1697"] },
+
+    { id: "alexis", prenom: "Alexis", nom: "de Canongettes de Canecaude", sexe: "M", generation: 5,
+      naissance: null, deces: null,
+      parents: ["pierre2", "gritti"], conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"], inconnus: ["Dates", "Sa vie"] },
+
+    { id: "anne1", prenom: "Anne", nom: "de Canongettes de Canecaude", sexe: "F", generation: 5,
+      naissance: null, deces: null,
+      parents: ["pierre2", "gritti"], conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"], inconnus: ["Dates", "Sa vie"] },
+
     { id: "francoise", prenom: "Françoise", nom: "de Belissens de Milhegrand", sexe: "F", generation: 5,
       naissance: null, deces: null, parents: [], conjoints: ["gabriel"], statut: "fait", sources: ["chaix", "mahul3"],
       note: "Geneanet écrit « de Bellissen de Milhegrand ».",
@@ -134,9 +150,14 @@ window.CANON_DATA = {
     { id: "louisjacob", prenom: "Louis-Jacob", nom: "de Canongettes de Canecaude de Cumiès", sexe: "M", generation: 6,
       naissance: { annee: 1733, statut: "non_verifie" }, deces: null, actif: { annee: 1789 },
       fonction: "Garde du corps du roi, « M. de Cumiès » ; assemblées de la noblesse de Carcassonne en 1789",
-      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["chaix", "mahul3", "laroque", "geneanet_lionserge"],
-      note: "Geneanet (lionserge) le donne né en 1733 ; Mahul ne le place pas à cette date dans la liste des enfants.",
-      inconnus: ["Date exacte de naissance", "Date de décès", "Descendance"] },
+      parents: ["gabriel", "francoise"], conjoints: ["mmforges"], statut: "fait", sources: ["chaix", "mahul3", "laroque", "geneanet_lionserge"],
+      note: "Geneanet (lionserge) le donne né en 1733 ; Mahul ne le place pas à cette date dans la liste des enfants. Marié le 6 octobre 1756 à Dourgne (Tarn), d'après l'index des relevés Geneanet (acte non vu).",
+      inconnus: ["Date exacte de naissance", "Date de décès", "Descendance (aucune trouvée en ligne)"] },
+
+    { id: "mmforges", prenom: "Marie-Marguerite", nom: "de Forges", sexe: "F", generation: 6,
+      naissance: null, deces: null, parents: [], conjoints: ["louisjacob"], statut: "non_verifie", sources: ["geneanet_lionserge"],
+      note: "Fille d'Aimé de Forges et de Marguerite Galaup ; mariée à Louis-Jacob le 6 octobre 1756 à Dourgne (index Geneanet, acte non vu).",
+      inconnus: ["Dates", "Acte de mariage (AD Tarn, Dourgne)"] },
 
     { id: "andre", prenom: "André", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
       naissance: { annee: 1730, date: "1730-08-22", lieu: "villardonnel", statut: "fait" },
