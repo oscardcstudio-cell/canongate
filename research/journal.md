@@ -175,8 +175,8 @@ Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople
 
 Nouveau document · Fichiers : data/private/documents/2026-12-06-scotlandspeople/ (dépôt privé)
 
-- [NON VÉRIFIÉ, lecture partielle de l'image] Salamon Smyth, « indweller in the Canongate », testament enregistré le 8 janvier 1607 (CC8/8/42) ; mort en septembre 1605, malade de la peste (à confirmer sur l'image), testament dicté devant notaire. Noms lus en partie : Johne, George, Edward ou Edmund Smyth (malteur et marchand).
-- [DÉDUCTION] C'est le frère Salamon nommé par Andro en août 1605 : les deux frères morts dans la même épidémie.
+- [NON VÉRIFIÉ, lecture partielle de l'image] Salamon Smyth, « indweller in the Canongate », testament enregistré le 8 janvier 1607 (CC8/8/42) ; testament nuncupatif de septembre 1606, malade « of the infectioun sicknes of the pest » (corrigé : 1606 et non 1605). Une épouse exécutrice et deux bourgeois, Dauid Dunslem et Johne Dennistoun [douteux].
+- [DÉDUCTION] C'est le frère Salamon nommé par Andro en août 1605 (exécuteur pendant la minorité de Johne, fils d'Andro).
 - [FAIT NÉGATIF, dans ce qui a pu être lu] Ni avocat, ni forgeron, ni nom Canongate porté par une personne, ni France, ni Norvège.
 
 > Solde ScotlandsPeople : 0 crédit. Les trois testaments (1579, 1606, 1607) demandent une relecture par un paléographe.
@@ -192,3 +192,13 @@ Nouveau document · Fichiers : data/private/documents/2026-12-06-disque-pere/ (d
 - [PISTE] Capture Geneanet : « Jane Canongetes, femme de Jean Teyssié », marraine à Aragon le 24 août 1640, sans cote.
 
 > Les écrits de la famille sur l'origine écossaise (Canongate, Smith, loge de Kilwinning) sont relevés dans FAITS.md. Le « Mahul » qu'ils citent est la notice de Chaix d'Est-Ange [DÉDUCTION par comparaison des textes]. Les liasses B de l'Aude sont à demander en reproduction.
+
+### Lecture automatique TRIDIS des trois testaments : inutilisable, deux corrections
+
+Correction · Fichiers : data/private/documents/2026-12-06-scotlandspeople/TRANSCRIPTION-TRIDIS.md
+
+- [FAIT NÉGATIF] TRIDIS v2 (Kraken, Zenodo) : moins de 10 % de mots justes sur le scots en secretary hand (modèle latin, vieux français, vieil espagnol). Outil à ne pas reprendre pour ces actes.
+- Correction : dans CC8/8/41, « Mr Johne Johnestoun » et « pest » relèvent du testament précédent, pas d'Andro ; Salamon teste en septembre 1606.
+- [NON VÉRIFIÉ, relu sur l'image] Thomas (1579) : exécuteur Johne Smyth, son frère ; témoin probable James Hill. Andro (1606) : exécuteur Johne, son fils ; Salamon, son frère, exécuteur pendant la minorité ; débiteurs pour du malt à Édimbourg et Leith, Montrose [douteux]. Rien sur un nom Canongate, un avocat, un forgeron, la France ou la Norvège.
+
+> Pour aller plus loin : Transkribus (modèle Egerton) à sa réouverture (hors ligne depuis le 1er décembre 2026 après un incident de sécurité), ou un paléographe ; les montants et les débiteurs ne se lisent qu'ainsi.
