@@ -95,7 +95,7 @@
         '<a class="ui-btn ui-btn--2" href="/deposer">Déposer un document</a></div>' +
         '</div>' +
         '<figure class="cg-blason">' + CG.blasonSVG(false) +
-        '<figcaption class="cg-blason-legende">' + CG.esc(D.blason.actuel.replace(/ ; /, ', ').replace(/\.$/, '')) + '</figcaption></figure>' +
+        '<figcaption class="cg-blason-legende">' + (D.blason.devise ? '<span class="cg-blason-devise">« ' + CG.esc(D.blason.devise) + ' »</span>' : '') + CG.esc(D.blason.actuel.replace(/ ; /, ', ').replace(/\.$/, '')) + '</figcaption></figure>' +
         '</section>' +
         '<section class="ui-section cg-accueil-recits">' + recits() + '</section>' +
         '<section class="ui-section">' + ceJour() + '</section>' +

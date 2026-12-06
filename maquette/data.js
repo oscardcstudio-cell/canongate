@@ -17,6 +17,8 @@ window.CANON_DATA = {
     geneanet_wikifrat: { label: "Geneanet, arbre « wikifrat » (page bloquée aux robots, lue en extrait)", url: "https://gw.geneanet.org/wikifrat?lang=fr&n=de+canongettes+de+canecaude&p=andre" },
     haberbusch_r101: { label: "Haberbusch, « La chute du géant R-101 », Histoire et Patrimoine des Gendarmes, 2013", url: "https://www.force-publique.net/wp-content/uploads/2023/10/7-RHPG8-La-chute-du-geant-R-101-le-5-octobre-1930-HABERBUSCH.pdf" },
     temoignage_oscar: { label: "Mémoire de la famille", url: null },
+    depot_emmanuel_20261206: { label: "Mémoire de la famille (dépôt d'Emmanuel, 6 décembre 2026)", url: null },
+    depot_oscar_20261206: { label: "Mémoire de la famille (dépôt d'Oscar, 6 décembre 2026)", url: null },
     mahul: { label: "Mahul, Cartulaire de l'ancien diocèse de Carcassonne", url: "https://archive.org/details/bub_gb_5hhDAAAAcAAJ" },
     mahul3: { label: "Mahul, Cartulaire et archives des communes de l'ancien diocèse de Carcassonne, t. III, p. 192-203 (« Canecaude », généalogie de la maison de Canongettes)", url: null },
     bnf_fm: { label: "BnF, fichier maçonnique (FM2 18), fiches « de Canecaude, Jean-François »", url: null },
@@ -289,7 +291,7 @@ window.CANON_DATA = {
 
   places: [
     { id: "ecosse", nom: "Canongate, Édimbourg", nomsHistoriques: ["Burgh of Canongate"], lat: 55.951519, lng: -3.179885, type: "ville", statut: "fait",
-      periode: "avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. La famille y vit sous le nom de Canongate avant de venir en France.", sources: ["temoignage_oscar", "chaix", "stuart", "wiki_canongate"] },
+      periode: "vers 1300 – avant 1618", role: "Le bourg des chanoines, au pied de l'abbaye de Holyrood. Venu de Norvège vers 1300, l'ancêtre, Smith, y est forgeron, puis avocat sous le nom de Smith de Canongate. La famille y vit sous le nom de Canongate avant de venir en France.", sources: ["temoignage_oscar", "depot_emmanuel_20261206", "chaix", "stuart", "wiki_canongate"] },
     { id: "cuxac", nom: "Cuxac", nomsHistoriques: ["Cuxac-Cabardès"], lat: 43.37, lng: 2.28, type: "bourg", statut: "fait",
       periode: "avant 1643", role: "Bailliage de Louis ; Jean et Pierre, frères, « de Cuxac » en 1632.", sources: ["chaix", "mahul3"] },
     { id: "canecaude", nom: "Canecaude", nomsHistoriques: ["Canecaude (mentionnée en 1248)"], lat: 43.322, lng: 2.328, type: "seigneurie", statut: "fait",
@@ -349,6 +351,7 @@ window.CANON_DATA = {
   ],
 
   events: [
+    { id: "e1300", annee: 1300, titre: "Venu de Norvège, l'ancêtre Smith s'installe à Édimbourg, au Canongate : forgeron, puis avocat sous le nom de Smith de Canongate", lieu: "ecosse", personnes: [], statut: "fait", source: "depot_emmanuel_20261206" },
     { id: "e1248", annee: 1248, titre: "Canecaude apparaît dans un acte : Pierre de Conques en reçoit la terre", lieu: "canecaude", personnes: [], statut: "fait", source: "mahul3" },
     { id: "e1632", annee: 1632, titre: "Jean et Pierre de Canongettes, frères, de Cuxac, possèdent la Galiberne", lieu: "canecaude", personnes: ["pierre1"], statut: "fait", source: "mahul3" },
     { id: "e1618", annee: 1618, titre: "Louis, bailli de Cuxac, a des terres à Canecaude", lieu: "canecaude", personnes: ["louis"], statut: "fait", source: "chaix" },
@@ -426,6 +429,7 @@ window.CANON_DATA = {
   blason: {
     actuel: "D'argent à trois pals de gueules ; au chef d'azur chargé d'une croix alaisée d'argent.",
     primitif: "D'azur à un croissant d'argent en abîme, surmonté de trois étoiles de même (cachet des lettres d'André, selon Mahul).",
-    devise: null
+    devise: "Droit et fidèle",
+    deviseSource: "depot_oscar_20261206"
   }
 };

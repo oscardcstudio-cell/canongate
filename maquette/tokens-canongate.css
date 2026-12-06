@@ -69,6 +69,7 @@
     --cg-lignee-gen: 6ch;      /* numéro de génération dans la lignée */
     --cg-chercher-l: 380px;
     --cg-chercher-barre-l: 300px;
+    --cg-chercher-barre-etroit: 240px;   /* arbre complet : la barre tient sur une ligne dès 1280 px */
     --cg-chercher-h: 60vh;     /* liste des personnes trouvées */
     --cg-pers-l: 240px;        /* largeur mini d'une personne avant de passer à la ligne */
     --cg-pers-max: 420px;
@@ -91,18 +92,24 @@
     --cg-ens-rail-y: 19px;      /* hauteur du crochet : la ligne du prénom */
     --cg-t-carte: 22px;         /* le nom en tête d'une carte de branche */
 
-    /* arbre complet (dessin family-chart ; nombres lus par le script, en px du dessin à zoom 1) */
-    --cg-cc-l: 136px;          /* largeur d'une case */
-    --cg-cc-h: 96;             /* hauteur d'une case : prénom, nom sur deux lignes, dates */
-    --cg-cc-x: 150;            /* d'une case à la voisine */
-    --cg-cc-y: 168;            /* d'une génération à la suivante */
-    --cg-cc-zoom-depart: .85;  /* à l'ouverture : l'ancêtre en haut, lisible */
-    --cg-cc-gouttiere: 96px;   /* marge des repères de génération */
-    --cg-cc-gouttiere-mob: 48px; /* au téléphone : le numéro seul */
-    --cg-cc-mini-l: 240px;     /* mini-carte */
-    --cg-cc-mini-h: 96px;
-    --cg-cc-mini-l-mob: 132px;
-    --cg-cc-mini-h-mob: 56px;
+    /* arbre complet (mise en page d3-flextree ; nombres lus par le script, en px du dessin à zoom 1) */
+    --cg-cc-l: 136px;            /* largeur d'une case */
+    --cg-cc-h: 76;               /* hauteur d'une case : prénom, nom sur deux lignes, dates */
+    --cg-cc-t: 14px;             /* nom, dates, génération dans une case : le plancher à zoom 1 */
+    --cg-cc-ecart-couple: 12;    /* entre une personne et son conjoint (côte à côte ou empilés) */
+    --cg-cc-y: 32;               /* d'un parent à ses enfants */
+    --cg-cc-feuille-l: 144;      /* un enfant sans descendance, suspendu */
+    --cg-cc-feuille-h: 44;
+    --cg-cc-feuille-pas: 48;     /* d'un enfant suspendu au suivant */
+    --cg-cc-retrait: 14;         /* le trait des enfants suspendus, et l'écart entre deux colonnes */
+    --cg-cc-ecart-freres: 12;
+    --cg-cc-ecart-cousins: 24;
+    --cg-cc-relais: 8;           /* le passage du trait vers la deuxième rangée d'une fratrie */
+    --cg-cc-zoom-depart: .85;    /* à l'ouverture : l'ancêtre en haut, lisible */
+    --cg-cc-mini-l: 240px;       /* mini-carte */
+    --cg-cc-mini-h: 120px;
+    --cg-cc-mini-l-mob: 96px;
+    --cg-cc-mini-h-mob: 96px;
     --cg-ens-trait: 1.5px;
     --cg-ens-trait-fort: 3px;
     --cg-ens-tiret: 6px;

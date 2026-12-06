@@ -58,8 +58,8 @@ describe('exportCanonData : base démo', () => {
 		expect(out.residences).toHaveLength(statique.residences.length);
 		for (const r of statique.residences)
 			expect(out.residences).toContainEqual({ personne: r.personne, lieu: r.lieu, de: r.de, a: r.a, statut: r.statut ?? 'fait' });
-		// Une source que plus aucun fait visible ne cite (ici le contexte Havas) ne sort pas.
-		const { tourmag_havas: _contexte, ...citees } = statique.sources;
+		// Une source que plus aucun fait visible ne cite (le contexte Havas, la source de la devise) ne sort pas.
+		const { tourmag_havas: _contexte, depot_oscar_20261206: _devise, ...citees } = statique.sources;
 		expect(out.sources).toEqual(citees);
 	});
 

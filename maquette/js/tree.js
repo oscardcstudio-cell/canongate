@@ -2,8 +2,9 @@
    Vue d'ensemble (#/arbre) : toute la descendance depuis l'ancêtre le plus ancien, mise en page comme une page qui se remplit :
      la lignée jusqu'à la personne où la famille se divise, puis une carte par branche, en colonnes équilibrées ;
      la hauteur s'allonge et la page défile, jamais la largeur. La dernière génération est repliée en « +N ».
-   Arbre complet (#/arbre/complet) : l'arbre de descendance classique, toutes les personnes, dessiné par family-chart ;
-     on le parcourt (glisser, pincer), repères de génération, mini-carte, recherche qui zoome.
+   Arbre complet (#/arbre/complet) : toutes les personnes en un arbre de descendance compact (d3-flextree : enfants sans
+     descendance suspendus en colonne, couples empilés, fratries nombreuses en quinconce) ; on le parcourt (glisser, pincer),
+     chaque case porte sa génération, mini-carte, recherche qui zoome.
    Détail (#/arbre/<id>) : la personne au centre, ses parents, sa fratrie, ses enfants, sa lignée ; retour à toute la famille.
    La forme du trait dit le statut du lien (plein, tirets, pointillés, double), jamais une couleur.
    Composants inventés (absents du kit ui-) : cg-ens (vue d'ensemble : lignée et cartes de branche), cg-pers, cg-branche,
@@ -31,6 +32,20 @@
     if (n && n.annee) return 'né en ' + u(n.annee, n.statut);
     if (d && d.annee) return 'mort en ' + u(d.annee, d.statut);
     if (p.actif) return 'cité en ' + p.actif.annee;
+    return '';
+  }
+
+  /* dates en notation de généalogiste (° naissance, † décès, v. cité vers), pour les cases étroites de l'arbre complet ;
+     le texte complet reste dans l'étiquette lue à voix haute et dans le panneau */
+  function datesCourtes(p) {
+    var n = p.naissance, d = p.deces;
+    function u(v, s) { return s && s !== 'fait' ? '<span class="cg-u" data-statut="' + s + '">' + v + '</span>' : v; }
+    if (p.placeholder) return 'à retrouver';
+    if (p.vivant) return n && n.annee ? '° ' + u(n.annee, n.statut) : 'vivant';
+    if (n && n.annee && d && d.annee) return u(n.annee, n.statut) + '–' + u(d.annee, d.statut);
+    if (n && n.annee) return '° ' + u(n.annee, n.statut);
+    if (d && d.annee) return '† ' + u(d.annee, d.statut);
+    if (p.actif) return 'v. ' + p.actif.annee;
     return '';
   }
 
@@ -471,26 +486,32 @@
     if (ENS.dernier && !etat.vu) { etat.vu = true; requestAnimationFrame(function () { if (root.isConnected) montrer(ENS.dernier, false); }); }
   }
 
-  /* ================= l'arbre complet : un arbre de descendance classique, toutes les personnes =================
-     Mise en page par family-chart (donatso, MIT, sur d3 7) : couples côte à côte, enfants sous le couple, générations en rangées,
-     remariages compris. Bibliothèque chargée à la demande depuis jsDelivr, version figée, intégrité SRI vérifiée par le navigateur
-     (empreinte identique au paquet npm family-chart@0.9.0) : rien de tiers n'est copié dans le dépôt. */
-  var FC = {
-    src: 'https://cdn.jsdelivr.net/npm/family-chart@0.9.0/dist/family-chart.min.js',
-    sri: 'sha384-NM8dDml1dIv0ER64ifVPPKyets2Cl2cM8nScTMGb4CwgjGziYwIrOT4W7AI6zc83',
+  /* ================= l'arbre complet : toutes les personnes, dessinées pour tenir dans un écran =================
+     Arbre de descendance depuis l'ancêtre le plus ancien, mise en page « non étagée » à nœuds de tailles différentes
+     (d3-flextree, algorithme de van der Ploeg 2014, extension de Reingold-Tilford / Walker) :
+     - les enfants sans descendance pendent en colonne sous leurs parents (deux colonnes décalées au-delà de quatre),
+       comme les organigrammes compacts : une colonne est un nœud haut ;
+     - un couple se dessine côte à côte là où la largeur est libre (la lignée), empilé avec « = » ailleurs ;
+     - une fratrie nombreuse passe sur deux rangées en quinconce, par un relais invisible dont le trait descend entre les branches ;
+       le nombre de rangées est choisi pour que « Tout voir » tienne à l'écran au plus grand zoom possible.
+     d3-flextree est chargé à la demande depuis jsDelivr, version figée, intégrité SRI (empreinte identique au paquet npm) :
+     rien de tiers n'est copié dans le dépôt. Les générations ne sont plus des rangées strictes : chaque case porte la sienne. */
+  var FT = {
+    src: 'https://cdn.jsdelivr.net/npm/d3-flextree@2.1.2/build/d3-flextree.min.js',
+    sri: 'sha384-P+WwNUoMtbpiJeSu6mNURVIw6LpoFGSvOQHAF/LIX2EFsqokfdUNKN3CMeJRuNCq',
     charge: null
   };
-  function chargerFamilyChart() {
-    if (window.f3) return Promise.resolve();
-    if (FC.charge) return FC.charge;
-    FC.charge = new Promise(function (ok, ko) {
+  function chargerFlextree() {
+    if (window.d3 && window.d3.flextree) return Promise.resolve();
+    if (FT.charge) return FT.charge;
+    FT.charge = new Promise(function (ok, ko) {
       var s = document.createElement('script');
-      s.src = FC.src; s.integrity = FC.sri; s.crossOrigin = 'anonymous';
+      s.src = FT.src; s.integrity = FT.sri; s.crossOrigin = 'anonymous';
       s.onload = function () { ok(); };
-      s.onerror = function () { FC.charge = null; ko(new Error('family-chart')); };
+      s.onerror = function () { FT.charge = null; ko(new Error('d3-flextree')); };
       document.head.appendChild(s);
     });
-    return FC.charge;
+    return FT.charge;
   }
 
   var COMPLET = { t: null, choisi: null };
@@ -501,31 +522,6 @@
       '<a class="cg-vues-lien" href="#/arbre"' + (actif === 'ensemble' ? ' aria-current="page"' : '') + '>Vue d’ensemble</a>' +
       '<a class="cg-vues-lien" href="#/arbre/complet"' + (actif === 'complet' ? ' aria-current="page"' : '') + '>Arbre complet</a>' +
       '</nav>';
-  }
-
-  /* les données au format de family-chart : liens rendus symétriques (enfants déduits des parents, conjoints dans les deux sens) */
-  function donneesF3() {
-    var par = {}, enfantsDe = {}, conj = {};
-    D.persons.forEach(function (p) { par[p.id] = p; });
-    D.persons.forEach(function (p) {
-      (p.parents || []).forEach(function (x) { if (par[x]) (enfantsDe[x] = enfantsDe[x] || []).push(p.id); });
-      (p.conjoints || []).forEach(function (c) {
-        if (!par[c]) return;
-        (conj[p.id] = conj[p.id] || {})[c] = 1;
-        (conj[c] = conj[c] || {})[p.id] = 1;
-      });
-    });
-    return D.persons.map(function (p) {
-      return {
-        id: p.id,
-        data: { gender: p.sexe === 'F' ? 'F' : 'M' },
-        rels: {
-          parents: (p.parents || []).filter(function (x) { return par[x]; }).slice(0, 2),
-          spouses: Object.keys(conj[p.id] || {}),
-          children: (enfantsDe[p.id] || []).slice().sort(function (a, b) { return parAge(par[a], par[b]); })
-        }
-      };
-    });
   }
 
   function vueComplet(root) {
@@ -540,11 +536,11 @@
       '<button type="button" class="ui-btn ui-btn--2" data-cc="recentrer">Recentrer</button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-cc-zoom" data-cc="plus" aria-label="Rapprocher"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-cc-zoom" data-cc="moins" aria-label="Éloigner"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>' +
-      '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Lire les traits</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
+      '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Légende</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
       '</div></div>' +
       '<div class="cg-complet-zone">' +
-      '<div class="cg-complet-f3 f3" role="group" aria-label="Arbre de descendance complet, une rangée par génération"></div>' +
-      '<div class="cg-complet-gens" aria-hidden="true"></div>' +
+      '<svg class="cg-complet-liens" aria-hidden="true"><g class="cg-complet-monde"></g></svg>' +
+      '<div class="cg-complet-cases" role="group" aria-label="Arbre de descendance complet"></div>' +
       '<p class="cg-complet-etat ui-meta" aria-live="polite">Chargement de l’arbre…</p>' +
       '<div class="cg-complet-mini" aria-hidden="true"><svg class="cg-complet-mini-svg"></svg></div>' +
       '<section class="cg-complet-fiche" aria-live="polite" hidden></section>' +
@@ -554,17 +550,17 @@
     arbre.setAttribute('data-vue', 'complet');
     arbre.setAttribute('data-personnes', String(D.persons.length));
     var zone = root.querySelector('.cg-complet-zone');
-    var cont = root.querySelector('.cg-complet-f3');
-    var gensEl = root.querySelector('.cg-complet-gens');
+    var svgEl = root.querySelector('.cg-complet-liens');
+    var monde = d3.select(svgEl).select('.cg-complet-monde');
+    var casesEl = root.querySelector('.cg-complet-cases');
     var etatEl = root.querySelector('.cg-complet-etat');
     var mini = root.querySelector('.cg-complet-mini-svg');
     var fiche = root.querySelector('.cg-complet-fiche');
     var monRendu = etat;
-
     if (!racine) { etatEl.textContent = 'L’arbre est vide.'; return; }
 
-    chargerFamilyChart().then(function () {
-      if (etat !== monRendu || !cont.isConnected) return;
+    chargerFlextree().then(function () {
+      if (etat !== monRendu || !zone.isConnected) return;
       etatEl.hidden = true;
       dessiner();
     }, function () {
@@ -572,152 +568,268 @@
     });
 
     function dessiner() {
-      var X = CG.jetonNum('--cg-cc-x'), Y = CG.jetonNum('--cg-cc-y');
-      var chart = window.f3.createChart(cont, donneesF3())
-        .setTransitionTime(0)
-        .setCardXSpacing(X).setCardYSpacing(Y)
-        .setAncestryDepth(0)
-        .setShowSiblingsOfMain(false)
-        .setSingleParentEmptyCard(false)   /* pas de case vide inventée pour un parent inconnu */
-        .setSortChildrenFunction(function (a, b) { return parAge(CG.personne(a.id), CG.personne(b.id)); });
-      chart.setCardHtml()
-        .setCardInnerHtmlCreator(function (d) {
-          var p = CG.personne(d.data.id);
-          if (!p) return '<div></div>';
-          return '<button type="button" class="cg-cc' + (p.placeholder ? ' cg-cc--vide' : '') + (COMPLET.choisi === p.id ? ' est-choisi' : '') + '" data-cc-id="' + CG.esc(p.id) + '" title="' + CG.esc(CG.nom(p)) + '" aria-label="' +
-            CG.esc(CG.nom(p) + ', ' + CG.vieTexte(p) + ', génération ' + CG.romain(p.generation || 1)) + '">' +
-            '<span class="cg-cc-prenom">' + CG.esc(CG.prenom(p)) + '</span>' +
-            (p.nom && !p.placeholder ? '<span class="cg-cc-nom">' + CG.esc(p.nom) + '</span>' : '') +
-            '<span class="cg-cc-dates">' + datesNoeud(p) + '</span></button>';
-        })
-        .setOnCardClick(function (e, d) { choisir(d.data.id); });
-      chart.setAfterUpdate(function () { formes(); });
-      chart.updateMainId(racine.p.id);
-      chart.updateTree({ initial: true, tree_position: 'inherit' });
+      var J = function (n) { return CG.jetonNum(n); };
+      var CW = J('--cg-cc-l'), CH = J('--cg-cc-h'), GC = J('--cg-cc-ecart-couple'), GY = J('--cg-cc-y');
+      var LW = J('--cg-cc-feuille-l'), LH = J('--cg-cc-feuille-h'), LP = J('--cg-cc-feuille-pas'), RET = J('--cg-cc-retrait');
+      var ES = J('--cg-cc-ecart-freres'), EC = J('--cg-cc-ecart-cousins'), RELAIS = J('--cg-cc-relais');
 
-      var canvas = cont.querySelector('#f3Canvas');
-      var zoom = canvas.__zoomObj;
-      var cible = d3.select(canvas);
-      var dur = CG.reduit() ? 0 : CG.jetonMs('--cg-d-panneau');
-
-      /* les liens : la forme dit le statut, comme partout ailleurs */
-      function formes() {
-        d3.select(cont).selectAll('path.link').each(function (l) {
-          if (!l) return;
-          var st = 'fait';
-          if (Array.isArray(l.source) && l.target && l.target.data) st = statutLien(CG.personne(l.target.data.id) || {});
-          else if (!Array.isArray(l.source) && Array.isArray(l.target) && l.source && l.source.data) st = statutLien(CG.personne(l.source.data.id) || {});
-          this.setAttribute('data-statut', st);
-          this.setAttribute('data-lien', Array.isArray(l.source) || Array.isArray(l.target) ? 'filiation' : 'couple');
-        });
+      /* ---- arbre de mise en page ---- */
+      var rangs = {};      /* nombre de rangées choisi pour chaque fratrie */
+      var variantes = {};  /* pour une famille sans branche : couple empilé et une colonne d'enfants, ou couple côte à côte et deux colonnes */
+      function feuillesDe(n) { return n.kids.filter(function (k) { return !k.kids.length; }); }
+      function branchesDe(n) { return n.kids.filter(function (k) { return k.kids.length; }); }
+      function construire(n) {
+        var br = branchesDe(n), fe = feuillesDe(n);
+        var large = !br.length && variantes[n.p.id];
+        /* un couple qui a des branches se dessine d'abord côte à côte (sa descendance est plus large que lui) ; l'optimisation peut l'empiler */
+        var u = { type: 'unite', n: n, mode: (br.length && !variantes[n.p.id]) || (large && n.conj.length) ? 'cote' : 'pile' };
+        var ns = n.conj.length;
+        u.cw = u.mode === 'cote' ? CW * (1 + ns) + GC * ns : CW;
+        u.ch = u.mode === 'cote' ? CH : CH + ns * (CH + GC);
+        var items = [];
+        if (fe.length) {
+          var cols = fe.length > 1 && (large || (br.length && fe.length > 4)) ? 2 : 1, lignes = Math.ceil(fe.length / cols);
+          items.push({ type: 'colonne', parent: n, feuilles: fe, cols: cols,
+            cw: RET + cols * LW + (cols - 1) * RET, ch: lignes * LP - (LP - LH) + (cols > 1 ? LP / 2 : 0) });
+        }
+        br.forEach(function (k) { items.push(construire(k)); });
+        /* rangées en quinconce : la rangée suivante passe sous un relais posé au milieu de la précédente */
+        var r = Math.min(rangs[n.p.id] || 1, items.length);
+        u.items = items;
+        u.enfants = rangees(items, r);
+        return u;
       }
-      formes();
+      function rangees(items, r) {
+        if (r <= 1 || items.length < 2) return items;
+        var par = Math.ceil(items.length / r);
+        var premiere = items.slice(0, par), reste = items.slice(par);
+        var relais = { type: 'relais', cw: RELAIS, ch: 0, enfants: rangees(reste, r - 1) };
+        relais.ch = d3.max(premiere, hauteurSous);
+        var mid = Math.floor(premiere.length / 2);
+        return premiere.slice(0, mid).concat([relais], premiere.slice(mid));
+      }
+      function hauteurSous(it) {
+        return it.ch + GY + (it.enfants && it.enfants.length ? d3.max(it.enfants, hauteurSous) : 0);
+      }
+      function mettreEnPage() {
+        var arb = construire(racine);
+        var layout = d3.flextree({
+          children: function (d) { return d.enfants && d.enfants.length ? d.enfants : null; },
+          nodeSize: function (h) { return [h.data.cw, h.data.ch + GY]; },
+          spacing: function (a, b) { return a.parent === b.parent ? ES : EC; }
+        });
+        var h = layout.hierarchy(arb);
+        layout(h);
+        var x0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        h.each(function (d) { x0 = Math.min(x0, d.x - d.data.cw / 2); x1 = Math.max(x1, d.x + d.data.cw / 2); y1 = Math.max(y1, d.y + d.data.ch); });
+        return { h: h, x0: x0, x1: x1, y0: 0, y1: y1 };
+      }
+      /* le zoom de « Tout voir » pour cette mise en page, dans la zone visible */
+      function zoomTout(m) {
+        var W = zone.clientWidth, H = zone.clientHeight, mg = J('--s5');
+        return Math.min((W - mg * 2) / (m.x1 - m.x0), (H - mg * 2) / (m.y1 - m.y0), 1.2);
+      }
+      /* on cherche, fratrie par fratrie, le nombre de rangées qui donne le plus grand zoom « Tout voir » */
+      var m = mettreEnPage(), k = zoomTout(m);
+      var aRanger = [], aVarier = [], niveaux = {};
+      m.h.each(function (d) {
+        if (d.data.type !== 'unite') return;
+        var n = d.data.n;
+        if (d.data.items.length >= 3) { aRanger.push(n.p.id); (niveaux['r' + n.gen] = niveaux['r' + n.gen] || []).push(n.p.id); }
+        var varie = branchesDe(n).length ? n.conj.length > 0 : feuillesDe(n).length > 1;
+        if (varie) { aVarier.push(n.p.id); (niveaux['v' + n.gen] = niveaux['v' + n.gen] || []).push(n.p.id); }
+      });
+      /* les coups possibles : une fratrie ou toute une génération passe à une rangée de plus ; une famille ou toute une génération change de variante */
+      var coups = [];
+      aRanger.forEach(function (id) { coups.push({ r: [id] }); });
+      aVarier.forEach(function (id) { coups.push({ v: [id] }); });
+      Object.keys(niveaux).forEach(function (cle) { if (niveaux[cle].length > 1) coups.push(cle[0] === 'r' ? { r: niveaux[cle] } : { v: niveaux[cle] }); });
+      function jouer(c, sens) {
+        (c.r || []).forEach(function (id) { rangs[id] = Math.max(1, (rangs[id] || 1) + sens); });
+        (c.v || []).forEach(function (id) { variantes[id] = !variantes[id]; });
+      }
+      for (var tour = 0; tour < 24; tour++) {
+        var mieux = null;
+        coups.forEach(function (c) {
+          if (c.r && c.r.some(function (id) { return (rangs[id] || 1) >= 3; })) return;
+          jouer(c, 1);
+          var mm = mettreEnPage(), kk = zoomTout(mm);
+          if (!mieux || kk > mieux.k) mieux = { c: c, k: kk, m: mm };
+          jouer(c, -1);
+        });
+        if (!mieux || mieux.k <= k * 1.005) break;
+        jouer(mieux.c, 1);
+        k = mieux.k; m = mieux.m;
+      }
+      arbre.setAttribute('data-zoom-tout', k.toFixed(3));
+      arbre.setAttribute('data-format', ((m.x1 - m.x0) / (m.y1 - m.y0)).toFixed(2));
 
-      /* les positions de chaque case (une personne peut figurer deux fois : conjoint de deux branches) */
+      /* ---- dessin ---- */
       var cases = [];
-      d3.select(cont).selectAll('.card_cont').each(function (d) { if (d && d.data) cases.push({ id: d.data.id, x: d.x, y: d.y, depth: d.depth }); });
+      var html = [];
+      var R = J('--s2');
+      var liensG = monde.append('g');
+      function trait(d, st) {
+        var p = liensG.append('path').attr('class', 'cg-cc-lien').attr('d', d).attr('data-statut', st || 'fait');
+        if (st === 'legende') liensG.append('path').attr('class', 'cg-cc-lien-creux').attr('d', d);
+        return p;
+      }
+      function coude(x1, y1, x2, y2, yb) {
+        if (Math.abs(x1 - x2) < 1) return 'M' + x1 + ' ' + y1 + 'V' + y2;
+        var s = x2 > x1 ? 1 : -1, r = Math.min(R, Math.abs(x2 - x1) / 2);
+        return 'M' + x1 + ' ' + y1 + 'V' + (yb - r) + 'Q' + x1 + ' ' + yb + ' ' + (x1 + s * r) + ' ' + yb + 'H' + (x2 - s * r) + 'Q' + x2 + ' ' + yb + ' ' + x2 + ' ' + (yb + r) + 'V' + y2;
+      }
+      function carte(p, x, y, w, h, cls, conj) {
+        cases.push({ id: p.id, x: x + w / 2, y: y + h / 2 });
+        (conj || []).forEach(function (c) { cases.push({ id: c.id, x: x + w / 2, y: y + h / 2 }); });
+        html.push('<button type="button" class="cg-cc' + (cls ? ' ' + cls : '') + (p.placeholder ? ' cg-cc--vide' : '') + (COMPLET.choisi === p.id ? ' est-choisi' : '') +
+          '" data-cc-id="' + CG.esc(p.id) + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px" title="' + CG.esc(CG.nom(p) + (conj && conj.length ? ' = ' + conj.map(CG.nom).join(', ') : '')) + '" aria-label="' +
+          CG.esc(CG.nom(p) + ', ' + CG.vieTexte(p) + (conj && conj.length ? ', conjoint ' + conj.map(CG.nom).join(', ') : '') + ', génération ' + CG.romain(p.generation || 1)) + '">' +
+          '<span class="cg-cc-prenom">' + CG.esc(CG.prenom(p)) + (conj && conj.length ? '<span class="cg-cc-cj"> = ' + CG.esc(conj.map(CG.prenom).join(', ')) + '</span>' : '') + '</span>' +
+          (cls === 'cg-cc--feuille' ? '' : (p.nom && !p.placeholder ? '<span class="cg-cc-nom">' + CG.esc(p.nom) + '</span>' : '')) +
+          '<span class="cg-cc-bas"><span class="cg-cc-dates">' + datesCourtes(p) + '</span><span class="cg-cc-gen">' + CG.romain(p.generation || 1) + '</span></span></button>');
+      }
+      /* point d'où descendent les enfants d'un nœud, et point où arrive le trait d'un nœud */
+      function depart(d) {
+        var u = d.data, left = d.x - u.cw / 2;
+        if (u.type === 'relais') return { x: d.x, y: d.y + u.ch };
+        if (u.mode === 'cote' && u.n.conj.length) return { x: left + CW + GC / 2, y: d.y + CH };
+        return { x: d.x, y: d.y + u.ch };
+      }
+      function arrivee(d) {
+        var u = d.data, left = d.x - u.cw / 2;
+        if (u.type === 'colonne') return { x: left + RET / 2, y: d.y };
+        if (u.type === 'relais') return { x: d.x, y: d.y };
+        return { x: u.mode === 'cote' ? left + CW / 2 : d.x, y: d.y };
+      }
+      m.h.each(function (d) {
+        var u = d.data, left = d.x - u.cw / 2, top = d.y;
+        if (u.type === 'unite') {
+          carte(u.n.p, left, top, CW, CH);
+          u.n.conj.forEach(function (c, i) {
+            if (u.mode === 'cote') {
+              var cx = left + (CW + GC) * (i + 1);
+              carte(c, cx, top, CW, CH, 'cg-cc--conjoint');
+              /* le signe du couple : deux filets entre les cases */
+              trait('M' + (cx - GC) + ' ' + (top + CH / 2 - 3) + 'H' + cx + 'M' + (cx - GC) + ' ' + (top + CH / 2 + 3) + 'H' + cx, 'couple').attr('class', 'cg-cc-lien cg-cc-couple');
+            } else {
+              var cy = top + (CH + GC) * (i + 1);
+              carte(c, left, cy, CW, CH, 'cg-cc--conjoint');
+              trait('M' + (d.x - 3) + ' ' + (cy - GC) + 'V' + cy + 'M' + (d.x + 3) + ' ' + (cy - GC) + 'V' + cy, 'couple').attr('class', 'cg-cc-lien cg-cc-couple');
+            }
+          });
+        } else if (u.type === 'relais') {
+          /* le relais : le trait descend entre les branches de la rangée du dessus jusqu'à la rangée suivante */
+          trait('M' + d.x + ' ' + top + 'V' + (top + u.ch), 'fait');
+        } else if (u.type === 'colonne') {
+          /* enfants sans descendance : un trait vertical, un embranchement par enfant ; la deuxième colonne est décalée d'une demi-case */
+          var lignes = Math.ceil(u.feuilles.length / u.cols);
+          var sx = left + RET / 2;
+          u.feuilles.forEach(function (f, i) {
+            var col = Math.floor(i / lignes), row = i % lignes;
+            var fx = left + RET + col * (LW + RET), fy = top + row * LP + (col ? LP / 2 : 0);
+            var spine = col ? fx - RET / 2 : sx;
+            carte(f.p, fx, fy, LW, LH, 'cg-cc--feuille', f.conj);
+            trait('M' + spine + ' ' + (fy + LH / 2) + 'H' + fx, statutLien(f.p));
+          });
+          var bas1 = top + (Math.min(lignes, u.feuilles.length) - 1) * LP + LH / 2;
+          trait('M' + sx + ' ' + top + 'V' + bas1, 'fait');
+          if (u.cols > 1) {
+            var x2 = left + RET + LW + RET / 2, n2 = u.feuilles.length - lignes;
+            trait('M' + sx + ' ' + (top + LP / 4) + 'H' + x2 + 'V' + (top + LP / 2 + (n2 - 1) * LP + LH / 2), 'fait');
+          }
+        }
+        /* vers les enfants : un trait descend, une barre, un trait vers chacun ; la forme dit le statut */
+        if (d.children) {
+          var dp = depart(d), barre = d.y + u.ch + GY / 2;
+          d.children.forEach(function (c) {
+            var a = arrivee(c), st = c.data.type === 'unite' ? statutLien(c.data.n.p) : 'fait';
+            trait(coude(dp.x, dp.y, a.x, a.y, barre), st);
+          });
+        }
+      });
+      casesEl.innerHTML = '<div class="cg-cc-monde">' + html.join('') + '</div>';
+      var mondeCases = casesEl.firstChild;
+
       var hors = D.persons.length - new Set(cases.map(function (c) { return c.id; })).size;
       if (hors > 0) {
         etatEl.hidden = false;
-        etatEl.classList.add('cg-complet-note');
         etatEl.innerHTML = hors + (hors > 1 ? ' personnes pas encore reliées' : ' personne pas encore reliée') + ' à ' + CG.esc(CG.prenom(racine.p)) + ' : dans la <a href="#/arbre">vue d’ensemble</a>.';
       }
-      var bx = d3.extent(cases, function (c) { return c.x; }), by = d3.extent(cases, function (c) { return c.y; });
-      var CW = CG.jetonNum('--cg-cc-l'), CH = CG.jetonNum('--cg-cc-h'), GOUT = parseFloat(getComputedStyle(arbre).getPropertyValue('--cg-cc-gouttiere')) || 0;   /* lu sur la vue : plus étroit au téléphone */
-      var gmin = racine.gen;
 
-      var t = d3.zoomIdentity;
-      zoom.scaleExtent([Math.min(cadreTout().k, 0.05), 2.5]).clickDistance(6)
-        .filter(function (e) { return (e.type !== 'wheel' || e.ctrlKey) && !e.button; });
-      zoom.on('zoom.cg', function (e) { t = e.transform; COMPLET.t = t; demander(); });
-      /* molette et pavé tactile : on parcourt ; pincer ou Ctrl + molette zoome (pris en charge par d3-zoom) */
-      canvas.addEventListener('wheel', function (e) {
-        if (e.ctrlKey) return;
+      /* ---- déplacement et zoom ---- */
+      var dur = CG.reduit() ? 0 : CG.jetonMs('--cg-d-panneau');
+      var t = d3.zoomIdentity, prevu = false;
+      var cible = d3.select(zone);
+      var zoom = d3.zoom().scaleExtent([Math.min(k * 0.7, 0.1), 2.5]).clickDistance(6)
+        .filter(function (e) { return (e.type !== 'wheel' || e.ctrlKey) && !e.button && !e.target.closest('.cg-complet-fiche, .cg-complet-mini, .cg-complet-etat'); })
+        .on('zoom', function (e) {
+          t = e.transform; COMPLET.t = t;
+          monde.attr('transform', t);
+          mondeCases.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px) scale(' + t.k + ')';
+          svgEl.style.setProperty('--k', t.k);
+          demander();
+        });
+      cible.call(zoom).on('dblclick.zoom', null);
+      zone.addEventListener('wheel', function (e) {
+        if (e.ctrlKey || e.target.closest('.cg-complet-fiche, .cg-complet-mini')) return;
         e.preventDefault();
         cible.call(zoom.translateBy, -e.deltaX / t.k, -e.deltaY / t.k);
       }, { passive: false });
-
-      function cadreTout() {
-        var W = zone.clientWidth - GOUT, H = zone.clientHeight, m = CG.jetonNum('--s5');
-        var w = bx[1] - bx[0] + CW, h = by[1] - by[0] + CH;
-        var k = Math.min((W - m * 2) / w, (H - m * 2) / h, 1);
-        return { k: k, x: GOUT + m + (W - m * 2 - k * w) / 2 - k * (bx[0] - CW / 2), y: m + (H - m * 2 - k * h) / 2 - k * (by[0] - CH / 2) };
-      }
       function aller(tr, anime) { (anime && dur ? cible.transition().duration(dur).ease(d3.easeCubicOut) : cible).call(zoom.transform, tr); }
-      function toutVoir(anime) { var c = cadreTout(); aller(d3.zoomIdentity.translate(c.x, c.y).scale(c.k), anime); }
-      /* au départ : l'ancêtre en haut, à une taille où on lit, et la descendance qui s'ouvre dessous */
-      function depart(anime) {
-        var W = zone.clientWidth, k = CG.jetonNum('--cg-cc-zoom-depart');
-        var c = cases.find(function (x) { return x.id === racine.p.id; });
-        aller(d3.zoomIdentity.translate(GOUT + (W - GOUT) / 2 - k * c.x, CG.jetonNum('--s6') + k * CH / 2 - k * c.y).scale(k), anime);
+      function toutVoir(anime) {
+        var W = zone.clientWidth, H = zone.clientHeight, kk = zoomTout(m);
+        aller(d3.zoomIdentity.translate((W - kk * (m.x1 - m.x0)) / 2 - kk * m.x0, (H - kk * (m.y1 - m.y0)) / 2 - kk * m.y0).scale(kk), anime);
       }
-      function viser(id, anime) {
-        var c = cases.find(function (x) { return x.id === id; });
-        if (!c) return;
-        var W = zone.clientWidth, H = zone.clientHeight, k = Math.max(t.k, 1);
-        aller(d3.zoomIdentity.translate(GOUT + (W - GOUT) / 2 - k * c.x, H / 2 - k * c.y).scale(k), anime);
+      function centrerSur(c, kk, haut, anime) {
+        var W = zone.clientWidth, H = zone.clientHeight;
+        aller(d3.zoomIdentity.translate(W / 2 - kk * c.x, (haut ? J('--s6') + kk * CH / 2 : H / 2) - kk * c.y).scale(kk), anime);
       }
+      /* au départ : l'ancêtre en haut, à une taille où on lit */
+      /* au doigt, on part au zoom 1 : chaque case fait au moins 44 px */
+      function departVue(anime) { centrerSur(cases[0], window.matchMedia('(pointer: coarse)').matches ? 1 : J('--cg-cc-zoom-depart'), true, anime); }
+      function viser(id, anime) { var c = cases.find(function (x) { return x.id === id; }); if (c) centrerSur(c, Math.max(t.k, 1), false, anime); }
 
-      /* repères de génération à gauche, mini-carte en bas : redessinés à chaque mouvement, une fois par image */
-      var prevu = false;
-      var rangs = [];
-      cases.forEach(function (c) { if (rangs.indexOf(c.depth) < 0) rangs.push(c.depth); });
-      rangs.sort(function (a, b) { return a - b; });
+      /* mini-carte : toutes les cases, et le cadre de ce qu'on regarde ; on la touche pour y aller */
       var miniK = 1, miniDim = null;
       function preparerMini() {
         var r = mini.getBoundingClientRect();
         if (!r.width) return;
-        var w = bx[1] - bx[0] + CW, h = by[1] - by[0] + CH;
+        var w = m.x1 - m.x0, h = m.y1 - m.y0;
         miniK = Math.min(r.width / w, r.height / h);
-        miniDim = { w: r.width, h: r.height, ox: (r.width - w * miniK) / 2 - miniK * (bx[0] - CW / 2), oy: (r.height - h * miniK) / 2 - miniK * (by[0] - CH / 2) };
+        miniDim = { ox: (r.width - w * miniK) / 2 - miniK * m.x0, oy: (r.height - h * miniK) / 2 - miniK * m.y0 };
         mini.innerHTML = cases.map(function (c) {
-          return '<rect class="cg-mini-case" x="' + (miniDim.ox + miniK * (c.x - CW / 2)).toFixed(1) + '" y="' + (miniDim.oy + miniK * (c.y - CH / 2)).toFixed(1) +
-            '" width="' + Math.max(1, miniK * CW).toFixed(1) + '" height="' + Math.max(1, miniK * CH).toFixed(1) + '"/>';
+          return '<rect class="cg-mini-case" x="' + (miniDim.ox + miniK * c.x - 1).toFixed(1) + '" y="' + (miniDim.oy + miniK * c.y - 1).toFixed(1) + '" width="2" height="2"/>';
         }).join('') + '<rect class="cg-mini-vue" x="0" y="0" width="0" height="0"/>';
       }
       function poser() {
         prevu = false;
-        var H = zone.clientHeight, sDer = null, fin = -Infinity;
-        gensEl.textContent = '';
-        rangs.forEach(function (dp) {
-          var y = t.y + t.k * dp * Y;
-          if (y < -20 || y > H) return;
-          var g = gmin + dp, s = libelleGen(g).replace(' siècle', '');
-          var el = document.createElement('span');
-          el.className = 'cg-cc-gen';
-          el.innerHTML = '<span class="ui-label">' + CG.romain(g) + '</span>' + (s !== sDer ? '<span class="cg-ens-siecle">' + CG.esc(s) + '</span>' : '');
-          gensEl.appendChild(el);
-          var top = y - el.offsetHeight / 2;
-          if (top < fin) { el.remove(); return; }
-          el.style.transform = 'translateY(' + Math.round(top) + 'px)';
-          fin = top + el.offsetHeight; sDer = s;
-        });
-        if (miniDim) {
-          var v = mini.querySelector('.cg-mini-vue');
-          var x0 = (GOUT - t.x) / t.k, y0 = -t.y / t.k, x1 = (zone.clientWidth - t.x) / t.k, y1 = (H - t.y) / t.k;
-          v.setAttribute('x', (miniDim.ox + miniK * x0).toFixed(1)); v.setAttribute('y', (miniDim.oy + miniK * y0).toFixed(1));
-          v.setAttribute('width', Math.max(2, miniK * (x1 - x0)).toFixed(1)); v.setAttribute('height', Math.max(2, miniK * (y1 - y0)).toFixed(1));
-        }
+        if (!miniDim) return;
+        var v = mini.querySelector('.cg-mini-vue');
+        var x0 = -t.x / t.k, y0 = -t.y / t.k, x1 = (zone.clientWidth - t.x) / t.k, y1 = (zone.clientHeight - t.y) / t.k;
+        /* tout est à l'écran : la mini-carte n'apprend rien et cacherait un coin de l'arbre */
+        mini.parentNode.hidden = x0 <= m.x0 && y0 <= m.y0 && x1 >= m.x1 && y1 >= m.y1;
+        v.setAttribute('x', (miniDim.ox + miniK * x0).toFixed(1)); v.setAttribute('y', (miniDim.oy + miniK * y0).toFixed(1));
+        v.setAttribute('width', Math.max(2, miniK * (x1 - x0)).toFixed(1)); v.setAttribute('height', Math.max(2, miniK * (y1 - y0)).toFixed(1));
       }
       function demander() { if (!prevu) { prevu = true; requestAnimationFrame(poser); } }
-      /* la mini-carte se touche : on y va */
       function versMini(e) {
         if (!miniDim) return;
         var r = mini.getBoundingClientRect();
-        var wx = (e.clientX - r.left - miniDim.ox) / miniK, wy = (e.clientY - r.top - miniDim.oy) / miniK;
-        aller(d3.zoomIdentity.translate(GOUT + (zone.clientWidth - GOUT) / 2 - t.k * wx, zone.clientHeight / 2 - t.k * wy).scale(t.k), false);
+        centrerSur({ x: (e.clientX - r.left - miniDim.ox) / miniK, y: (e.clientY - r.top - miniDim.oy) / miniK }, t.k, false, false);
       }
       var tireMini = false;
       mini.addEventListener('pointerdown', function (e) { tireMini = true; mini.setPointerCapture(e.pointerId); versMini(e); });
       mini.addEventListener('pointermove', function (e) { if (tireMini) versMini(e); });
       mini.addEventListener('pointerup', function () { tireMini = false; });
 
+      /* ---- choisir une personne : la case s'inverse, le panneau propose sa famille et sa fiche ---- */
       function choisir(id, opts) {
         opts = opts || {};
         var p = CG.personne(id);
         if (!p) return;
         COMPLET.choisi = id;
-        CG.$$('.cg-cc', cont).forEach(function (b) { b.classList.toggle('est-choisi', b.getAttribute('data-cc-id') === id); });
+        CG.$$('.cg-cc', casesEl).forEach(function (b) { b.classList.toggle('est-choisi', b.getAttribute('data-cc-id') === id); });
         var cj = CG.conjoints(p), ks = CG.enfants(p.id);
         fiche.innerHTML = '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-fiche-fermer" aria-label="Fermer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' +
           '<p class="ui-label">Génération ' + CG.romain(p.generation || 1) + '</p>' +
@@ -731,19 +843,23 @@
         if (opts.viser) viser(id, true);
         if (opts.focus) { var a = fiche.querySelector('.ui-btn:not(.cg-fiche-fermer)'); if (a) a.focus({ preventScroll: true }); }
       }
-      function fermer() { fiche.hidden = true; COMPLET.choisi = null; CG.$$('.cg-cc.est-choisi', cont).forEach(function (b) { b.classList.remove('est-choisi'); }); }
+      function fermer() { fiche.hidden = true; COMPLET.choisi = null; CG.$$('.cg-cc.est-choisi', casesEl).forEach(function (b) { b.classList.remove('est-choisi'); }); }
+      casesEl.addEventListener('click', function (e) { var b = e.target.closest('.cg-cc'); if (b) choisir(b.getAttribute('data-cc-id')); });
       fiche.addEventListener('click', function (e) { if (e.target.closest('.cg-fiche-fermer')) fermer(); });
       function echap(e) { if (e.key === 'Escape' && !fiche.hidden && !document.querySelector('#bulle:not([hidden])')) fermer(); }
       document.addEventListener('keydown', echap);
       etat.nettoyer.push(function () { document.removeEventListener('keydown', echap); });
 
       root.querySelector('[data-cc="tout"]').addEventListener('click', function () { toutVoir(true); });
-      root.querySelector('[data-cc="recentrer"]').addEventListener('click', function () { if (COMPLET.choisi) viser(COMPLET.choisi, true); else depart(true); });
+      root.querySelector('[data-cc="recentrer"]').addEventListener('click', function () { if (COMPLET.choisi) viser(COMPLET.choisi, true); else departVue(true); });
       root.querySelector('[data-cc="plus"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1.4); });
       root.querySelector('[data-cc="moins"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1 / 1.4); });
       brancherRecherche(root, etat.nettoyer, function (id) {
-        var cible2 = cases.some(function (c) { return c.id === id; }) ? id : null;
-        if (!cible2) { etatEl.hidden = false; etatEl.innerHTML = CG.esc(CG.nom(CG.personne(id))) + ' n’est pas encore relié à l’arbre : <a href="#/arbre/' + CG.esc(id) + '">voir sa fiche de famille</a>.'; return; }
+        if (!cases.some(function (c) { return c.id === id; })) {
+          etatEl.hidden = false;
+          etatEl.innerHTML = CG.esc(CG.nom(CG.personne(id))) + ' n’est pas encore relié à l’arbre : <a href="#/arbre/' + CG.esc(id) + '">voir sa famille</a>.';
+          return;
+        }
         choisir(id, { viser: true, focus: true });
       });
       function surTaille() { preparerMini(); demander(); }
@@ -751,7 +867,7 @@
       etat.nettoyer.push(function () { window.removeEventListener('resize', surTaille); });
 
       preparerMini();
-      if (COMPLET.t) aller(COMPLET.t, false); else depart(false);
+      if (COMPLET.t) aller(COMPLET.t, false); else departVue(false);
       if (COMPLET.choisi) choisir(COMPLET.choisi);
       demander();
     }

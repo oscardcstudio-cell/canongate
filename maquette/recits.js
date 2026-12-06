@@ -528,10 +528,6 @@ window.CANON_RECITS = {
 
   lacunes: [
     {
-      titre: "La devise",
-      appel: "Nous avons le blason, nous n’avons pas de devise. Quelqu’un a peut-être lu une phrase sous un tableau, sur un cachet ou dans un livre de famille. Elle compte telle qu’on s’en souvient, même sans orthographe sûre."
-    },
-    {
       titre: "Bongenoult aujourd’hui",
       appel: "Nous ne savons pas si le château de Bongenoult existe encore, ni où il se trouvait dans le hameau. Quelqu’un y est peut-être passé, ou garde une photo ancienne. Une photo, un nom de rue ou le souvenir d’un trajet suffit."
     },
