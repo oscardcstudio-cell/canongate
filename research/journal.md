@@ -95,3 +95,13 @@ Découverte · Fichiers : research/agents/2026-12-04-mahul-gallica.md
 - [DÉDUCTION] p. 183 nomme le vendeur de 1786 « Melchior de Canongettes » ; la généalogie (p. 196) et la vente détaillée disent André : on garde André, à trancher sur le contrat (AD Aude, Plauzolles).
 
 > Restent : Belissens (t. I p. 378, t. II p. 634, t. III pp. 29 et 38), t. IV pp. 423 et 425, t. V pp. 182 et 605.
+
+## 2026-12-06
+
+### L'arbre va jusqu'à aujourd'hui (import privé)
+
+Dossier · Fichiers : data/private/famille.json (non versionné), scripts/import-prive.mjs
+
+- Descendance de Joseph (1872-1935) importée dans la base du site par `node scripts/import-prive.mjs` : 135 personnes (Jacques 33, André 54, Bernard 13, Jeanne 18, Marie 40), vivants compris ; l'arbre en ligne compte 175 personnes et plus aucun emplacement vide. Sources : mémoire de la famille (Oscar, 4 et 6 décembre 2026) pour les enfants d'André, Nicolas fils d'Isabelle, Patrick fils de Jacques, Hubert décédé ; arbres Geneanet (patber33, lionserge, virgile81) pour le reste [NON VÉRIFIÉ].
+
+> À compléter par la famille (par le chat du site) : le ou les enfants d'Hubert qui manquent, l'année de décès d'Hubert, les dates des enfants et petits-enfants d'André, les rattachements flous des branches d'Aboville et de Syette de Villette, le père de Nicolas.
