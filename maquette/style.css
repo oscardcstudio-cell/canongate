@@ -188,12 +188,12 @@ main.est-entree { animation: cg-entree var(--cg-d-vue) var(--ease-out); }
 .cg-voir-tout { margin-top: var(--s4); }
 
 /* pied : comment lire, puis les sources, à voix basse */
-.cg-pied { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5) var(--s7); }
+.cg-pied { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5) var(--s7); max-width: var(--cg-mesure); }
 .cg-pied-lire { display: grid; gap: var(--s4); align-content: start; }
 .cg-pied .cg-lecture { font-size: var(--cg-t-petit); line-height: var(--lh-body); color: var(--ink-muted); }
 .cg-sources { list-style: none; margin: 0; padding: 0; font-size: var(--cg-t-petit); line-height: var(--cg-lh-lecture); color: var(--ink-muted); }
-.cg-sources li { display: inline; }
-.cg-sources li + li::before { content: " · "; }
+.cg-sources { display: grid; gap: var(--s2); max-width: var(--cg-mesure); }
+.cg-sources li { padding-block: var(--s1); border-bottom: var(--bw) solid var(--rule); }
 
 /* ---------- vues pleines (arbre, carte) ---------- */
 body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }

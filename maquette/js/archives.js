@@ -125,6 +125,21 @@
     });
   }
 
+  /* Toutes les sources citées par les faits du site, avec le nombre de faits qui s'appuient sur chacune. */
+  function sources() {
+    var n = {};
+    function compter(ids) { (ids || []).forEach(function (k) { n[k] = (n[k] || 0) + 1; }); }
+    D.persons.forEach(function (p) { compter(p.sources); });
+    D.places.forEach(function (l) { compter(l.sources); });
+    D.events.forEach(function (e) { compter(e.source ? [e.source] : []); });
+    var ids = Object.keys(D.sources).sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); });
+    return '<section class="ui-section" id="sources"><div class="ui-section-tete"><h2>Les sources</h2><span class="ui-meta">' + ids.length + ' sources</span></div>' +
+      '<p class="cg-lecture">Les livres, les archives, les arbres et la mémoire de la famille sur lesquels s’appuient les faits du site.</p>' +
+      '<ul class="cg-sources">' + ids.map(function (k) {
+        return '<li>' + CG.lienSource(k) + (n[k] ? ' <span class="ui-meta">· ' + n[k] + (n[k] > 1 ? ' faits' : ' fait') + '</span>' : '') + '</li>';
+      }).join('') + '</ul></section>';
+  }
+
   CG.views.documents = {
     titre: 'Documents',
     render: function (root, args) {
@@ -155,9 +170,10 @@
         '<section class="ui-section"><div class="ui-section-tete"><h2>Les documents</h2><span class="ui-meta" data-compte></span></div>' +
         filtres(sel) +
         '<table class="ui-table cg-table-docs"><thead><tr><th>Document</th><th class="c-date">Année</th><th>Personnes</th><th>Lieux</th><th class="c-etat">État</th><th><span class="ui-sr">Action</span></th></tr></thead><tbody></tbody></table>' +
-        '</section></div>';
+        '</section>' + sources() + '</div>';
       brancherFiltres();
       lignes();
+      if (args[0] === 'sources') setTimeout(function () { var ancre = root.querySelector('#sources'); if (ancre) ancre.scrollIntoView({ block: 'start' }); }, 80);
 
       var zone = root.querySelector('[data-zone]');
       var input = root.querySelector('#depot-fichier');

@@ -72,12 +72,7 @@
     return '<div class="cg-pied-lire">' +
       '<div class="ui-section-tete"><h2>Comment lire</h2></div>' +
       '<p class="cg-lecture">Chaque fait dit d’où on le tient. Un trait plein pour ce qu’une source affirme, des tirets pour une déduction, des pointillés pour ce que personne n’a encore vérifié, un trait creux pour la légende. Touchez une marque pour lire sa source.</p>' +
-      CG.legende() + '</div>' +
-      '<div class="cg-pied-sources">' +
-      '<div class="ui-section-tete"><h2>Sources</h2></div>' +
-      '<ul class="cg-sources">' + Object.keys(D.sources).map(function (k) {
-        return '<li>' + CG.lienSource(k) + '</li>';
-      }).join('') + '</ul></div>';
+      CG.legende() + '<p class="cg-petit"><a href="#/documents/sources">Toutes les sources</a>, dans Documents.</p></div>';
   }
 
   CG.views.accueil = {
