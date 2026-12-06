@@ -78,18 +78,17 @@
     --cg-rail-y: 26px;         /* hauteur du crochet : la ligne du prénom */
     --cg-rail-y-centre: 36px;  /* la personne au centre : la ligne de sa génération */
 
-    /* arbre, vue d'ensemble dessinée (nombres lus par le script, en px du dessin) */
-    --cg-ens-col: 340;         /* une colonne par génération */
-    --cg-ens-ligne: 28;        /* hauteur d'une personne seule */
-    --cg-ens-sous-col: 330;    /* une fratrie sans descendance rangée côte à côte : pas d'une colonne à l'autre */
-    --cg-ens-ecart: 2;         /* entre frères et sœurs */
-    --cg-ens-ecart-cousins: 18;/* entre deux fratries */
-    --cg-ens-coude: 24;        /* le filet tourne juste avant la colonne de l'enfant */
+    /* arbre, vue d'ensemble dessinée (nombres lus par le script, en px du dessin à zoom 1) */
+    --cg-ens-col: 180;         /* une colonne : une branche et la liste de ses enfants */
+    --cg-ens-rang: 44;         /* d'une génération à la suivante */
+    --cg-ens-ligne: 26;        /* d'un nom au suivant dans une liste d'enfants */
+    --cg-ens-retrait: 14;      /* retrait d'une liste d'enfants sous leur parent */
     --cg-ens-point: 4;         /* rayon du point d'une personne, à l'écran */
-    --cg-ens-gen-ecart: 64px;  /* hauteur du bandeau des générations */
-    --cg-ens-etiquette-l: 320px;
-    --cg-ens-loin: .6;         /* sous ce zoom, le prénom seul : on voit plus de monde */
-    --cg-ens-cible: 26px;      /* hauteur d'un nom à la souris ; au doigt, --hit */
+    --cg-ens-gouttiere: 96px;  /* marge des repères de génération */
+    --cg-ens-etiquette-max: 560px; /* un nom ne s'allonge pas au-delà, même avec toute la place */
+    --cg-ens-zoom-max: 1.25;   /* « Tout voir » ne grossit pas au-delà */
+    --cg-ens-zoom-lisible: .6; /* ni ne réduit en deçà : 16 px y deviennent 10, la limite */
+    --cg-ens-cible: 22px;      /* hauteur d'un nom à la souris ; au doigt, --hit */
     --cg-ens-trait: 1.5px;
     --cg-ens-trait-fort: 3px;
     --cg-ens-tiret: 6px;

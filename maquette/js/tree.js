@@ -1,7 +1,8 @@
 /* Arbre. Deux échelles, toujours dans cet ordre : la famille entière d'abord, une personne ensuite.
    Vue d'ensemble (#/arbre) : toute la descendance depuis l'ancêtre le plus ancien.
-     Bureau et tablette : arbre dessiné de gauche à droite, une colonne par génération, siècles en bandes ;
-     on parcourt et on zoome (glisser, pincer, Ctrl + molette) ; les noms se posent selon la place, grandes branches d'abord.
+     Bureau et tablette couchée : arbre dessiné de haut en bas, une rangée par génération, repères dans la marge ;
+     la lignée descend en colonne, les branches s'ouvrent vers la droite, la dernière génération en « +N » qu'on déplie ;
+     on parcourt et on zoome (glisser, pincer, Ctrl + molette) ; les ancêtres qui ont une suite sont toujours nommés.
      Téléphone et tablette debout (sous 960 px) : la même famille en arborescence verticale, générations I à IX ouvertes, chaque branche se replie.
    Détail (#/arbre/<id>) : la personne au centre, ses parents, sa fratrie, ses enfants, sa lignée ; retour à toute la famille.
    La forme du trait dit le statut du lien (plein, tirets, pointillés, double), jamais une couleur.
@@ -335,201 +336,201 @@
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-z="plus" aria-label="Rapprocher"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn" data-z="moins" aria-label="Éloigner"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>' +
       '<button type="button" class="ui-btn ui-btn--2" data-z="tout">Tout voir</button>' +
+      '<button type="button" class="ui-btn ui-btn--2" data-ens-tout></button>' +
+      '<details class="cg-ens-legende"><summary class="ui-btn ui-btn--2">Lire les traits</summary><div class="cg-ens-legende-corps">' + CG.legende() + '</div></details>' +
       '</div></div>' +
       '<div class="cg-ens">' +
-      '<svg class="cg-arbre-svg" role="img" aria-label="Arbre de descendance de la famille, une colonne par génération"><g class="cg-arbre-monde"></g></svg>' +
-      '<div class="cg-ens-gens" aria-hidden="true"></div>' +
+      '<svg class="cg-arbre-svg" role="img" aria-label="Arbre de la famille, une rangée par génération"><g class="cg-arbre-monde"></g></svg>' +
       '<div class="cg-ens-noms"></div>' +
-      '<details class="cg-ens-legende"><summary class="ui-label">Lire les traits</summary>' + CG.legende() + '</details>' +
+      '<div class="cg-ens-gens" aria-hidden="true"></div>' +
       '<section class="cg-ens-fiche" aria-live="polite" hidden></section>' +
       '</div></div>';
 
     var zone = root.querySelector('.cg-ens');
     var svgEl = root.querySelector('.cg-arbre-svg');
-    var svg = d3.select(svgEl);
-    var monde = svg.select('.cg-arbre-monde');
+    var monde = d3.select(svgEl).select('.cg-arbre-monde');
     var nomsEl = root.querySelector('.cg-ens-noms');
     var gensEl = root.querySelector('.cg-ens-gens');
     var fiche = root.querySelector('.cg-ens-fiche');
+    var toutBtn = root.querySelector('[data-ens-tout]');
     var arbre = root.querySelector('.cg-arbre-plein');
     arbre.setAttribute('data-vue', 'ensemble');
     arbre.setAttribute('data-personnes', String(D.persons.length));
 
-    var COL = CG.jetonNum('--cg-ens-col'), L1 = CG.jetonNum('--cg-ens-ligne');
-    var EF = CG.jetonNum('--cg-ens-ecart'), EC = CG.jetonNum('--cg-ens-ecart-cousins'), COUDE = CG.jetonNum('--cg-ens-coude');
-    var POINT = CG.jetonNum('--cg-ens-point'), GEN_ECART = CG.jetonNum('--cg-ens-gen-ecart');
+    var SLOT = CG.jetonNum('--cg-ens-col'), ROW = CG.jetonNum('--cg-ens-rang'), PAS = CG.jetonNum('--cg-ens-ligne');
+    var RETRAIT = CG.jetonNum('--cg-ens-retrait'), POINT = CG.jetonNum('--cg-ens-point'), GOUT = CG.jetonNum('--cg-ens-gouttiere');
+    var MARGE = CG.jetonNum('--s5'), ECART = CG.jetonNum('--s2'), ETIQ = CG.jetonNum('--cg-ens-etiquette-max');
+    var gmin = Infinity, gmax = -Infinity;
+    Object.keys(F.noeuds).forEach(function (id) { var g = F.noeuds[id].gen; gmin = Math.min(gmin, g); gmax = Math.max(gmax, g); });
+    ENS.ouverts = ENS.ouverts || {}; ENS.groupes = ENS.groupes || {};
 
-    /* mise en page : d3.tree range les branches sans chevauchement, la colonne vient de la génération */
-    /* la dernière génération, la plus nombreuse : une fratrie de trois enfants ou plus se range en colonnes côte à côte,
-       au-delà de la dernière colonne ; l'arbre perd en hauteur ce qu'il prend en largeur, et aucune génération ne se mélange à une autre */
-    var SOUS = CG.jetonNum('--cg-ens-sous-col');
-    var gmax = d3.max(Object.keys(F.noeuds), function (id) { return F.noeuds[id].gen; });
-    Object.keys(F.noeuds).forEach(function (id) {
-      var n = F.noeuds[id];
-      n.paquet = null;
-      /* seulement si tous les liens sont des faits : un lien incertain garde son propre trait */
-      if (n.kids.length >= 3 && n.kids.every(function (k) { return !k.kids.length && k.gen === gmax && statutLien(k.p) === 'fait'; })) {
-        var c = Math.min(4, Math.ceil(n.kids.length / 2));
-        n.paquet = { c: c, r: Math.ceil(n.kids.length / c) };
+    /* ce qui se voit d'emblée : tout jusqu'à l'avant-dernière génération ; la dernière, la plus nombreuse, en « +N » qu'on déplie */
+    function ouvert(n) { if (ENS.tout) return true; if (ENS.ouverts[n.p.id] != null) return ENS.ouverts[n.p.id]; return n.gen <= gmax - 2; }
+    function visibles(n) { return n.kids.length && ouvert(n) ? n.kids : []; }
+    function groupeOuvert(n) { return ENS.tout || !!ENS.groupes[n.p.id]; }
+    function rangY(g) { return (g - gmin) * ROW; }
+
+    /* mise en page : une rangée par génération ; la lignée descend dans sa colonne, les enfants qui ont une suite s'ouvrent
+       vers la droite, une fratrie sans suite pend en liste sous son parent. Quand une fratrie a des branches, ses membres
+       sans suite se resserrent en « +N frères et sœurs » à côté du dernier qui en a une. */
+    var liste = [];
+    function disposer() {
+      liste = [];
+      Object.keys(F.noeuds).forEach(function (id) { var n = F.noeuds[id]; n.pile = null; n.note = null; n.vu = false; n.lien = null; });
+      function place(n, s) {
+        n.X = s * SLOT; n.Y = rangY(n.gen); n.vu = true; liste.push(n);
+        var ks = visibles(n);
+        var lignes = ks.filter(function (k) { return visibles(k).length; });
+        var feuilles = ks.filter(function (k) { return !visibles(k).length; });
+        var next = s;
+        /* la mention se pose sur le dernier enfant qui a une suite : à sa droite, la rangée est libre */
+        if (feuilles.length && lignes.length && !groupeOuvert(n)) lignes[lignes.length - 1].note = { parent: n, feuilles: feuilles };
+        else if (feuilles.length) {
+          feuilles.forEach(function (k, i) { k.X = n.X + RETRAIT; k.Y = rangY(k.gen) + i * PAS; k.pile = n; k.vu = true; liste.push(k); });
+          if (lignes.length) next = s + 1;
+        }
+        lignes.forEach(function (k) { next = place(k, next); });
+        return Math.max(next, s + 1);
       }
-    });
-    function hautN(n) { return n.paquet ? Math.max(L1, n.paquet.r * L1 + (n.paquet.r - 1) * EF) : L1; }
-    var h = d3.hierarchy({ kids: F.racines }, function (d) { return d.paquet ? null : d.kids; });
-    d3.tree().nodeSize([1, COL]).separation(function (a, b) { return (hautN(a.data) + hautN(b.data)) / 2 + (a.parent === b.parent ? EF : EC); })(h);
-    var gmin = Infinity, liste = [];
-    h.descendants().forEach(function (d) { if (d.depth) { gmin = Math.min(gmin, d.data.gen); liste.push(d.data); } });
-    h.descendants().forEach(function (d) {
-      if (!d.depth) return;
-      var n = d.data;
-      n.X = (n.gen - gmin) * COL; n.Y = d.x;
-      if (n.paquet) {
-        var haut0 = n.Y - hautN(n) / 2 + L1 / 2;
-        /* rangés par colonnes, de haut en bas puis de gauche à droite : chaque colonne pend à une barre posée au-dessus */
-        n.paquet.haut = haut0 - L1 / 2;
-        n.kids.forEach(function (k, i) {
-          k.col = Math.floor(i / n.paquet.r);
-          k.X = (k.gen - gmin) * COL + k.col * SOUS;
-          k.Y = haut0 + (i % n.paquet.r) * (L1 + EF);
-          liste.push(k);
-        });
-      }
-    });
-    var minY = d3.min(liste, function (n) { return n.Y - L1 / 2; }), maxY = d3.max(liste, function (n) { return n.Y + L1 / 2; });
-    var maxX = d3.max(liste, function (n) { return n.X; }) + CG.jetonNum('--cg-ens-etiquette-l');
+      var s = 0;
+      F.racines.forEach(function (r) { s = place(r, s); });
+    }
 
-    /* siècles : une bande par siècle, une sur deux légèrement teintée */
-    var gens = [];
-    liste.forEach(function (n) { if (gens.indexOf(n.gen) < 0) gens.push(n.gen); });
-    gens.sort(function (a, b) { return a - b; });
-    var bandes = [];
-    gens.forEach(function (g) {
-      var s = libelleGen(g);
-      var b = bandes[bandes.length - 1];
-      if (b && b.s === s) b.fin = g; else bandes.push({ s: s, debut: g, fin: g });
-    });
-    var bandesG = monde.append('g').attr('class', 'cg-ens-bandes');
-    bandes.forEach(function (b, i) {
-      if (i % 2 === 0) return;
-      bandesG.append('rect').attr('class', 'cg-ens-bande')
-        .attr('x', (b.debut - gmin) * COL - COUDE * 1.5).attr('width', (b.fin - b.debut + 1) * COL)
-        .attr('y', minY - COL).attr('height', maxY - minY + COL * 2);
-    });
-
-    /* liens : du point du parent, un coude avant la colonne de l'enfant ; la forme dit le statut */
-    var liensG = monde.append('g').attr('class', 'cg-ens-liens');
-    var R = CG.jetonNum('--s2');
-    liste.forEach(function (n) {
-      if (!n.haut) return;
-      var a = n.haut, xm = n.X - COUDE, d;
-      if (a.paquet) return;   /* fratrie groupée : un seul filet vers son cadre, tracé plus bas */
-      if (Math.abs(n.Y - a.Y) < 1) d = 'M' + a.X + ' ' + a.Y + 'H' + n.X;
-      else {
-        var s = n.Y > a.Y ? 1 : -1, r = Math.min(R, Math.abs(n.Y - a.Y) / 2);
-        d = 'M' + a.X + ' ' + a.Y + 'H' + (xm - r) + 'Q' + xm + ' ' + a.Y + ' ' + xm + ' ' + (a.Y + s * r) +
-          'V' + (n.Y - s * r) + 'Q' + xm + ' ' + n.Y + ' ' + (xm + r) + ' ' + n.Y + 'H' + n.X;
-      }
-      var st = statutLien(n.p);
-      n.lien = liensG.append('path').attr('class', 'cg-ens-lien').attr('data-statut', st).attr('d', d);
-      if (st === 'legende') n.creux = liensG.append('path').attr('class', 'cg-ens-lien-creux').attr('d', d);
-    });
-    /* fratries groupées : le filet du parent entre dans un cadre fin qui tient les enfants ensemble */
-    liste.forEach(function (n) {
-      if (!n.paquet) return;
-      var x0 = n.kids[0].X - COUDE / 2, pq = n.paquet;
-      var hBloc = pq.r * L1 + (pq.r - 1) * EF;
-      n.lien = liensG.append('path').attr('class', 'cg-ens-lien').attr('data-statut', 'fait').attr('d', 'M' + n.X + ' ' + n.Y + 'H' + x0);
-      liensG.append('rect').attr('class', 'cg-ens-fratrie')
-        .attr('x', x0).attr('y', pq.haut - EF).attr('width', pq.c * SOUS - COUDE).attr('height', hBloc + EF * 2);
-    });
-    var points = monde.append('g').attr('class', 'cg-ens-points').selectAll('circle').data(liste).enter().append('circle')
-      .attr('class', function (n) { return 'cg-ens-point' + (n.p.placeholder ? ' est-vide' : ''); })
-      .attr('data-id', function (n) { return n.p.id; })
-      .attr('cx', function (n) { return n.X; }).attr('cy', function (n) { return n.Y; });
-
-    /* noms : à taille fixe, posés par ordre d'importance (la personne choisie et ses ancêtres, puis les grandes branches) tant qu'ils ne se chevauchent pas */
-    nomsEl.innerHTML = liste.map(function (n) {
-      return '<button type="button" class="cg-ens-n' + (n.p.placeholder ? ' cg-ens-n--vide' : '') + '" data-ens="' + CG.esc(n.p.id) + '" hidden aria-label="' +
-        CG.esc(CG.nom(n.p) + ', ' + CG.vieTexte(n.p) + ', génération ' + CG.romain(n.gen)) + '">' +
-        '<span class="cg-ens-prenom">' + CG.esc(CG.prenom(n.p)) + '</span>' +
+    function etiquette(n) {
+      var p = n.p, cache = n.kids.length && !visibles(n).length;
+      var h = '<div class="cg-ens-n' + (p.placeholder ? ' cg-ens-n--vide' : '') + '" data-ens="' + CG.esc(p.id) + '" hidden>' +
+        '<span class="cg-ens-l1"><button type="button" class="cg-ens-nom" aria-label="' + CG.esc(CG.nom(p) + ', ' + CG.vieTexte(p) + ', génération ' + CG.romain(n.gen)) + '">' +
+        '<span class="cg-ens-prenom">' + CG.esc(CG.prenom(p)) + '</span>' +
         (n.conj.length ? '<span class="cg-ens-cj">= ' + CG.esc(n.conj.map(CG.prenom).join(', ')) + '</span>' : '') +
-        '<span class="cg-ens-dates">' + datesNoeud(n.p) + '</span>' +
-        '</button>';
-    }).join('');
-    var boutons = {};
-    CG.$$('.cg-ens-n', nomsEl).forEach(function (b) { boutons[b.getAttribute('data-ens')] = b; });
-    /* mesure une fois, tous visibles mais transparents */
-    /* deux mesures : le nom complet (prénom, conjoint, dates) et, de loin, le prénom seul */
-    nomsEl.classList.add('est-mesure');
-    CG.$$('.cg-ens-n', nomsEl).forEach(function (b) { b.hidden = false; });
-    liste.forEach(function (n) { var b = boutons[n.p.id]; n.wl = b.offsetWidth; n.h = b.offsetHeight; });
-    nomsEl.classList.add('est-loin');
-    liste.forEach(function (n) { var b = boutons[n.p.id]; n.wc = b.offsetWidth; b.hidden = true; });
-    nomsEl.classList.toggle('est-mesure', false);
-    nomsEl.classList.toggle('est-loin', false);
-    var LOIN = CG.jetonNum('--cg-ens-loin'), loin = null;
+        '<span class="cg-ens-dates">' + datesNoeud(p) + '</span></button>' +
+        (cache ? '<button type="button" class="cg-ens-plus" data-plus="' + CG.esc(p.id) + '" aria-label="' + CG.esc('Afficher les ' + nbEnfants(n.kids.length) + ' de ' + CG.prenom(p)) + '">+' + n.kids.length + '</button>' : '');
+      /* les frères et sœurs sans descendance, resserrés sur la même ligne : un ou deux par leur prénom, au-delà leur nombre */
+      if (n.note) {
+        var f = n.note.feuilles;
+        h += '<button type="button" class="cg-ens-note" data-groupe="' + CG.esc(n.note.parent.p.id) + '" aria-label="' + CG.esc('Afficher ' + (f.length > 1 ? 'les ' + f.length + ' frères et sœurs' : 'le frère ou la sœur') + ' de ' + CG.prenom(p) + ' : ' + f.map(function (k) { return CG.prenom(k.p); }).join(', ')) + '">' +
+          (f.length <= 2 ? '+ ' + CG.esc(f.map(function (k) { return CG.prenom(k.p); }).join(', ')) : '+' + f.length + ' frères et sœurs') + '</button>';
+      }
+      return h + '</span></div>';
+    }
 
-    var ordre = liste.slice().sort(function (a, b) { return b.desc - a.desc || a.gen - b.gen || a.Y - b.Y; });
-    function prioritaires() {
-      var n = ENS.choisi && F.noeuds[ENS.choisi];
-      return n ? cheminVers(n).reverse() : [];
+    var boutons = {}, ordre = [], points;
+    function construire() {
+      disposer();
+      monde.selectAll('*').remove();
+      /* liens : la forme dit le statut */
+      var liensG = monde.append('g').attr('class', 'cg-ens-liens');
+      var R = CG.jetonNum('--s2');
+      function coude(x1, y1, x2, y2, ym) {
+        if (Math.abs(x1 - x2) < 1) return 'M' + x1 + ' ' + y1 + 'V' + y2;
+        var sx = x2 > x1 ? 1 : -1;
+        if (ym == null) return 'M' + x1 + ' ' + y1 + 'V' + (y2 - R) + 'Q' + x1 + ' ' + y2 + ' ' + (x1 + sx * R) + ' ' + y2 + 'H' + x2;
+        return 'M' + x1 + ' ' + y1 + 'V' + (ym - R) + 'Q' + x1 + ' ' + ym + ' ' + (x1 + sx * R) + ' ' + ym + 'H' + (x2 - sx * R) + 'Q' + x2 + ' ' + ym + ' ' + x2 + ' ' + (ym + R) + 'V' + y2;
+      }
+      liste.forEach(function (n) {
+        if (!n.haut || !n.haut.vu) return;
+        var a = n.haut;
+        var d = n.pile ? coude(a.X, a.Y, n.X, n.Y) : coude(a.X, a.Y, n.X, n.Y, n.Y - ROW / 2);
+        var st = statutLien(n.p);
+        n.lien = liensG.append('path').attr('class', 'cg-ens-lien').attr('data-statut', st).attr('d', d);
+        if (st === 'legende') liensG.append('path').attr('class', 'cg-ens-lien-creux').attr('d', d);
+      });
+      points = monde.append('g').attr('class', 'cg-ens-points').selectAll('circle').data(liste).enter().append('circle')
+        .attr('class', function (n) { return 'cg-ens-point' + (n.p.placeholder ? ' est-vide' : ''); })
+        .attr('data-id', function (n) { return n.p.id; })
+        .attr('cx', function (n) { return n.X; }).attr('cy', function (n) { return n.Y; });
+      points.on('click', function (e, n) { choisir(n.p.id); });
+
+      /* noms : deux mesures, complet (prénom, conjoint, dates) et court (prénom seul) */
+      /* place libre à droite de chaque personne : jusqu'à la prochaine personne de sa rangée */
+      liste.forEach(function (n) {
+        n.libre = Infinity;
+        liste.forEach(function (m) { if (m !== n && m.X > n.X && Math.abs(m.Y - n.Y) < PAS * 0.9) n.libre = Math.min(n.libre, m.X - n.X); });
+      });
+      nomsEl.innerHTML = liste.map(etiquette).join('');
+      boutons = {};
+      CG.$$('.cg-ens-n', nomsEl).forEach(function (b) { boutons[b.getAttribute('data-ens')] = b; });
+      nomsEl.classList.add('est-mesure');
+      liste.forEach(function (n) { boutons[n.p.id].hidden = false; });
+      liste.forEach(function (n) { var b = boutons[n.p.id]; n.wl = b.offsetWidth; n.h = b.offsetHeight; });
+      liste.forEach(function (n) { boutons[n.p.id].classList.add('est-court'); });
+      liste.forEach(function (n) { n.wc = boutons[n.p.id].offsetWidth; });
+      liste.forEach(function (n) { boutons[n.p.id].classList.add('est-mini'); });
+      liste.forEach(function (n) { var b = boutons[n.p.id]; n.wp = b.offsetWidth; b.classList.remove('est-court', 'est-mini'); b.hidden = true; n.mode = null; });
+      nomsEl.classList.remove('est-mesure');
+      /* ordre de pose : la personne choisie et ses ancêtres, puis toute personne qui a une suite (de la plus ancienne génération
+         à la plus récente), puis celles qui ont des enfants repliés, puis les autres */
+      function rang(n) { return visibles(n).length ? 0 : (n.kids.length ? 1 : 2); }
+      ordre = liste.slice().sort(function (a, b) { return rang(a) - rang(b) || a.gen - b.gen || a.X - b.X || a.Y - b.Y; });
+      choisirClasses();
+      toutBtn.textContent = ENS.tout ? 'Replier' : 'Tout déplier';
+      zoom.scaleExtent([Math.min(cadre().k * 0.7, 0.4), 3]);
     }
 
     var t = d3.zoomIdentity, prevu = false;
+    function prioritaires() { var n = ENS.choisi && F.noeuds[ENS.choisi]; return n && n.vu ? cheminVers(n).reverse() : []; }
     function poser() {
       prevu = false;
       var W = zone.clientWidth, H = zone.clientHeight, k = t.k;
       svgEl.style.setProperty('--k', k);
-      if (loin !== (k < LOIN)) { loin = k < LOIN; nomsEl.classList.toggle('est-loin', loin); }
-      liste.forEach(function (n) { n.w = loin ? n.wc : n.wl; });
-      points.attr('r', Math.min(POINT, L1 * k / 4) / k);
-      var places = [], marge = CG.jetonNum('--s1'), vus = {};
-      var bas = H - CG.jetonNum('--s8');
+      if (points) points.attr('r', Math.min(POINT, PAS * k / 4) / k);
+      var places = [], vus = {}, tol = CG.jetonNum('--bw-focus');
+      var bas = H;
       function essayer(n) {
         if (vus[n.p.id]) return;
         vus[n.p.id] = 1;
         var b = boutons[n.p.id];
-        var x = t.x + k * n.X + POINT + marge, y = t.y + k * n.Y - n.h / 2;
-        var ok = x < W && x + n.w > 0 && y < bas && y > GEN_ECART;
+        /* place jusqu'à la colonne suivante : un nom ne déborde jamais sur la colonne d'à côté */
+        var x = t.x + k * n.X + POINT + ECART / 2;
+        var lmax = Math.min(n.libre * k - POINT - ECART * 2, ETIQ, W - x - ECART);
+        /* un ancêtre qui a une suite est toujours nommé : au moins son prénom */
+        if (visibles(n).length) lmax = Math.max(lmax, n.wp);
+        /* trois longueurs : complet (conjoint, dates), court (prénom et mentions), prénom seul */
+        var mode = n.wl <= lmax ? 'long' : (n.wc <= lmax ? 'court' : 'mini');
+        if (mode !== n.mode) { n.mode = mode; b.classList.toggle('est-court', mode !== 'long'); b.classList.toggle('est-mini', mode === 'mini'); }
+        var w = Math.min(mode === 'long' ? n.wl : (mode === 'court' ? n.wc : n.wp), lmax);
+        b.style.maxWidth = Math.max(lmax, 0) + 'px';
+        var y = t.y + k * n.Y - CG.jetonNum('--cg-ens-cible') / 2;
+        var ok = lmax > 0 && x < W && x + w > GOUT && y < bas && y + n.h > 0;
         if (ok) for (var i = 0; i < places.length; i++) {
           var o = places[i];
-          if (x < o.x + o.w + marge && x + n.w + marge > o.x && y < o.y + o.h && y + n.h > o.y) { ok = false; break; }
+          if (x < o.x + o.w && x + w > o.x && y + tol < o.y + o.h && y + n.h > o.y + tol) { ok = false; break; }
         }
         if (!ok) { if (!b.hidden) b.hidden = true; return; }
-        places.push({ x: x, y: y, w: n.w, h: n.h });
+        places.push({ x: x, y: y, w: w, h: n.h });
         b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
         if (b.hidden) b.hidden = false;
       }
       prioritaires().forEach(essayer);
       ordre.forEach(essayer);
-      /* bandeau des générations : numéro et siècle au-dessus de chaque colonne, tant qu'ils ont la place */
+      /* repères de génération, dans la marge de gauche, exactement sur leur rangée */
       gensEl.textContent = '';
-      var fin = -Infinity, sDer = null, ecart = CG.jetonNum('--s4');
+      var fin = -Infinity, sDer = null;
+      var gens = [];
+      liste.forEach(function (n) { if (gens.indexOf(n.gen) < 0 && !n.pile) gens.push(n.gen); });
+      liste.forEach(function (n) { if (n.pile && gens.indexOf(n.gen) < 0) gens.push(n.gen); });
+      gens.sort(function (a, b) { return a - b; });
       gens.forEach(function (g) {
-        var x = t.x + k * (g - gmin) * COL;
-        var s = libelleGen(g);
-        if (x < -GEN_ECART || x > W || x < fin + ecart) return;
+        var y = t.y + k * rangY(g);
+        if (y < 0 || y > H) return;
+        var s = libelleGen(g).replace(' siècle', '');
         var el = document.createElement('span');
         el.className = 'cg-ens-gen';
-        el.style.transform = 'translateX(' + Math.round(x) + 'px)';
         el.innerHTML = '<span class="ui-label">' + CG.romain(g) + '</span>' + (s !== sDer ? '<span class="cg-ens-siecle">' + CG.esc(s) + '</span>' : '');
+        if (s !== sDer) el.setAttribute('title', libelleGen(g));
         gensEl.appendChild(el);
-        fin = x + el.offsetWidth;
-        if (s !== sDer) sDer = s;
+        var hh = el.offsetHeight, top = y - CG.jetonNum('--cg-ens-cible') / 2;
+        if (top < fin) { el.remove(); return; }
+        el.style.transform = 'translateY(' + Math.round(top) + 'px)';
+        fin = top + hh;
+        sDer = s;
       });
     }
     function demander() { if (!prevu) { prevu = true; requestAnimationFrame(poser); } }
 
     var dur = CG.reduit() ? 0 : CG.jetonMs('--cg-d-panneau');
-    /* les noms gardent leur taille à l'écran : le cadrage leur réserve la place à droite */
-    var maxXp = d3.max(liste, function (n) { return n.X; });
-    var bord = d3.max(liste.filter(function (n) { return n.X === maxXp; }), function (n) { return n.wc; }) || 0;
-    function borneMin() {
-      var W = zone.clientWidth, H = zone.clientHeight, m = CG.jetonNum('--s6');
-      return Math.min((W - m * 2 - bord) / (maxXp + COUDE * 2), (H - GEN_ECART - m) / (maxY - minY));
-    }
-    /* le geste se prend sur toute la zone, noms compris : on peut glisser en partant d'un nom ; pas depuis les panneaux */
+    /* le geste se prend sur toute la zone, noms compris ; pas depuis les panneaux */
     var cible = d3.select(zone);
-    var zoom = d3.zoom().scaleExtent([Math.min(borneMin() * 0.8, 0.5), 2.5]).clickDistance(6)
+    var zoom = d3.zoom().clickDistance(6)
       .filter(function (e) { return e.type !== 'wheel' && !e.button && !e.target.closest('.cg-ens-fiche, .cg-ens-legende'); })
       .on('zoom', function (e) { t = e.transform; ENS.t = t; monde.attr('transform', t); demander(); });
     cible.call(zoom).on('dblclick.zoom', null);
@@ -543,33 +544,69 @@
       } else cible.call(zoom.translateBy, -e.deltaX / t.k, -e.deltaY / t.k);
     }, { passive: false });
 
-    function toutVoir(anime) {
+    /* « Tout voir » : cadrage serré sur ce qui est dessiné, à droite de la marge des générations */
+    function cadre() {
       var W = zone.clientWidth, H = zone.clientHeight;
-      var k = borneMin();
-      var tr = d3.zoomIdentity.translate((W - bord - k * (maxXp + COUDE * 2)) / 2 + k * COUDE * 2, GEN_ECART + (H - GEN_ECART - k * (maxY - minY)) / 2 - k * minY).scale(k);
+      var maxX = d3.max(liste, function (n) { return n.X; }) + SLOT, minY = -ROW / 2;
+      var maxY = d3.max(liste, function (n) { return n.Y; }) + PAS;
+      var k = Math.min((W - GOUT - MARGE * 2) / maxX, (H - MARGE * 2) / (maxY - minY), CG.jetonNum('--cg-ens-zoom-max'));
+      /* jamais sous un zoom où les noms se lisent : si tout ne tient pas, on part d'en haut à gauche, de l'ancêtre */
+      k = Math.max(k, CG.jetonNum('--cg-ens-zoom-lisible'));
+      return { k: k, x: GOUT + MARGE + Math.max(0, (W - GOUT - MARGE * 2 - k * maxX) / 2), y: MARGE - k * minY + Math.max(0, (H - MARGE * 2 - k * (maxY - minY)) / 2) };
+    }
+    function toutVoir(anime) {
+      var c = cadre(), tr = d3.zoomIdentity.translate(c.x, c.y).scale(c.k);
       (anime ? cible.transition().duration(dur).ease(d3.easeCubicOut) : cible).call(zoom.transform, tr);
     }
-    function viser(n, k) {
-      var W = zone.clientWidth, H = zone.clientHeight;
-      k = k || Math.max(t.k, 1);
-      var tr = d3.zoomIdentity.translate(W * 0.38 - k * n.X, (H + GEN_ECART) / 2 - k * n.Y).scale(k);
+    function viser(n) {
+      var W = zone.clientWidth, H = zone.clientHeight, k = Math.max(t.k, 1);
+      var tr = d3.zoomIdentity.translate(GOUT + (W - GOUT) * 0.3 - k * n.X, H * 0.4 - k * n.Y).scale(k);
       cible.transition().duration(dur).ease(d3.easeCubicOut).call(zoom.transform, tr);
     }
+    /* déplier ou replier sans perdre sa place : la personne touchée reste sous le doigt */
+    function rebatir(ancre, fn) {
+      var a = F.noeuds[ancre], ax = a && a.vu ? a.X : null, ay = a && a.vu ? a.Y : null;
+      fn();
+      construire();
+      if (ax != null && a.vu) cible.call(zoom.translateBy, ax - a.X, ay - a.Y); else demander();
+    }
 
-    function choisir(id, opts) {
-      opts = opts || {};
-      var n = F.noeuds[id] || (CG.personne(id) && CG.conjoints(CG.personne(id)).map(function (c) { return F.noeuds[c.id]; }).filter(Boolean)[0]);
-      if (!n) return;
-      var p = CG.personne(id);
-      ENS.choisi = n.p.id;
-      var chemin = cheminVers(n);
+    function noeudDe(id) {
+      return F.noeuds[id] || (CG.personne(id) && CG.conjoints(CG.personne(id)).map(function (c) { return F.noeuds[c.id]; }).filter(Boolean)[0]);
+    }
+    /* rendre visible : ouvrir les ancêtres repliés et la fratrie resserrée qui la contient */
+    function reveler(n) {
+      cheminVers(n).forEach(function (m) {
+        if (m === n) return;
+        if (!ouvert(m)) ENS.ouverts[m.p.id] = true;
+      });
+      if (n.haut) {
+        var a = n.haut, lignes = visibles(a).filter(function (k) { return visibles(k).length; });
+        if (lignes.length && lignes.indexOf(n) < 0) ENS.groupes[a.p.id] = true;
+      }
+    }
+    function choisirClasses() {
+      var n = ENS.choisi && F.noeuds[ENS.choisi];
+      var chemin = n && n.vu ? cheminVers(n) : [];
       liste.forEach(function (m) {
         var dans = chemin.indexOf(m) >= 0;
         if (m.lien) m.lien.classed('est-chemin', dans);
         boutons[m.p.id].classList.toggle('est-choisi', m === n);
         boutons[m.p.id].classList.toggle('est-chemin', dans && m !== n);
       });
+    }
+    function choisir(id, opts) {
+      opts = opts || {};
+      var n = noeudDe(id);
+      if (!n) return;
+      if (!n.vu) { rebatir(null, function () { reveler(n); }); }
+      var p = CG.personne(id) || n.p;
+      ENS.choisi = n.p.id;
+      choisirClasses();
       var cj = CG.conjoints(p), ks = CG.enfants(p.id);
+      var nn = F.noeuds[p.id];
+      var bascule = nn && nn.kids.length ? '<button type="button" class="ui-btn ui-btn--2" data-fiche-plier="' + CG.esc(p.id) + '">' +
+        (visibles(nn).length ? 'Masquer ses enfants' : 'Afficher ses ' + nbEnfants(nn.kids.length)) + '</button>' : '';
       fiche.innerHTML = '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-fiche-fermer" aria-label="Fermer"><svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>' +
         '<p class="ui-label">Génération ' + CG.romain(p.generation || n.gen) + '</p>' +
         '<h2 class="cg-fiche-nom">' + CG.esc(CG.nom(p)) + '</h2>' +
@@ -577,20 +614,31 @@
         (cj.length ? '<p class="cg-fiche-fonction">= ' + cj.map(function (c) { return CG.esc(CG.nom(c)); }).join(', ') + '</p>' : '') +
         (ks.length ? '<p class="cg-fiche-fonction">' + nbEnfants(ks.length) + '</p>' : '') +
         '<div class="ui-actions"><a class="ui-btn" href="#/arbre/' + CG.esc(p.id) + '">Voir sa famille</a>' +
-        '<a class="ui-btn ui-btn--2" href="#/personne/' + CG.esc(p.id) + '">Ouvrir la fiche</a></div>';
+        '<a class="ui-btn ui-btn--2" href="#/personne/' + CG.esc(p.id) + '">Ouvrir la fiche</a>' + bascule + '</div>';
       fiche.hidden = false;
       demander();
       if (opts.viser) viser(n);
       if (opts.focus) { var a = fiche.querySelector('.ui-btn'); if (a) a.focus({ preventScroll: true }); }
     }
-    function fermerFiche() {
-      fiche.hidden = true; ENS.choisi = null;
-      liste.forEach(function (m) { if (m.lien) m.lien.classed('est-chemin', false); boutons[m.p.id].classList.remove('est-choisi', 'est-chemin'); });
-      demander();
-    }
-    fiche.addEventListener('click', function (e) { if (e.target.closest('.cg-fiche-fermer')) fermerFiche(); });
-    nomsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-ens]'); if (b) choisir(b.getAttribute('data-ens'), { focus: false }); });
-    points.on('click', function (e, n) { choisir(n.p.id, { viser: t.k < 0.6 }); });
+    function fermerFiche() { fiche.hidden = true; ENS.choisi = null; choisirClasses(); demander(); }
+
+    fiche.addEventListener('click', function (e) {
+      if (e.target.closest('.cg-fiche-fermer')) { fermerFiche(); return; }
+      var b = e.target.closest('[data-fiche-plier]');
+      if (b) {
+        var id = b.getAttribute('data-fiche-plier'), n = F.noeuds[id];
+        rebatir(id, function () { ENS.ouverts[id] = !visibles(n).length; });
+        choisir(id);
+      }
+    });
+    nomsEl.addEventListener('click', function (e) {
+      var plus = e.target.closest('[data-plus]');
+      if (plus) { var id = plus.getAttribute('data-plus'); rebatir(id, function () { ENS.ouverts[id] = true; }); return; }
+      var g = e.target.closest('[data-groupe]');
+      if (g) { var c = g.closest('[data-ens]').getAttribute('data-ens'); rebatir(c, function () { ENS.groupes[g.getAttribute('data-groupe')] = true; }); return; }
+      var b = e.target.closest('.cg-ens-nom');
+      if (b) choisir(b.closest('[data-ens]').getAttribute('data-ens'));
+    });
     function echap(e) { if (e.key === 'Escape' && !fiche.hidden && !document.querySelector('#bulle:not([hidden])')) fermerFiche(); }
     document.addEventListener('keydown', echap);
     etat.nettoyer.push(function () { document.removeEventListener('keydown', echap); });
@@ -598,6 +646,10 @@
     root.querySelector('[data-z="plus"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1.4); });
     root.querySelector('[data-z="moins"]').addEventListener('click', function () { cible.transition().duration(dur / 2).call(zoom.scaleBy, 1 / 1.4); });
     root.querySelector('[data-z="tout"]').addEventListener('click', function () { toutVoir(true); });
+    toutBtn.addEventListener('click', function () {
+      ENS.tout = !ENS.tout; ENS.ouverts = {}; ENS.groupes = {};
+      construire(); toutVoir(true);
+    });
     brancherRecherche(root, etat.nettoyer, function (id) { choisir(id, { viser: true, focus: true }); });
 
     function surTaille() { demander(); }
@@ -605,8 +657,9 @@
     etat.nettoyer.push(function () { window.removeEventListener('resize', surTaille); });
     etat.svgEl = svgEl;
 
+    construire();
     if (ENS.t) cible.call(zoom.transform, ENS.t); else toutVoir(false);
-    if (ENS.choisi && (F.noeuds[ENS.choisi])) choisir(ENS.choisi); else ENS.choisi = null;
+    if (ENS.choisi && F.noeuds[ENS.choisi] && F.noeuds[ENS.choisi].vu) choisir(ENS.choisi); else ENS.choisi = null;
     poser();
   }
 
