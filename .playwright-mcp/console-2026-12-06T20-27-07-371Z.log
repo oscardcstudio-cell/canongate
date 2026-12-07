@@ -1,0 +1,10 @@
+[   84339ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2989811A1/en:1
+[   84808ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2719393A1/en:1
+[   85252ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/WO1999046656A1/en:1
+[   85885ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2441334A1/en:1
+[  101097ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2108734A1/en:1
+[  101501ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2112218A1/en:1
+[  102051ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2108734/en:1
+[  102423ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR9802913A/en:1
+[  102822ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/patent/FR2776089A1/en:1
+[  103300ms] [ERROR] Failed to load resource: the server responded with a status of 503 () @ https://patents.google.com/xhr/query?url=q%3DFR9802913%26num%3D10&exp=:1
