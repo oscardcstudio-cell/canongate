@@ -58,6 +58,9 @@
     --cg-etape-h: 78vh;
     --cg-etape-h-mob: 62vh;
     --cg-recit-carte-mob: 40vh;
+    --cg-recit-carte-replie: calc(var(--hit) + var(--s2) * 2);   /* carte repliée : l'année et le bouton qui la rouvre */
+    --cg-cadre-etiquette: 160px;   /* place gardée à droite des lieux cadrés pour leur nom */
+    --cg-recit-pas-px: 120px;  /* en deçà de ce déplacement de caméra, une étape ne change rien à la carte */
     --cg-voyant: 12px;
     --cg-msg-l: 88%;          /* largeur d'une bulle de message envoyé */
     --cg-skel-court: 60%;
@@ -123,6 +126,7 @@
     /* mouvement */
     --cg-d-panneau: 320ms;
     --cg-d-vue: 220ms;
+    --cg-d-modifier: 1500ms;   /* « Modifier » reste ce temps après le dernier défilement */
     --cg-d-glisse: 900ms;      /* une personne qui change de lieu : un vrai trajet, pas une interface */
     --cg-ease-tiroir: cubic-bezier(0.32, 0.72, 0, 1);
     --cg-decale: 40ms;         /* décalage d'apparition en cascade */
@@ -130,6 +134,7 @@
     --cg-z-voile: 59;
     --cg-z-bulle: 70;
     --cg-z-carte-ui: 5;
+    --cg-z-flottant: 20;       /* « Modifier » des récits : au-dessus du texte et de la carte, sous l'en-tête et le chat */
 
     /* carte : fond en niveaux de gris dérivé du thème (résolu en couleur par le script) */
     --cg-carte-fond: var(--ground);

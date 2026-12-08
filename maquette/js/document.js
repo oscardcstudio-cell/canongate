@@ -83,6 +83,15 @@
       '<span class="ui-vide-titre">Arrivé, pas encore rangé</span><p>Le fichier est bien arrivé. Il s’affichera ici dès qu’il sera rangé.</p></div>';
   }
 
+  /* plein écran pour ce qui se regarde : une image, un PDF ; pas pour un son, un lien ou ce qu'on cherche */
+  function boutonEcran(d) {
+    var face = faceDe(d);
+    var mime = d.mime || (d.type === 'photo' ? 'image/' : d.type === 'audio' ? 'audio/' : 'application/pdf');
+    if (face === 'image') return CG.boutonEcran({ cible: '.cg-docv-objet', classe: 'cg-docv-ecran' });
+    if (face !== 'fichier' || mime.indexOf(MIME.audio) === 0) return '';
+    return CG.boutonEcran({ cible: '.cg-docv-objet', classe: 'cg-docv-ecran' + (mime.indexOf(MIME.photo) === 0 ? '' : ' cg-docv-ecran--pdf') });
+  }
+
   function ligne(label, html) {
     return '<li class="ui-ligne"><span class="ui-label cg-docv-cle">' + label + '</span><span class="ui-ligne-titre">' + html + '</span></li>';
   }
@@ -149,7 +158,7 @@
         '<h1 class="cg-docv-titre">' + CG.esc(d.titre) + '</h1>' +
         '<p class="ui-etat" data-etat="' + etat + '"><span class="ui-voyant" aria-hidden="true"></span>' + CG.NOM_ETAT_DOC[d.statut] + '</p>' +
         '</header>' +
-        '<figure class="cg-docv-objet" data-apercu="' + faceDe(d) + '">' + apercu(d) + '</figure>' +
+        '<figure class="cg-docv-objet" data-apercu="' + faceDe(d) + '">' + apercu(d) + boutonEcran(d) + '</figure>' +
         infos(d) +
         '</div></article>';
       brancherZoom(root);
