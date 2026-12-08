@@ -282,12 +282,16 @@ test('le flux se coupe : le début reste, « Réessayer » relance', async ({ pa
 	await expect(rep.getByRole('button', { name: 'Réessayer' })).toHaveCount(0);
 });
 
-test('sans identifiants ni faux moteur : « pas encore branché », avec un lien pour déposer', async ({ page }) => {
+test('sans identifiants ni faux moteur : « pas encore branché », un seul bouton, un seul avis', async ({ page }) => {
 	await ouvrir(page, SANS);
 	await envoyer(page, 'Bonjour');
 	const rep = page.locator('.cg-msg--site').last();
 	await expect(rep).toContainText('pas encore branché');
-	await expect(rep.getByRole('link', { name: 'Déposer' })).toHaveAttribute('href', '/deposer');
+	await expect(rep.getByRole('button', { name: 'Envoyer comme dépôt' })).toBeVisible();
+	await expect(rep.getByRole('link', { name: 'Déposer' })).toHaveCount(0);
+	/* un second essai remplace l'avis au lieu de l'empiler */
+	await page.getByRole('button', { name: 'Envoyer', exact: true }).click();
+	await expect(page.locator('.cg-msg--site', { hasText: 'pas encore branché' })).toHaveCount(1);
 });
 
 for (const largeur of [320, 360, 768, 1024, 1440]) {
