@@ -36,6 +36,8 @@ export function serveurTus(): Server {
 		relativeLocation: true,
 		// Plafond : espace libre du volume moins 500 Mo. Au-delà, l'envoi est refusé avant d'écrire le moindre octet.
 		onUploadCreate: async (_req, upload) => {
+			// Sans taille annoncée (Upload-Defer-Length), le contrôle de place ne voit rien et l'envoi écrirait sans fin.
+			if (upload.size === undefined) throw { status_code: 400, body: 'Upload-Length requis.' };
 			const libre = await volume.libre(dir);
 			if (libre - (upload.size ?? 0) < PLACE_RESERVEE) throw { status_code: 413, body: MESSAGE_PLEIN };
 			return {};
