@@ -17,6 +17,9 @@ Accès : **OK** = Claude lit directement · **Navigateur** = Oscar ouvre et envo
 | **Persée** | Revues savantes (Mémoires de la Société des arts et sciences de Carcassonne…) | `https://www.persee.fr/search?q=TERME` | OK (kit) |
 | **HathiTrust** | Livres des bibliothèques américaines | `https://catalog.hathitrust.org/api/volumes/brief/oclc/N.json` | Catalogue OK, plein texte Navigateur |
 | **Wikimedia Commons** | Gravures, cartes, blasons libres | `https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=…&format=json` | OK, ralentir si 429 |
+| **API Google Books** | Recherche dans les livres en JSON, sans CAPTCHA (contrairement au site) | `https://www.googleapis.com/books/v1/volumes?q=TERME` | Répond (429 « quota par jour » le 2026-12-09 : réessayer un autre jour, ne pas insister) |
+| **HathiTrust, plein texte** | Un mot dans tous les livres (y compris sous droits : pages seulement) | `https://babel.hathitrust.org/cgi/ls?q1=TERME&anyall1=phrase&lmt=all` | Non testé |
+| **Wikisource** | Textes anciens transcrits (mémoires, annuaires) | `https://fr.wikisource.org/w/api.php?action=query&list=search&srsearch=TERME&format=json` (et `en.`) | Non testé |
 | **Wayback Machine** | Sites disparus (villardonnel.com) | `https://web.archive.org/web/2014*/ADRESSE*` | Lent ; au premier 429, arrêter |
 
 ## France
@@ -45,6 +48,9 @@ Accès : **OK** = Claude lit directement · **Navigateur** = Oscar ouvre et envo
 | **National Records of Scotland, catalogue** | Archives du bourg du Canongate, abbaye de Holyrood | catalogue.nrscotland.gov.uk | Non testé |
 | **Edinburgh City Archives** | Rôles de bourgeois du Canongate | edinburgh.gov.uk (City Archives) | Non testé ; sur demande |
 | **Scottish Record Society** (archive.org) | Registres imprimés : mariages Holyrood/Canongate 1564-1800 | `python scripts/archive.py cherche 'title:(canongate)'` | OK |
+| **The National Archives (Kew), Discovery** | Catalogue de toutes les archives du Royaume-Uni, dont les fonds écossais décrits | `https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery=TERME` (JSON) | Non testé |
+| **National Library of Scotland, Digital Gallery** | Annuaires d'Édimbourg (Post Office directories), cartes, imprimés | `https://digital.nls.uk/` ; cartes : maps.nls.uk | Non testé |
+| **British History Online** | Sources imprimées et histoire locale britanniques, texte intégral | `https://www.british-history.ac.uk/search?query=TERME` | Non testé |
 | **Dictionary of the Older Scottish Tongue** | Formes anciennes du mot Canongate | dsl.ac.uk | OK |
 
 ## scripts/archive.py, pas à pas

@@ -10,7 +10,7 @@ Comment on cherche l'histoire de la famille de Canongettes de Canecaude. Méthod
 | **[FAIT, mémoire de la famille]** | Ce que la famille dit (origine Canongate, André chez Havas, parentés) : un fait, écrit comme tel (`#famille-dit-vrai` du CLAUDE.md). Chercher le document qui le montre reste notre travail |
 | **[NON VÉRIFIÉ]** | Vu dans une source secondaire, un résumé, un arbre en ligne, ou en OCR seulement |
 | **[DÉDUCTION]** | Notre raisonnement, sans source directe |
-| **[FAIT NÉGATIF]** | Cherché et absent : dire où, sur quelle période, avec quels mots. Un résultat vide évite de chercher deux fois |
+| **[FAIT NÉGATIF]** | Cherché et absent : dire où, sur quelle période, avec quels mots, et la qualité de l'OCR. Un résultat vide évite de chercher deux fois. Une source non balayée n'est pas un fait négatif |
 
 Une déduction ne devient jamais un fait par répétition. Une déduction fausse se corrige partout (research/, `maquette/data.js`, récits, base) et s'écrit dans le journal.
 
@@ -22,12 +22,17 @@ Une déduction ne devient jamais un fait par répétition. Une déduction fausse
 4. **Vérification** sur l'image de la page : agent `verificateur`, puis relecture par l'agent principal avant d'écrire dans `research/` ou sur le site.
 5. **Écriture** : chaque fait daté porte aussi son contexte historique sourcé (ce qui se passe à la même date : règne, guerre, révolution, événement local), pour situer le moment plus tard dans le récit. Fichier de recherche du sujet, entrée dans `research/journal.md`, puis le site (passe par `applyChange` ou la démo, jamais une donnée de vivant dans le repo).
 6. **Demandes** : ce qui n'est pas en ligne → demande de copie (`research/modeles/demande-de-copie.md`), rédigée par Claude, envoyée par Oscar.
-7. **Approfondir** : quand une vague semble finie, une seconde cherche ailleurs (autres graphies, autres types de sources, sources citées en note, témoins, parrains, alliés).
+7. **Approfondir** : quand une vague semble finie, l'agent `fouilleur` creuse un chantier (une période, une question) au-delà du nom : il lit autour de chaque mention, suit le réseau des proches (témoins, parrains, alliés, adversaires en justice), remonte les notes des historiens, lit le camp d'en face (procès, fisc, listes d'émigrés) et fait parler les silences. Il tient le carnet `research/fouille/` :
+   - `COUVERTURE.md` : chaque source et son **niveau de lecture** : nom (recherche plein texte), contexte (pages ou mois autour), intégral (tout lu) ;
+   - `RESEAU.md` : les proches à suivre, avec la source où ils apparaissent ;
+   - `NOTES-A-REMONTER.md` : les références citées par les historiens et les courriers d'archives, avec leur état.
+   Règle du rebond : chaque trouvaille donne au moins une piste nouvelle (un proche, une note, une cote, une forme du nom).
 
 ## Pièges
 
 - **OCR** : il se trompe sur les noms et les chiffres (ſ lu f, u/n, rn/m). « Canongètes » sort aussi en « Gannegaude », « Cansecaude », « Guxac » pour Cuxac. Toute citation [FAIT] relue sur l'image : `python scripts/archive.py page ID N`.
-- **Graphies du nom** à chercher toutes : Canongettes, Canongètes, Canongétes, Canongêtes, Canongetes, Canongette, Canecaude, Cannecaude, Gannegaude (OCR), Conecaude, Canongate, Cannongate, Cannongaite, Cannogait.
+- **Graphies du nom** à chercher toutes : Canongettes, Canongètes, Canongétes, Canongêtes, Canongetes, Canongette, Canecaude, Cannecaude, Gannegaude (OCR), Conecaude, Canongate, Cannongate, Cannongaite, Cannogait. Vues aussi dans les sources : Canonguette (Flavigny, *Coblentz*), Canne-Caude (Mailhol), Canongète (La Roque), Canougete (index Geneanet), Cansecaude (OCR).
+- **Lieux-surnoms** des branches, à chercher comme le nom : « de Cumiès » (Louis-Jacob), « de Villaudran » (Jean-Pierre-Hyacinthe ; « André des Canongettes de Villaudran », 1759), « de Canecaude », « de Bongenoult ». Une nouvelle forme ou un nouveau surnom trouvé s'ajoute ici.
 - **Homonymes** : vérifier lieu, métier, proches. Ex. : les Sézille-Canongettes de Noyon (XIXe) sont-ils liés ? À établir, pas à supposer.
 - **Dates** : calendrier républicain 1793-1805 ; en Écosse l'année commence le 25 mars jusqu'en 1600 (Angleterre 1752) ; âges au décès approximatifs.
 - **Lieux** : noter nom ancien et nom actuel (Canecaude → Villardonnel ; Cuxac → Cuxac-Cabardès ?).

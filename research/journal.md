@@ -202,3 +202,16 @@ Correction · Fichiers : data/private/documents/2026-12-06-scotlandspeople/TRANS
 - [NON VÉRIFIÉ, relu sur l'image] Thomas (1579) : exécuteur Johne Smyth, son frère ; témoin probable James Hill. Andro (1606) : exécuteur Johne, son fils ; Salamon, son frère, exécuteur pendant la minorité ; débiteurs pour du malt à Édimbourg et Leith, Montrose [douteux]. Rien sur un nom Canongate, un avocat, un forgeron, la France ou la Norvège.
 
 > Pour aller plus loin : Transkribus (modèle Egerton) à sa réouverture (hors ligne depuis le 1er décembre 2026 après un incident de sécurité), ou un paléographe ; les montants et les débiteurs ne se lisent qu'ainsi.
+
+## 2026-12-09
+
+### Agent fouilleur et carnet de fouille
+
+Dossier · Fichiers : .claude/agents/fouilleur.md, research/fouille/ (COUVERTURE.md, RESEAU.md, NOTES-A-REMONTER.md), research/METHODE.md, research/SOURCES-ET-API.md
+
+- Agent `fouilleur` repris du kit d'Enguerrand (méthode seule) et adapté au projet : cinq façons de creuser (lire autour, suivre le réseau, remonter les notes, lire le camp d'en face, faire parler les silences), niveau de lecture de chaque source (nom, contexte, intégral), règle du rebond, balayage de toutes les API avant tout [FAIT NÉGATIF]. Ajouts propres au projet : contexte historique à la même date, épisodes forts signalés comme récits possibles, ce que la famille dit écrit comme un fait, aucune personne vivante dans le carnet, aucun crédit dépensé sans Oscar.
+- Carnet amorcé à partir de ce journal et des rapports de `research/agents/` : 41 proches (alliés, notaires, adversaires en justice, compagnies), 25 références à remonter, 27 sources avec leur niveau de lecture.
+- Nouvelles formes et lieux-surnoms ajoutés à `METHODE.md` (Canonguette, Canne-Caude, Canougete ; « de Cumiès », « de Villaudran »). Six adresses ajoutées à `SOURCES-ET-API.md` (API Google Books, HathiTrust plein texte, Wikisource, The National Archives Discovery, NLS, British History Online), non testées sauf Google Books.
+
+> Le réseau de la session cloud du 9 décembre refuse archive.org, Open Library et les autres bibliothèques : une fouille se lance depuis le PC d'Oscar, ou après avoir ouvert ces adresses dans l'environnement cloud.
+
