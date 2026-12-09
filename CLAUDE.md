@@ -32,7 +32,7 @@ Le site de la famille de Canongettes de Canecaude (Canongate à Édimbourg avant
 
 ## Recherche
 
-- **Méthode : [research/METHODE.md](research/METHODE.md)** (statuts dont [FAIT NÉGATIF], relire chaque citation sur l'image de la page, graphies du nom, sites bloqués → captures d'Oscar), reprise du kit d'Enguerrand (méthode seule). Où chercher : [research/SOURCES-ET-API.md](research/SOURCES-ET-API.md). Outil : `python scripts/archive.py aide`. Agents `chercheur-sources`, `catalogues-archives`, `lecteur-document`, `verificateur` (`.claude/agents/`, sortie dans `research/agents/`). Toute découverte, piste ou recherche vide → [research/journal.md](research/journal.md).
+- **Méthode : [research/METHODE.md](research/METHODE.md)** (statuts dont [FAIT NÉGATIF], relire chaque citation sur l'image de la page, graphies du nom, sites bloqués → captures d'Oscar), reprise du kit d'Enguerrand (méthode seule). Où chercher : [research/SOURCES-ET-API.md](research/SOURCES-ET-API.md). Outil : `python scripts/archive.py aide`. Agents `chercheur-sources`, `catalogues-archives`, `lecteur-document`, `verificateur`, et `fouilleur` pour creuser un chantier quand la recherche par nom est épuisée (`.claude/agents/`, sortie dans `research/agents/` ; carnet de fouille `research/fouille/` : couverture, réseau des proches, notes à remonter). Toute découverte, piste ou recherche vide → [research/journal.md](research/journal.md).
 - [research/famille-sources.md](research/famille-sources.md) — ce que le web public dit de la famille, sourcé.
 - [research/references-design.md](research/references-design.md) — références et bibliothèques.
 - [research/ecosse-sources.md](research/ecosse-sources.md) — avant la France : les Canongate d'Édimbourg (témoignage d'Oscar, recherche).
@@ -52,8 +52,66 @@ Quand Oscar dit « traite les dépôts » :
 - Site ouvert sans code (choix d'Oscar) ; le code d'accès ne s'active que si `CANON_ACCESS_CODE` est défini. Les dépôts ne s'affichent jamais publiquement : ils vont dans la boîte, lue seulement par le CLI d'Oscar (`/api/inbox/**`, jeton `CANON_ADMIN_TOKEN`). Tout le site est `noindex` (en-tête + `robots.txt`).
 
 ## Mise en ligne
+- **Claude fusionne lui-même ses PR** (règle d'or d'Oscar, 2026-12-09 : « tu dois fusionner quand tu le juges nécessaire, je n'y connais rien ») : dès que la vérification `verifier` est verte, sans conflit et sans commentaire en attente, et que le garde-fou public est passé, Claude passe la PR en prête et la fusionne, puis le dit à Oscar. Jamais une PR dont la CI est rouge ou qui touche à des données privées.
 - adapter-node suppose https sans `ORIGIN` : sur Railway, définir `ORIGIN=https://canongate-production.up.railway.app`, sinon les POST de connexion reçoivent un 403 (contrôle anti-CSRF).
 - Dépôts : `BODY_SIZE_LIMIT=16M` (adapter-node refuse sinon les morceaux de 8 Mo), `CANON_ADMIN_TOKEN`, et `CANON_INBOX_DIR` sur le volume persistant (défaut `data/private/inbox`).
 - Image : `Dockerfile` (Node 24, `railway.json` builder DOCKERFILE, sonde `/health` = `{"ok":true,"db":true}`). Avec `DATABASE_URL`, les migrations `drizzle/` sont rejouées au démarrage et la démo importée si la base est vide. `/maquette/` est servie par l'app (dossier `maquette/`, ou `CANON_MAQUETTE_DIR`) ; `maquette-server/` reste en secours.
 - Chat : `CLAUDE_CODE_OAUTH_TOKEN` ou `ANTHROPIC_API_KEY` posés par Oscar sur Railway ; derrière le proxy, `ADDRESS_HEADER=X-Forwarded-For` et `XFF_DEPTH=1` pour que le plafond par adresse compte par visiteur et non pour tous ensemble. L'image démarre en root, rend /data à l'utilisateur node (docker-entrypoint.sh) puis lâche les privilèges ; le SDK apporte son binaire, aucun CLI global. `CANON_CHAT_FAUX=1` = faux moteur d'essai (sans identifiants).
 - Garde-fou public : `node scripts/check-public.mjs` (CI + hook `.githooks/pre-push`, activé par `npm install`), avec `CANON_PRIVATE_NAMES` (liste séparée par des virgules, en local et en secret GitHub).
+
+
+<!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:46cd31e7 -->
+## Beads Issue Tracker
+
+This project uses **bd (beads)** for issue tracking. Run `bd prime` to see full workflow context and commands.
+
+### Quick Reference
+
+```bash
+bd ready              # Find available work
+bd show <id>          # View issue details
+bd update <id> --claim  # Claim work
+bd close <id>         # Complete work
+```
+
+### Rules
+
+- Use `bd` for ALL task tracking — do NOT use TodoWrite, TaskCreate, or markdown TODO lists
+- Run `bd prime` for detailed command reference and session close protocol
+- Use `bd remember` for persistent knowledge — do NOT use MEMORY.md files
+
+**Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
+
+## Agent Context Profiles
+
+The managed Beads block is task-tracking guidance, not permission to override repository, user, or orchestrator instructions.
+
+- **Conservative (default)**: Use `bd` for task tracking. Do not run git commits, git pushes, or Dolt remote sync unless explicitly asked. At handoff, report changed files, validation, and suggested next commands.
+- **Minimal**: Keep tool instruction files as pointers to `bd prime`; use the same conservative git policy unless active instructions say otherwise.
+- **Team-maintainer**: Only when the repository explicitly opts in, agents may close beads, run quality gates, commit, and push as part of session close. A current "do not commit" or "do not push" instruction still wins.
+
+## Session Completion
+
+This protocol applies when ending a Beads implementation workflow. It is subordinate to explicit user, repository, and orchestrator instructions.
+
+1. **File issues for remaining work** - Create beads for anything that needs follow-up
+2. **Run quality gates** (if code changed) - Tests, linters, builds
+3. **Update issue status** - Close finished work, update in-progress items
+4. **Handle git/sync by active profile**:
+   ```bash
+   # Conservative/minimal/default: report status and proposed commands; wait for approval.
+   git status
+
+   # Team-maintainer opt-in only, unless current instructions forbid it:
+   git pull --rebase
+   bd dolt push
+   git push
+   git status
+   ```
+5. **Hand off** - Summarize changes, validation, issue status, and any blocked sync/commit/push step
+
+**Critical rules:**
+- Explicit user or orchestrator instructions override this Beads block.
+- Do not commit or push without clear authority from the active profile or the current user request.
+- If a required sync or push is blocked, stop and report the exact command and error.
+<!-- END BEADS INTEGRATION -->

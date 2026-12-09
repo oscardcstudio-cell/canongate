@@ -2,17 +2,17 @@
 """Recherche dans archive.org (Internet Archive) et Open Library, sans dépendance.
 
 Usage :
-  python3 outils/archive.py cherche "title:(histoire de gascogne)" [--max 20]
+  python3 scripts/archive.py cherche "title:(histoire de gascogne)" [--max 20]
       Cherche des livres par titre, auteur, sujet (API advancedsearch). Donne l'identifiant de chaque livre.
-  python3 outils/archive.py infos IDENTIFIANT
+  python3 scripts/archive.py infos IDENTIFIANT
       Titre, date, accès (libre ou prêt seulement), fichiers texte et PDF disponibles.
-  python3 outils/archive.py texte IDENTIFIANT [fichier.txt]
+  python3 scripts/archive.py texte IDENTIFIANT [fichier.txt]
       Télécharge le texte OCR complet (_djvu.txt) pour y chercher avec grep ou Python.
-  python3 outils/archive.py dedans IDENTIFIANT "terme"
+  python3 scripts/archive.py dedans IDENTIFIANT "terme"
       Cherche un mot dans le livre (recherche plein texte) et donne la vue (page du scan) de chaque passage.
-  python3 outils/archive.py page IDENTIFIANT N [fichier.jpg]
+  python3 scripts/archive.py page IDENTIFIANT N [fichier.jpg]
       Télécharge l'image de la vue N (pour relire un passage sur le scan, pas sur l'OCR).
-  python3 outils/archive.py partout "terme" [--page 1]
+  python3 scripts/archive.py partout "terme" [--page 1]
       Cherche un mot dans le texte de tous les livres numérisés (Open Library, « search inside »).
 
 Les adresses utilisées :

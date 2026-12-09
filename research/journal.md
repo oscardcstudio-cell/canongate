@@ -202,3 +202,66 @@ Correction · Fichiers : data/private/documents/2026-12-06-scotlandspeople/TRANS
 - [NON VÉRIFIÉ, relu sur l'image] Thomas (1579) : exécuteur Johne Smyth, son frère ; témoin probable James Hill. Andro (1606) : exécuteur Johne, son fils ; Salamon, son frère, exécuteur pendant la minorité ; débiteurs pour du malt à Édimbourg et Leith, Montrose [douteux]. Rien sur un nom Canongate, un avocat, un forgeron, la France ou la Norvège.
 
 > Pour aller plus loin : Transkribus (modèle Egerton) à sa réouverture (hors ligne depuis le 1er décembre 2026 après un incident de sécurité), ou un paléographe ; les montants et les débiteurs ne se lisent qu'ainsi.
+
+## 2026-12-09
+
+### Agent fouilleur et carnet de fouille
+
+Dossier · Fichiers : .claude/agents/fouilleur.md, research/fouille/ (COUVERTURE.md, RESEAU.md, NOTES-A-REMONTER.md), research/METHODE.md, research/SOURCES-ET-API.md
+
+- Agent `fouilleur` repris du kit d'Enguerrand (méthode seule) et adapté au projet : cinq façons de creuser (lire autour, suivre le réseau, remonter les notes, lire le camp d'en face, faire parler les silences), niveau de lecture de chaque source (nom, contexte, intégral), règle du rebond, balayage de toutes les API avant tout [FAIT NÉGATIF]. Ajouts propres au projet : contexte historique à la même date, épisodes forts signalés comme récits possibles, ce que la famille dit écrit comme un fait, aucune personne vivante dans le carnet, aucun crédit dépensé sans Oscar.
+- Carnet amorcé à partir de ce journal et des rapports de `research/agents/` : 41 proches (alliés, notaires, adversaires en justice, compagnies), 25 références à remonter, 27 sources avec leur niveau de lecture.
+- Nouvelles formes et lieux-surnoms ajoutés à `METHODE.md` (Canonguette, Canne-Caude, Canougete ; « de Cumiès », « de Villaudran »). Six adresses ajoutées à `SOURCES-ET-API.md` (API Google Books, HathiTrust plein texte, Wikisource, The National Archives Discovery, NLS, British History Online), non testées sauf Google Books.
+
+> Le réseau de la session cloud du 9 décembre refuse archive.org, Open Library et les autres bibliothèques : une fouille se lance depuis le PC d'Oscar, ou après avoir ouvert ces adresses dans l'environnement cloud.
+
+
+### Quatre fouilles du 9 décembre : Aude, cour et Révolution, Oise, Écosse-Languedoc
+
+Découverte, Recherche vide, Piste · Fichiers : research/agents/2026-12-09-fouille-aude-proces.md, 2026-12-09-fouille-cour-revolution.md, 2026-12-09-fouille-oise-bongenoult.md, 2026-12-09-fouille-ecosse-languedoc.md, research/fouille/, research/img/1739-gallia6-col1006-canongetes.jpg
+
+Réseau de l'environnement cloud ouvert (accord d'Oscar) : archive.org et Open Library répondent depuis le cloud. Les citations ci-dessous sont relues sur l'image ; celles marquées « par l'agent principal » ont été relues une seconde fois.
+
+- [FAIT, relu sur l'image par l'agent principal] *Gallia christiana* VI (1739), col. 1006 : le 20 mai 1582, Guillaume Mercier quitte la cure de Sainte-Cécile de Cuxac « causa permutationis faciendae cum Johanne Canongetes rectore S. Clementis de Coſſolencs ». Le plus ancien de Canongettes connu (Mahul t. IV p. 415 en est la reprise).
+- [FAIT, relu sur l'image par l'agent principal] Inventaire des archives de l'Aude, série B, t. I (1864), B 132, 1611 : « Perette d'Alrias, femme de Louis Canongetes, bailli de Cuxac-en-Cabardès ». Louis est bailli dès 1611 (Chaix : 1618).
+- [FAIT, relu sur l'image] Même inventaire : les neuf liasses du courrier des AD de l'Aude (2024) y sont résumées ; nouvelles : B 406 (1685, Raymond Escourrou), B 956 (1686, saisie de Paul Lavergne), B 555 (1762, Gabriel-Melchior volé de 10 setiers de seigle par faux billet), B 244 (1775-1778, « noble André de Canecaude, capitaine aux gardes du corps du Roi, seigneur de Canecaude et Villardonnel »). B 407 (relu par l'agent principal) : guet-apens de 1686 par des soldats « apostés à ces fins » par le sieur de Salles, « sur le chemin de sa maison de Labonde, à sa terre de Canecaude ». B 550 (1759) : plainte de Pierre Pons pour la grossesse de sa fille contre « noble André des Canongettes de Villaudran ».
+- [FAIT, relu sur l'image] Sabarthès, *Dictionnaire topographique de l'Aude*, pp. 63 et 114 : Cumiès est une ferme du territoire de Canecaude (commune de Villardonnel) ; l'église de Canecaude, démolie en 1618, est rebâtie en 1653.
+- [FAIT, relu sur l'image par l'agent principal] Procédure du Châtelet (1790), 2e partie pp. 211-212, déposition CCCXLI : « Sieur Jean-François de Canecaude, âgé de quarante-quatre ans, Garde de la Manche du Roi », faisait les honneurs du banquet des gardes du corps du 1er octobre 1789 ; dans la nuit du 5 au 6 octobre, « il lui a été tiré une vingtaine de coups de fusils dont une balle l'a atteint à la botte sans le blesser » ; signé « le Chevalier de Canecaude ».
+- [FAIT, relu sur l'image] État de la compagnie écossaise des gardes du corps au 1er juillet 1791 (pièces trouvées chez Laporte) : « F. C. Canonguette Cannecaude », garde de la Manche.
+- [FAIT, relu sur l'image par l'agent principal] Mémoires de la Société académique de l'Oise : « M. de Canecaude », élu juge de paix à Warluis le 8 novembre 1790 (64 voix sur 103) ; la ferme d'Orsimont, bien national, « vendue, le 25 mai 1791, à M. André Canongette de Canecaude, 137,100 livres » (t. X, p. 626) ; additif à Troussures : « de CANONGETTES de CANECAUDE (TANNEGUY), était sgr de Bongenoult par son mariage (C. du 24 mars 1772) avec Reine-Alexandrine Langlès ».
+- [FAIT, relu sur l'image] 1870 : « 53e régiment, M. Canongète de Canecaude (chef d'escadron d'artillerie en retraite). Lieutenant-colonel le 2 septembre » (mobiles de l'Oise ; Formerie, Gisors). Cloche de Noyon, 1830 : « Philippine-Anne-Pélagie Canongettes de Canecaude, épouse de M. Charles-Antoine-Valentin Sézille Canongettes ».
+- [FAIT, relu sur l'image] Ordonnance de Louis XII (1513) : les Écossais résidant en France sont dispensés en bloc de lettres de naturalité (Francisque-Michel t. I p. 318). Jean Stuart reçoit Aubigny en 1423 ; « petite colonie écossaise » du Berry (Mathorez t. I p. 122).
+- [FAIT NÉGATIF] Aucun document lu ne relie un Smith ou un Canongate d'Édimbourg à la famille dans l'Aude ; *Journal du Palais de Toulouse* t. 5 et Armorial de 1696 introuvables en ligne ; Almanach royal 1778-1792 sans aucune forme du nom.
+- Écarts à trancher : Jean-François a 44 ans en juin 1790 (Châtelet) mais naît en 1740 ou 1741 (Mahul, BnF) ; B 1017 (Jean « ancien seigneur », hérédité répudiée de « feu Pierre ») contredit l'ordre de Chaix ; « André des Canongettes de Villaudran » (1759) reste à identifier.
+
+> Récits possibles (`#episode-recit`), à montrer à Oscar : le guet-apens de 1686 ; le banquet et la nuit du 5 au 6 octobre 1789 ; André juge de paix et acheteur d'Orsimont (1790-1791) ; le lieutenant-colonel des mobiles de l'Oise (1870). Copies à demander : AD Aude (B 407, B 1017, B 251, B 132, B 244, G 60), AD Hérault (Cour des comptes, Bezard), AD Oise (Orsimont, assemblée de 1790, contrat de 1772), AD Yvelines (E. 772, Versailles), SHD (Yb, 53e mobiles).
+
+### Les faits des fouilles du 9 décembre entrent sur le site
+
+Découverte · Fichiers : maquette/data.js
+
+- Relu sur l'image par l'agent principal avant d'entrer : B 555 (vue 131), cloche de Noyon (*L'Intermédiaire* t. 52, vue 275), 53e mobiles (*Corps auxiliaires*, vue 10), Coblentz (Flavigny 1879, vue 58), Gisors (Rolin 1874, p. 205, vue 212) ; les autres l'avaient déjà été (voir l'entrée précédente et les rapports).
+- **Correction** : B 555 est daté de **1761** dans l'inventaire imprimé (relu sur l'image, vue 131), comme dans le courrier des AD de l'Aude ; le rapport de fouille de l'Aude écrit 1762 par erreur.
+- Nouvelles sources (17) : *Gallia christiana* VI, inventaire de la série B de l'Aude (1864), Sabarthès (1912), Procédure du Châtelet (avec lien), Pièces justificatives Chabroud, Dixième recueil Laporte, Flavigny (Coblentz), Mémoires de la Société académique de l'Oise (vol. 17, vol. 18, t. VII, t. X), Antiquaires de Picardie (1856), *L'Intermédiaire* t. 52, Martinien (1897), Rolin (1874), Almanach national (1872), Francisque-Michel.
+- Nouvelles personnes : Perette d'Alrias, femme de Louis (B 132, 1611) ; Charles-Antoine-Valentin Sézille Canongettes, mari de Philippine (cloche de 1830). Nouveaux lieux : Warluis, Coblence, Noyon, Gisors.
+- Nouveaux événements (21) : 1513, 1582, 1611, 1653, 1775-1778, 5-6 octobre 1789 (trois), juin 1790 (déposition, passée de « non vérifié » à « fait »), 1er juillet et 20 octobre 1791, Warluis 1790, Orsimont 1791, cloche de 1830, Bongenoult 1856, Beauvais 1869, 1870 (deux), 1871, 1902. Les identifications sans prénom (« M. de Canecaude » à Warluis, « F. C. Canonguette », le lieutenant-colonel de 1870, le membre de 1902) sont marquées « déduction ».
+- Mémorial d'Eustache-Louis Borel (Mémoires de la Société académique de l'Oise, 1905, vue 184, relu sur l'image) : l'entrée « une à M. Canecaude, à 18 s. » (Codes de la justice de paix) est du **20 décembre 1790** : elle suit l'installation du tribunal de district (« 11 nov.-31 déc. ») et précède les honneurs funèbres de Mirabeau (avril 1791) ; l'écart entre les deux fouilleurs (1790 ou 1791) est tranché. Entré sur le site (déduction : André).
+- *Annuaire des châteaux* 1906-1907 (`annuairedeschate02unse`, vue 392, relu sur l'image) : « Bongenoult : Mme J. de Canecaude » ; à Beauvais, « Canecaude (Mme de), rue Feutrier, 10 ». Entré sur le site (déduction : Adèle, femme de Joseph, remarié en 1911).
+- Non entrés : la *Liste des aristocrates* (satire, OCR seul).
+
+### Trois fouilles de la 2e vague : Versailles 1775-1815, seigneurs de l'Aude, Édimbourg
+
+Découverte, Recherche vide, Piste · Fichiers : research/agents/2026-12-09-fouille-versailles-suite.md, 2026-12-09-fouille-aude-seigneurs.md, 2026-12-09-fouille-edimbourg-imprimes.md, research/fouille/, maquette/data.js
+
+- [FAIT, relu sur l'image par l'agent principal] *Archives parlementaires*, 1re série, t. XIII, p. 402 (21 avril 1790, pensions ; `archives-parlementaires_1882_13`, vue 405) : « CANONGÈTES DE CANECAUDE (Dlle La Mort) », 52 ans, 4 000 livres, « Femme de chambre de Madame Adélaïde de France. A titre de remplacement de ce dont elle jouissait dans l'ancienne composition des fermes, qui a cessé en 1780. » Corrige la référence de la source `archparl` (t. XIII, pas la table du t. 33). Marguerite La Morte entre dans l'arbre, épouse de Jean-François (née vers 1737-1738 : déduction).
+- [FAIT, relu sur l'image par l'agent principal] Procédure du Châtelet, p. 208 (vue 495) : la séance où dépose Jean-François est « Du seize Juin mil sept cent quatre-vingt-dix ». Dans le *Tableau des témoins*, « R. » veut dire « rien » (légende, vue 6, relu par l'agent).
+- [FAIT, relu sur l'image] Flavigny (1879) : F.-C. Canonguette-de-Cannecaude, garde du corps le 16 décembre 1759, garde de la Manche le 29 septembre 1789, deux jours avant le banquet ; à Coblentz le 20 octobre 1791. Écart toujours ouvert avec la BnF (1779).
+- [FAIT NÉGATIF, OCR] Aucune femme de chambre de Mesdames ne dépose au Châtelet ; aucune source lue ne dit si Marguerite suit Mesdames dans leur départ du 19 février 1791 ; mort de Jean-François à Versailles en 1815 : toujours non vérifiée.
+- [FAIT, relu sur l'image par l'agent] *Nobiliaire toulousain* pp. 322-323 : Pierre de Reich, « seigneur de Penautier et de Canecaude », maintenu noble le 27 septembre 1670 ; Bernard de Reich, « seigneur de Canecaude », capitoul en 1736. [OCR] Gras, *Les Bonnier* : « 1560. Pierre Rech ou Reich, seigneur de Canecaude ». Titre homonyme, sans lien établi ; à éclairer par Mahul t. III (absent d'archive.org) et le fonds 124 J des AD Aude.
+- [FAIT, relu sur l'image par l'agent] D'Aubais, *Pièces fugitives* t. II : les Belissen de Saint-Cougat et Millegran (Carcassonne, anoblis en 1490) maintenus nobles le 20 septembre 1669 ; les Voisins, seigneurs de Cuxac et Caudebronde aux XVe-XVIe siècles.
+- [DÉDUCTION] B 1017 se lit sans contradiction avec Chaix : Pierre I mort avant 1686, Jean (adjudicataire de 1676) « ancien seigneur » qui répudie son hérédité, Pierre II seigneur en 1685-1686. Deux Jean probables (1632 et 1676-1718).
+- [FAIT, relu sur l'image par l'agent principal] *The Hammermen of Edinburgh* (1906), app. C : charte du 15 août 1535 fondant l'autel de saint Éloi des Hammermen du Canongate à Holyrood, « probably the earliest document relating to the Incorporation of the Hammermen of the Canongate now extant ».
+- [FAIT, relu sur l'image par l'agent] Teulet, *Papiers d'État* t. I : lettres de naturalité des archers écossais (novembre 1547) et lettres générales pour « tous les habitans dudit royaume d'Escosse » (juin 1558, enregistrées le 8 juillet). Correction du rapport de la 1re vague : des lettres individuelles existent de 1452 à 1541 (Teulet, *Inventaire chronologique*, OCR) ; après 1558, aucune n'est plus requise.
+- [FAIT NÉGATIF] « Canongate » n'est un nom de personne dans aucun des imprimés écossais lus (Old Edinburgh Club 1-12, Roll of Burgesses, apprentis, Marwick, Mackay, Extracts, *Liber cartarum*, Teulet) ; « Canonget » est une graphie du lieu (1696).
+- Site : Marguerite La Morte (personne), 7 sources et 7 événements (1535, 1547, 1558, 1669, 1670, 1736, pension de 1790 précisée), séance du 16 juin 1790.
+
