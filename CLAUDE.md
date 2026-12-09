@@ -52,6 +52,7 @@ Quand Oscar dit « traite les dépôts » :
 - Site ouvert sans code (choix d'Oscar) ; le code d'accès ne s'active que si `CANON_ACCESS_CODE` est défini. Les dépôts ne s'affichent jamais publiquement : ils vont dans la boîte, lue seulement par le CLI d'Oscar (`/api/inbox/**`, jeton `CANON_ADMIN_TOKEN`). Tout le site est `noindex` (en-tête + `robots.txt`).
 
 ## Mise en ligne
+- **Claude fusionne lui-même ses PR** (règle d'or d'Oscar, 2026-12-09 : « tu dois fusionner quand tu le juges nécessaire, je n'y connais rien ») : dès que la vérification `verifier` est verte, sans conflit et sans commentaire en attente, et que le garde-fou public est passé, Claude passe la PR en prête et la fusionne, puis le dit à Oscar. Jamais une PR dont la CI est rouge ou qui touche à des données privées.
 - adapter-node suppose https sans `ORIGIN` : sur Railway, définir `ORIGIN=https://canongate-production.up.railway.app`, sinon les POST de connexion reçoivent un 403 (contrôle anti-CSRF).
 - Dépôts : `BODY_SIZE_LIMIT=16M` (adapter-node refuse sinon les morceaux de 8 Mo), `CANON_ADMIN_TOKEN`, et `CANON_INBOX_DIR` sur le volume persistant (défaut `data/private/inbox`).
 - Image : `Dockerfile` (Node 24, `railway.json` builder DOCKERFILE, sonde `/health` = `{"ok":true,"db":true}`). Avec `DATABASE_URL`, les migrations `drizzle/` sont rejouées au démarrage et la démo importée si la base est vide. `/maquette/` est servie par l'app (dossier `maquette/`, ou `CANON_MAQUETTE_DIR`) ; `maquette-server/` reste en secours.
