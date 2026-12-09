@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { creerLimiteur } from './limite';
+import { creerLimiteur, essayerTous } from './limite';
 
 describe('limiteur', () => {
 	it('30 messages par heure et par adresse, le 31e est refusé', () => {
@@ -19,5 +19,23 @@ describe('limiteur', () => {
 		t = 61 * 60_000; // le premier est sorti, pas le second
 		expect(l.essayer('a')).toBe(true);
 		expect(l.essayer('a')).toBe(false);
+	});
+	it('peut : dit si un message passerait, sans le compter', () => {
+		const l = creerLimiteur({ max: 1, maintenant: () => 0 });
+		expect(l.peut('a')).toBe(true);
+		expect(l.peut('a')).toBe(true);
+		expect(l.essayer('a')).toBe(true);
+		expect(l.peut('a')).toBe(false);
+	});
+	it('essayerTous : un refus de l’un ne compte le message chez aucun', () => {
+		const appareil = creerLimiteur({ max: 1, maintenant: () => 0 });
+		const adresse = creerLimiteur({ max: 3, maintenant: () => 0 });
+		expect(essayerTous([adresse, 'ip'], [appareil, 'A'])).toBe(true);
+		// A a atteint sa limite : ses refus n'entament pas le plafond de l'adresse
+		for (let i = 0; i < 10; i++) expect(essayerTous([adresse, 'ip'], [appareil, 'A'])).toBe(false);
+		expect(essayerTous([adresse, 'ip'], [appareil, 'B'])).toBe(true);
+		expect(essayerTous([adresse, 'ip'], [appareil, 'C'])).toBe(true);
+		expect(essayerTous([adresse, 'ip'], [appareil, 'D'])).toBe(false);
+		expect(appareil.peut('D')).toBe(true);
 	});
 });
