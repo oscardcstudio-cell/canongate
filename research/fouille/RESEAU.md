@@ -10,15 +10,26 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 
 | Proche | Lien avec la famille | Où il apparaît | Fouillé |
 |---|---|---|---|
-| Jean Canongètes, recteur de Saint-Clément de Moussoulens (1582) | même nom, parenté non dite | Mahul t. IV p. 415 | non |
+| Perette d'Alrias (parents : Jehan Alrias, Martre Merigue) | épouse de Louis Canongetes, bailli de Cuxac-en-Cabardès (1611) | AD Aude B 132 (inventaire imprimé, relu) | nom |
+| Jean Canongètes, recteur de Saint-Clément de Moussoulens (1582) | même nom, parenté non dite ; permute en 1582 avec Guillaume Mercier, recteur de Sainte-Cécile de Cuxac | *Gallia christiana* VI col. 1006 (relu) ; Mahul t. IV p. 415 | contexte |
+| Guillaume Mercier ; Pierre de Vidal et Guy de Glotone (vicaires généraux de Montolieu) | permutation de cure avec Jean Canongetes, 20 mai 1582 | *Gallia christiana* VI col. 1006 | nom |
 | François Canongettes, recteur de Cuxac-Cabardès (1614) | même nom, parenté non dite | Mahul t. IV p. 415 | non |
 | Jane Canongetes, femme de Jean Teyssié | marraine à Aragon, 24 août 1640 ; parenté non dite | capture Geneanet, disque de la famille (sans cote) | non |
-| Famille de Salles, seigneurs de Cuxac | adversaires : guet-apens de 1686 contre Pierre, par des soldats du sieur de Salles | AD Aude B 407 (courrier 2485/AD11-2024) | non |
-| Jean de Bezard, seigneur de Brousses | adversaire : procès contre Pierre et Jean, Cour des comptes de Montpellier, 1686-1700 | AD Aude (courrier 2485/AD11-2024) | non |
-| Noé Cauture | maître valet de la métairie de Canecaude, visé par une plainte de Pierre (1711) | AD Aude B 448 | non |
+| Famille de Salles, seigneurs de Cuxac (Jean ; Antoine et son fils Antoine, recteur ; Louis ; Philippe, sieur de Laprade ; puis Poulpry, Castanier d'Auriac) | adversaires : guet-apens de 1686 contre Pierre, par des soldats « apostés à ces fins » par le sieur de Salles ; l'agresseur n'est pas identifié | AD Aude B 407 (inventaire imprimé, relu) ; autres liasses (OCR) | nom |
+| Jean de Bezard, seigneur de Brousses ; son fils Hyacinthe | adversaire : procès contre Pierre et Jean (« melioraons »), Cour des comptes de Montpellier, 1686-1700 ; métairie à Villardonnel (1691) ; Hyacinthe contre le curé de Villardonnel (1693-1694) ; « sieur Bezard » à Carcassonne (1761) | AD Aude B 251 (relu), B 418-420, B 557, B 961 (OCR) | contexte |
+| Noé Cauture ; les Cauture de Villardonnel (Jean, marchand ; Pierre, Jeanne) | maître valet de la métairie de Canecaude, en fuite (1711) ; rente sur la métairie de Gleizes au terroir de Canecaude (1662) | AD Aude B 448 (relu) ; B 1584, B 1788, G-H t. III (OCR) | nom |
+| Raymond Escourrou, de Villardonnel | emphytéote de Pierre, injures (1685) | AD Aude B 406 (relu) | nom |
+| Paul Lavergne, de Cuxac | biens saisis vendus à la requête de Pierre (1686) | AD Aude B 956 (relu) | nom |
+| Jacques de Voisins, de Saint-Jean de Moussoulens, seigneur de Caudebronde | voisin, 1686 (les Voisins vendent Villardonnel en 1728) | AD Aude B 409 (relu, même page que B 407) | nom |
+| Valentin Darnaud, curé de Villardonnel ; Jacques Estève, bailli de Villardonnel (1613) | voisins | AD Aude B 419-420, B 134 (OCR) | non |
+| Abbaye de Montolieu ; évêque de Carcassonne | paréage de la justice de Villardonnel ; fief de Cannecaude (1452-1786) | AD Aude B 683, B 749 (OCR) ; G 60 (relu) | non |
+| Pierre-François Maurel | transfère en 1767 la manufacture royale de draps de Cuxac-Cabardès à Villardonnel | Haute-Garonne, série B, p. 310 (relu) | nom |
+| Reich de Penautier (Pierre, 1670 ; Bernard, capitoul 1736) | dits seigneurs « de Canecaude » : co-seigneurie ou homonymie à vérifier | *Nobiliaire toulousain*, vues 837-838 (OCR) | nom |
 | Armengaud | partie adverse, arrêt du parlement de Toulouse du 1er juillet 1730 contre « Canongetes père et fils » | *Journal* de M. de Juin, t. 5, arrêt 40, p. 68 | non |
-| Basile Nègre, de Caudebronde | époux de Marguerite de Canongettes | AD Aude (courrier 2485/AD11-2024) | non |
-| Sabatié, à Trèbes | époux défunt de Dorothée de Canongettes | AD Aude (courrier 2485/AD11-2024) | non |
+| Basile Nègre, bourgeois de Caudebronde | époux de Marguerite de Canongettes ; poursuivi par Jean pour rapporter ses legs à l'hérédité répudiée de « feu Pierre » (1686-1690) | AD Aude B 1017 (relu) | nom |
+| Jean Sabatié, avocat ; Colin, entrepreneur des travaux du canal près de Trèbes | époux défunt de Dorothée de Canongettes ; Colin, son adversaire (1689) | AD Aude B 1060 (relu) | nom |
+| Pierre Pons, marchand fabricant, et sa fille Bernarde | plainte contre « noble André des Canongettes de Villaudran » (1759) | AD Aude B 550 (relu) | nom |
+| Habitants de Lastours ; le métayer de La Galiberne et sa femme | vol de 10 setiers de seigle par faux billet (1762) | AD Aude B 555 (relu) | nom |
 | Antoinette Sabathier | épouse de Jean | arbre Geneanet [NON VÉRIFIÉ] | non |
 | Marguerite-Angélique de Gritti | épouse de Pierre II | arbre Geneanet [NON VÉRIFIÉ] | non |
 | Dominique de Voisins | vend la moitié de Villardonnel et de Seriès à Pierre, 3 février 1728 | Mahul t. III p. 179 | non |
@@ -33,9 +44,12 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 
 | Proche | Lien avec la famille | Où il apparaît | Fouillé |
 |---|---|---|---|
-| Gardes du corps du roi, compagnie écossaise | Jean-François (1779), André et Louis-Jacob, anciens gardes du corps | fichier maçonnique BnF (FM2 18) ; La Roque 1789 ; Mahul t. III | non |
+| Gardes du corps du roi, compagnie écossaise | Jean-François (1779), garde de la Manche (1789-1791) ; André et Louis-Jacob, anciens gardes du corps | fichier maçonnique BnF (FM2 18) ; La Roque 1789 ; Mahul t. III ; état du 1er juillet 1791 (Laporte) | contexte |
 | Régiment de Royal-Roussillon cavalerie | Gabriel-Melchior, capitaine | Chaix t. 8 | nom |
-| Marguerite La Morte | épouse de Jean-François, femme de chambre de Madame Adélaïde, pension de 4 000 livres | Archives parlementaires, 21 avril 1790, p. 402 | nom |
+| Marguerite La Morte | épouse de Jean-François, femme de chambre de Madame Adélaïde, pension de 4 000 livres ; « sa femme » au château dans la nuit du 5 au 6 octobre 1789 [DÉDUCTION] | Archives parlementaires, 21 avril 1790, p. 402 ; Procédure du Châtelet, dép. CCCXLI | nom |
+| Gardes de la Manche de la compagnie écossaise (Garrost, Casabonne, Moncan, La Pize, Cruzel, Bailleuil, Castel, La Colombe, Savary) ; Pulieux, Chaumontel | camarades de Jean-François (1789-1791) | Dixième recueil Laporte (relu) ; Procédure du Châtelet | nom |
+| Vicomte d'Agoult ; Grincourt (sous-lieutenant, compagnie Jouanne) | banquet du 1er octobre 1789 ; lettre du 10 novembre 1789 citant « M. de Cannecaude » | Procédure du Châtelet ; Chabroud, *Pièces justificatives* (relu par l'agent) | nom |
+| Sézille de Bessancourt | maréchal des logis des gardes du roi, témoin au Châtelet ; lien avec les Sézille-Canongettes à vérifier | *Abrégé de la procédure* (OCR) | non |
 | Madame Adélaïde (maison de) | employeur de Marguerite La Morte | Archives parlementaires | non |
 | Loges « Les Trois Frères unis » et « L'Héroïsme » | Jean-François, membre | fichier maçonnique BnF (FM2 18) | non |
 | Émigrés de Coblentz (1791) | « F.-C. Canonguette-de-Cannecaude », garde de la Manche, arrivé le 20 octobre 1791 | Flavigny, *Coblentz*, p. 53 | nom |
@@ -47,7 +61,7 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Proche | Lien avec la famille | Où il apparaît | Fouillé |
 |---|---|---|---|
 | Clémentine Le Bastier (de Rainvilliers) | épouse d'Henri, 13 avril 1812 | arbre Geneanet [NON VÉRIFIÉ] ; Chaix (« Le Bastier de Rainvilliers ») | non |
-| Charles Valentin Sézille | époux de Philippine, sœur d'Henri (morte à Noyon en 1844) : les Sézille-Canongettes | arbre Geneanet [NON VÉRIFIÉ] | nom |
+| Charles-Antoine-Valentin Sézille Canongettes | époux de « Philippine-Anne-Pélagie Canongettes de Canecaude » (cloche de Noyon, 1830), ancien maire de Noyon, Légion d'honneur | *L'Intermédiaire* t. 52 col. 535 (relu par l'agent) ; arbre Geneanet | contexte |
 | de Penfentenyo (de Cheffontaines) | Marie-Charlotte épouse en 1839 | arbre Geneanet [NON VÉRIFIÉ] ; Chaix | non |
 | de Marenches | Gabrielle épouse en 1842 | arbre Geneanet [NON VÉRIFIÉ] | non |
 | Charlotte-Aimée-Cécile Dubois d'Ernemont | épouse d'Henri-Emmanuel, 7 juin 1860, Paris | Mahul t. III ; *Généalogies lilloises* p. 212 | nom |
@@ -57,6 +71,11 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Adèle de Beaucorps | épouse de Joseph, Le Mans, 6 juin 1899 | Chaix ; *Annuaire général héraldique* 1903 | nom |
 | Marie-Thérèse du Passage | épouse de Joseph, Paris, 30 août 1911 | arbre Geneanet [NON VÉRIFIÉ] | non |
 | Commune d'Allonne (conseil municipal) | Henri maire de 1813 à 1848 | Wikipedia Allonne | non |
+| Assemblée primaire de Warluis (canton d'Auneuil), 8 novembre 1790 : Descourtils de Merlemont (président), Patin de Berneuil (32 voix), curé-maire Dumont | « M. de Canecaude » élu juge de paix (64 voix sur 103) | Mémoires Soc. acad. Oise, notice sur Warluis (relu) | contexte |
+| Propriétaires successifs d'Orsimont (Le Masson de La Caprié, Le Coulteulx, baron Jacques, Tollard, Gervais, Botté) | après André, acquéreur du 25 mai 1791 | Mémoires Soc. acad. Oise t. X p. 626 (relu) | nom |
+| Borel de Brétizel | mémorial (vers 1790-1791) : Codes de la justice de paix remis à « M. de Canecaude » ; voisin à l'assemblée de 1789 | Mémoires Soc. acad. Oise (1905, OCR) ; La Roque, Isle de France p. 68 | nom |
+| 53e régiment de mobiles (Oise), 1870-1871 : Labitte, Leclère, général Briand | le lieutenant-colonel de Canecaude (Formerie, Gisors) | *Corps auxiliaires* (1897, relu par l'agent) ; *La guerre dans l'Ouest* (1874) | contexte |
+| Otenin ; Sézille de Biarre, Sézille des Essarts, Méniolle de Cizancourt | entourage des Sézille-Canongettes de Noyon | Bulletin de Compiègne t. 14 ; Bachelin (OCR) | non |
 
 ## Écosse (Canongate)
 
@@ -65,4 +84,5 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Smyth du Canongate (Thomas, malteur, 1579 ; Andro, malteur, 1606 ; Salamon, 1607 ; Johne, Edmund, Edward, Alexander, William « dagmakar ») | Smith = nom de l'ancêtre au Canongate (mémoire de la famille, dépôt d'Emmanuel) ; aucun rattachement établi | ScotlandsPeople CC8/8/7, /41, /42 ; Maitland Miscellany II ; NRS GD86/429, /507 ; Old Edinburgh Club vol. 14 | contexte |
 | Hammermen du Canongate (corporation des forgerons) | l'ancêtre Smith était forgeron (mémoire de la famille) | Old Edinburgh Club vol. 14 pp. 36-37 | nom |
 | Faculty of Advocates | l'ancêtre devenu avocat (mémoire de la famille) | Grant, *Faculty of Advocates* (1944) | non |
-| Garde écossaise des rois de France | « venue en France à la suite des Stuart » (Bachelin 1886, Mailhol 1895) | Forbes-Leith, 2 vol. | nom |
+| Garde écossaise des rois de France | « venue en France à la suite des Stuart » (Bachelin 1886, Mailhol 1895) ; Écossais dispensés en bloc de lettres de naturalité (1513) ; archers naturalisés (1547) | Forbes-Leith, 2 vol. ; Francisque-Michel t. I p. 318 (relu) | contexte |
+| Stuart d'Aubigny et la colonie écossaise du Berry (1423) | contexte de « à la suite des Stuart » ; aucun lien établi | Mathorez t. I p. 122 (relu) | nom |
