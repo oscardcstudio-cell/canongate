@@ -73,6 +73,8 @@ window.CANON_DATA = {
     martinien_1897: { label: "Martinien, Corps auxiliaires créés pendant la guerre 1870-1871, 1897, p. 5 (garde nationale mobile, 53e régiment)", url: "https://archive.org/details/corpsauxiliaire00martgoog/page/n10/mode/1up" },
     rolin_1874: { label: "Rolin, Campagne de 1870-1871 : la guerre dans l'Ouest, 1874, vue 132 (53e régiment de mobiles) et p. 205 (coup de main sur Gisors)", url: "https://archive.org/details/campagnede18701800roli/page/n212/mode/1up" },
     almanach_national_1872: { label: "Almanach national, vers 1872-1877, p. 377 (Légion d'honneur, officiers) et p. 934 (armée territoriale, artillerie)", url: "https://archive.org/details/almanachnationa07unkngoog/page/n386/mode/1up" },
+    borel_memorial: { label: "« Notes pour servir à l'histoire de la Révolution à Beauvais », extraits du « Journal pour les affaires » d'Eustache-Louis Borel, Mémoires de la Société académique de l'Oise, 1905, décembre 1790", url: "https://archive.org/details/mmoires14sullgoog/page/n184/mode/1up" },
+    annuaire_chateaux_1906: { label: "Annuaire des châteaux et des villégiatures, 1906-1907, Oise, Beauvais", url: "https://archive.org/details/annuairedeschate02unse/page/n392/mode/1up" },
     francisque_michel: { label: "Francisque-Michel, Les Écossais en France, les Français en Écosse, t. I, 1862, p. 318 (ordonnance de Louis XII, septembre 1513)", url: "https://archive.org/details/lescossaisenfr01michuoft/page/n333/mode/1up" }
   },
 
@@ -218,7 +220,7 @@ window.CANON_DATA = {
       naissance: { annee: 1730, date: "1730-08-22", lieu: "villardonnel", statut: "fait" },
       deces: { annee: 1801, date: "1801-02-22", lieu: "beauvais", statut: "non_verifie" },
       fonction: "Capitaine de cavalerie, ancien garde du corps du roi, chevalier de Saint-Louis ; seigneur de Villardonnel et de Bongenoult en partie ; vend Canecaude et Villardonnel aux Mahul en 1786",
-      parents: ["gabriel", "francoise"], conjoints: ["reine"], statut: "fait", sources: ["chaix", "mahul3", "ad11_inv_b1", "soc_oise_lannoy", "soc_oise_troussures", "soc_oise_warluis", "man8rove", "geneanet_lionserge"],
+      parents: ["gabriel", "francoise"], conjoints: ["reine"], statut: "fait", sources: ["chaix", "mahul3", "ad11_inv_b1", "soc_oise_lannoy", "soc_oise_troussures", "soc_oise_warluis", "borel_memorial", "man8rove", "geneanet_lionserge"],
       note: "Entre 1775 et 1778, « noble André de Canecaude, capitaine aux gardes du corps du Roi, seigneur de Canecaude et Villardonnel », plaide pour garder un champ à la Fon-de-Cumiers, dans la terre de Canecaude (Archives de l'Aude, B 244). L. de Troussures l'appelle « de CANONGETTES de CANECAUDE (TANNEGUY) », seigneur de Bongenoult par son mariage (contrat du 24 mars 1772) : aucune autre source ne lui donne ce prénom. Le 25 mai 1791, « M. André Canongette de Canecaude » achète la ferme d'Orsimont, bien national, 137 100 livres. Geneanet (lionserge) donne le 15 août 1730 pour sa naissance (on garde le 22 août de Mahul) et le 26 février 1801 à Beauvais, à 70 ans, pour sa mort (la date de 22 février reste à trancher).",
       inconnus: ["Acte de décès à vérifier (22 ou 26 février 1801)", "Portrait"] },
 
@@ -513,6 +515,7 @@ window.CANON_DATA = {
     { id: "e1791a", annee: 1791, titre: "État de la compagnie écossaise des gardes du corps au 1er juillet : « F. C. Canonguette Cannecaude », garde de la Manche, 1 000 livres", lieu: "versailles", personnes: ["jeanfrancois"], statut: "deduction", source: "laporte_1791" },
     { id: "e1791b", annee: 1791, titre: "« F.-C. Canonguette-de-Cannecaude », garde de la Manche, arrive à Coblentz (20 octobre)", lieu: "coblence", personnes: ["jeanfrancois"], statut: "deduction", source: "flavigny_1879" },
     { id: "e1790b", annee: 1790, titre: "« M. de Canecaude » est élu juge de paix par l'assemblée primaire de Warluis : 64 voix sur 103 votants (8 novembre)", lieu: "warluis", personnes: ["andre"], statut: "deduction", source: "soc_oise_warluis" },
+    { id: "e1790c", annee: 1790, titre: "Le 20 décembre, Borel, juge au tribunal du district de Beauvais, remet un des Codes de la justice de paix « au greffier de juge de paix de Saint-Germer et une à M. Canecaude, à 18 s. »", personnes: ["andre"], statut: "deduction", source: "borel_memorial" },
     { id: "e1791c", annee: 1791, titre: "« M. André Canongette de Canecaude » achète la ferme d'Orsimont, bien national, saisie à l'abbaye de Lannoy, 137 100 livres (25 mai)", personnes: ["andre"], statut: "fait", source: "soc_oise_lannoy" },
     { id: "e1805", annee: 1805, titre: "Émigré amnistié, en surveillance à Versailles, Jean-François demande à être réintégré dans sa loge (5 juin)", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "bnf_fm" },
     { id: "e1847", annee: 1847, titre: "Henri-Emmanuel, capitaine en second d'artillerie (7 février)", personnes: ["gen8"], statut: "non_verifie", source: "presse_1847_1870" },
@@ -542,6 +545,7 @@ window.CANON_DATA = {
     { id: "e1870d", annee: 1870, titre: "Nuit du 29 au 30 novembre, coup de main sur Gisors : « le lieutenant-colonel de Canecaude, des mobiles de l'Oise », mène à droite son régiment et les tirailleurs havrais, « 3,500 hommes environ, sans artillerie »", lieu: "gisors", personnes: ["gen8"], statut: "deduction", source: "rolin_1874" },
     { id: "e1871", annee: 1871, titre: "« Canongète de Canecaude, anc. offic. sup. de garde mobile », officier de la Légion d'honneur (5 mai) ; lieutenant-colonel commandant le 2e régiment d'artillerie de l'armée territoriale", personnes: ["gen8"], statut: "deduction", source: "almanach_national_1872" },
     { id: "e1902", annee: 1902, titre: "« De Canecaude, propriétaire à Bongenoult », entre à la Société académique de l'Oise", lieu: "bongenoult", personnes: ["joseph"], statut: "deduction", source: "soc_oise_warluis" },
+    { id: "e1906", annee: 1906, titre: "L'Annuaire des châteaux donne « Bongenoult : Mme J. de Canecaude » et, à Beauvais, « Canecaude (Mme de), rue Feutrier, 10 »", lieu: "bongenoult", personnes: ["joseph", "adele"], statut: "deduction", source: "annuaire_chateaux_1906" },
     { id: "e1966", annee: 1966, titre: "Le colonel Jacques évoque devant son neveu Emmanuel les traditions de la famille, transmises depuis 1610, et lui assure que la famille est à l'origine de la « maçonnerie écossaise »", personnes: ["jacques"], statut: "fait", source: "ecrits_emmanuel" }
   ],
 
