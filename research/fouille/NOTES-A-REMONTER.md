@@ -46,9 +46,19 @@ Amorcé le 2026-12-09 depuis `research/journal.md` et les fichiers de recherche.
 | Recherche web | « French naturalization of the Scots in the fifteenth and sixteenth centuries », *The Historical Journal* | cadre légal | bloqué (cambridge.org) |
 | Mémoires Soc. acad. Oise (notice sur Warluis) | procès-verbaux de l'assemblée primaire du 8 novembre 1790 (canton d'Auneuil) | élection de « M. de Canecaude », juge de paix | lu (imprimé) ; original à demander (AD Oise) |
 | Mémoires Soc. acad. Oise t. X p. 626 | adjudication de la ferme d'Orsimont, 25 mai 1791 (biens nationaux, district de Beauvais, série Q) | André acquéreur, 137 100 livres | à demander (AD Oise) |
-| Mémoires Soc. acad. Oise (1905), mémorial de Borel de Brétizel, vue 184 | « une à M. de Canecaude » (Codes de la justice de paix), décembre 1790 ou 1791 | date | à relire sur l'image |
+| Mémoires Soc. acad. Oise (1905), mémorial de Borel de Brétizel, vue 184 | « une à M. Canecaude » (Codes de la justice de paix) | date : 20 décembre 1790 (tranché) | lu |
 | Dixième recueil Laporte ; Flavigny | *État des gardes du corps du roi pour l'année 1791* | noms des quatre compagnies | à remonter |
 | État nominatif des pensions | 3e partie (200 à 8 000 livres) ; Archives nationales O/1, maison de Mesdames | pension de Marguerite La Morte | à demander |
 | AD Yvelines | E. 772 (bail à « Jean François de Canecaude, gouverneur des pages ») ; état civil de Versailles ; insinuations de 1775 | Jean-François à Versailles | à demander |
 | *Corps auxiliaires* (1897) ; *La guerre dans l'Ouest* (1874) | journal de marche du 53e régiment de mobiles (SHD) ; dossiers d'Henri-Emmanuel et de Joseph | 1870-1871 | à demander (SHD) |
 | Antiquaires de Picardie, 2 juillet 1856 | restaurations du château de Bongenoult (têtes de Diane) | propriétaire, musée de Beauvais | lu |
+| Gras, *Les Bonnier* p. 270 | « 1560. Pierre Rech ou Reich, seigneur de Canecaude » (source non citée) | origine du titre des Reich | à remonter (Mahul t. III, AD Aude 124 J) |
+| Mahul t. III pp. 164-203, t. IV | généalogie de Canecaude, vendeur de 1676, Jean de 1632 et de 1718, Reich | ordre des générations | navigateur d'Oscar (Google Livres) |
+| Mahul t. II, « Armorial général de Languedoc, Carcassonne, n° 71 du Registre » | Armorial de 1696 manuscrit (BnF, Cabinet d'Hozier) | absence de la famille (Chaix) | à remonter |
+| Inventaire B t. I : B 174, B 257, B 391, B 109 (Bezard) ; B 38-39, B 116, B 665-667 (Salles) | réseau de Cuxac et Brousses | dates | à relire sur l'image |
+| Archives parlementaires t. XIII p. 402 (21 avril 1790) | pension de « Canongètes de Canecaude (Dlle La Mort) » | Marguerite La Morte | lu (relu sur l'image) |
+| Stryenski, *Mesdames de France* ; *Relation du voyage de Mesdames* (1810) ; AN T 381, O/1 | départ de Mesdames (19 février 1791), suite | Marguerite La Morte suit-elle ? | à remonter |
+| Teulet, *Inventaire chronologique* (1839), pp. 47-57, 107-119 | lettres de naturalité individuelles 1452-1541 (AN K 168-169, JJ) | Écossais naturalisés | lu (OCR) |
+| Teulet, *Papiers d'État* t. I pp. 303-307 | lettres générales de naturalité, juin 1558 | cadre légal du passage en France | lu (relu par l'agent) |
+| Protocol Books de James Young (Canongate records) ; Canongate Chartulary (NRS) | actes du Canongate, 1485-1515 | Smith du Canongate | à demander |
+| Old Edinburgh Club vol. 19, 26, 31, 34 | articles sur les métiers du Canongate | Hammermen, Smith | prêt archive.org (compte d'Oscar) |

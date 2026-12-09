@@ -39,6 +39,12 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Plauzolles, notaire à Carcassonne | vente du 6 février 1786 | Mahul t. III | non |
 | Marie-Marguerite de Forges (père Aimé de Forges, mère Marguerite Galaup) | épouse de Louis-Jacob, Dourgne, 6 octobre 1756 | index Geneanet [NON VÉRIFIÉ] | non |
 | Chapitre cathédral de Carcassonne | Henri-Constans, chanoine (prébende diaconale, 9 décembre 1760) | Inventaire des archives de l'Aude, série G, p. 55 | non |
+| Reich de Penautier (Pierre, « seigneur de Canecaude », 1560 ; Pierre, maintenu noble le 27 septembre 1670 ; Bernard, capitoul en 1736 ; Pierre-Louis, seigneur de Salsigne) | portent le titre « de Canecaude » ; voisins (Salsigne, moulin de Brousses) ; aucun lien établi avec la famille | *Nobiliaire toulousain* pp. 322-323 (relu par l'agent) ; Gras, *Les Bonnier* p. 270 (OCR) ; AD Aude 124 J (bloqué) | contexte |
+| Belissen de Saint-Cougat et Millegran (Guillaume, anobli en 1490 ; Pierre × Isabeau Aldébert, 1647 ; Jacques-Henri de Milharet) | branche probable de Françoise de Belissens de Milhegrand [DÉDUCTION] ; distincte des Belissens de Malves | d'Aubais, *Pièces fugitives* t. II p. 14 (relu par l'agent) | contexte |
+| Jean-Charles de Belissens de Camps, seigneur d'Airoux | créancier de Jean de Bezard (B 257, OCR) | inventaire B t. I | nom |
+| Voisins (Raimond, seigneur de Cuxac, 1427 ; François et Antoine, 1539 ; Odet, 1668) | seigneurs de Cuxac et de Caudebronde aux XVe-XVIe siècles ; vendent Villardonnel en 1728 | *Pièces fugitives* t. II p. 143 (relu par l'agent) | contexte |
+| Salles de Cuxac (Antoine, veuve Quiterie de Durand ; Jean, vers 1660 ; Louis ; Philippe de Salles de Laprade, tuteur) | le « sieur de Salles, seigneur de Cuxac » du guet-apens de 1686 n'est pas identifié | inventaire B t. I, B 38-39, B 116, B 665-667 (OCR) | nom |
+| Sabatié / Sabathier | Dorothée, veuve de Jean Sabatié (1689) ; Antoinette Sabathier, épouse de Jean (Geneanet) : double alliance possible | B 1060 ; Geneanet | nom |
 
 ## Cour, armée, Révolution (1756-1815)
 
@@ -55,6 +61,9 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Émigrés de Coblentz (1791) | « F.-C. Canonguette-de-Cannecaude », garde de la Manche, arrivé le 20 octobre 1791 | Flavigny, *Coblentz*, p. 53 | nom |
 | Reine-Alexandrine Langlès (Chaix : Langlois) | épouse d'André, Beauvais, 24 mars 1772 | Mahul t. III p. 196 ; Chaix | nom |
 | Petit et Gauchès, notaires à Beauvais | contrat de mariage de 1772 | Mahul t. III | non |
+| Maison de Mesdames : André François (officier, rue Royale n° 5), André-Emmanuel-Denis Mercier (valet de garde-robe), Jean-François de Beaumont (écuyer), duchesse de Narbonne (dame d'honneur), Aillot de Mussey (trésorier, AN T 381) | collègues de Marguerite La Morte, femme de chambre de Madame Adélaïde | Procédure du Châtelet (dép. CCCXLV, CCCLXXVII, CCCVII) ; Archives parlementaires t. XIII p. 402 ; Stryenski | contexte |
+| Girin de la Morte (Antoine-Louis-Joseph, 32 ans en 1790) | homonyme de Marguerite La Morte, aucun lien établi | Procédure du Châtelet, dép. XLVIII (OCR) | nom |
+| Gardes Putieux, Chaumontel, Maret Daubancourt | témoins de la même séance du Châtelet (16 juin 1790) que Jean-François | Procédure du Châtelet ; *Tableau des témoins* | contexte |
 
 ## Oise et XIXe siècle
 
@@ -86,3 +95,6 @@ Repo public : **aucune personne vivante ici**. Amorcé le 2026-12-09 depuis `res
 | Faculty of Advocates | l'ancêtre devenu avocat (mémoire de la famille) | Grant, *Faculty of Advocates* (1944) | non |
 | Garde écossaise des rois de France | « venue en France à la suite des Stuart » (Bachelin 1886, Mailhol 1895) ; Écossais dispensés en bloc de lettres de naturalité (1513) ; archers naturalisés (1547) | Forbes-Leith, 2 vol. ; Francisque-Michel t. I p. 318 (relu) | contexte |
 | Stuart d'Aubigny et la colonie écossaise du Berry (1423) | contexte de « à la suite des Stuart » ; aucun lien établi | Mathorez t. I p. 122 (relu) | nom |
+| Joseph Harvie, deacon des Hammermen du Canongate ; Robert Cairncross, dernier abbé de Holyrood (1535) | charte de l'autel de saint Éloi des forgerons du Canongate | *The Hammermen of Edinburgh* (1906), app. C (relu) | contexte |
+| Smith/Smyth d'Édimbourg et du Canongate (William, smith, 1560 ; George, lorimer au Canongate, 1625 ; Mr John Smith, avocat, fils du prévôt Sir John Smith) | Smith = nom de l'ancêtre (mémoire de la famille) ; aucun rattachement | Roll of Edinburgh Burgesses ; Register of Apprentices (OCR) | nom |
+| Thomas Stuch, archer écossais naturalisé « à Toulouse » (février 1474) | Écossais en Languedoc au XVe siècle | Teulet, *Inventaire chronologique* (OCR) | nom |

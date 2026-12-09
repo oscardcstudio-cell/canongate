@@ -40,6 +40,15 @@ Amorcé le 2026-12-09 depuis `research/journal.md` et les rapports de `research/
 | *Annuaire général héraldique*, 1903 | Canongètes | nom (OCR seulement) | journal 2026-12-04 |
 | *Généalogies lilloises*, p. 212 | Aronio de Romblay | nom | `famille-sources.md` |
 | Historiques du 10e d'artillerie, *Nos Soldats* (1910) | Solférino, 15e batterie | contexte | `agents/2026-12-06-solferino.md` |
+| Archives parlementaires t. XIII (21 avril 1790, pensions) | Canongètes de Canecaude (Dlle La Mort) | contexte (p. 402 relue) | versailles-suite |
+| Procédure du Châtelet (1790) | Canecaude, Cannecaude, La Morte, La Mort | intégral par recherche de formes ; contexte pp. 208-212 | versailles-suite |
+| Flavigny, *Compagnie écossaise à Coblentz* (1879) | Cannecaude, Canonguette | contexte (avertissement, p. 52-53) | versailles-suite |
+| Stryenski, *Mesdames de France* (1911) ; Montigny ; Fleury | Canecaude, La Morte | contexte ; nom (0) | versailles-suite |
+| Almanach royal 1815, 1817, 1818 ; Liste des rayés an VIII ; État militaire 1786 | six formes | nom (0) | versailles-suite |
+| *Nobiliaire toulousain* (1863) | Reich, Canecaude | contexte (pp. 322-323 relues) | aude-seigneurs |
+| d'Aubais, *Pièces fugitives* t. II (1759) | Belissen, Voisins, Canongettes, Bezard, Salles | contexte (pp. 13-14, 143 relues) ; nom pour le reste | aude-seigneurs |
+| Mahul t. II et t. V | Canong*, Canecaude, Bezard, Reich, Salles | nom + contexte ; t. III et IV absents d'archive.org | aude-seigneurs |
+| Chaix t. 8, 9, 16 | Canecaude, Pennautier | intégral pour l'entrée (t. 8) ; nom | aude-seigneurs |
 
 ## Imprimés (Écosse)
 
@@ -55,6 +64,11 @@ Amorcé le 2026-12-09 depuis `research/journal.md` et les rapports de `research/
 | Registre des mariages du Canongate 1564-1800 (Scottish Record Society) | Canongate | nom (parties M-R et suivantes) | idem |
 | Testaments d'Édimbourg 1514-1600 | Canongate, Smyth | nom | `agents/2026-12-04-canongate-imprimes.md` |
 | Old Edinburgh Club, vol. 14, pp. 36-37 | Smyth | contexte | `agents/2026-12-06-smith-canongate.md` |
+| Old Edinburgh Club vol. 1-12 | toutes formes de Canongate ; Smith, Smyth ; hammermen | nom + contexte ; vol. 19, 26, 31, 34 en prêt | edimbourg-imprimes |
+| *The Hammermen of Edinburgh* (1906) | Canongait, Smyth | contexte (app. C relu, pp. 187-189) | edimbourg-imprimes |
+| Roll of Edinburgh Burgesses 1406-1700 ; Register of Apprentices 1583-1666 | Canongate (0 patronyme) ; Smith | nom ; section Smith lue | edimbourg-imprimes |
+| Marwick ; Mackay ; Extracts 1403-1589 ; *Liber cartarum Sancte Crucis* ; Protocol Book Grote | Canongate, Canonicorum, Smyth, faber | nom à intégral par mots | edimbourg-imprimes |
+| Teulet, *Papiers d'État* t. I et V ; *Relations politiques* ; *Inventaire chronologique* | Canongate, Smith, Fabre | contexte (pp. 181-183, 303-307 relues) ; intégral par mots (0) | edimbourg-imprimes |
 
 ## Bases et catalogues
 

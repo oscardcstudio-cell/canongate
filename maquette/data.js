@@ -25,7 +25,7 @@ window.CANON_DATA = {
     bnf_fm: { label: "BnF, fichier maçonnique (FM2 18), fiches « de Canecaude, Jean-François »", url: null },
     stuart: { label: "Bachelin-Deflorenne, État présent de la noblesse française, 1886, p. 620 ; Mailhol, Dictionnaire historique et héraldique de la noblesse française, 1895, p. 680", url: "https://archive.org/details/etatpresentdelan00bach/page/n355/mode/1up" },
     laroque: { label: "La Roque et Barthélemy, Catalogue des gentilshommes qui ont pris part aux assemblées de la noblesse en 1789", url: "https://archive.org/details/cataloguedesgent01laro/page/n173/mode/1up" },
-    archparl: { label: "Archives parlementaires, t. 33, table de l'Assemblée constituante (pensions, 21 avril 1790)", url: "https://archive.org/details/archivesparleme08mavigoog/page/n409/mode/1up" },
+    archparl: { label: "Archives parlementaires, 1re série, t. XIII, 21 avril 1790, p. 402 (état des pensions)", url: "https://archive.org/details/archives-parlementaires_1882_13/page/n405/mode/1up" },
     chateaubriand: { label: "Chateaubriand, Mémoires d'outre-tombe, note sur le repas des gardes du corps (1er octobre 1789)", url: null },
     annuaire_1862: { label: "Annuaire de la noblesse de France, 1862, p. 308 (décret du 17 mai 1861)", url: "https://archive.org/details/bub_gb_KplAAAAAcAAJ/page/n338/mode/1up" },
     genealogies_lilloises: { label: "Recueil de généalogies lilloises, p. 212 (Aronio de Romblay)", url: "https://archive.org/details/recueildegenalo00pagoog/page/n212/mode/1up" },
@@ -75,6 +75,10 @@ window.CANON_DATA = {
     almanach_national_1872: { label: "Almanach national, vers 1872-1877, p. 377 (Légion d'honneur, officiers) et p. 934 (armée territoriale, artillerie)", url: "https://archive.org/details/almanachnationa07unkngoog/page/n386/mode/1up" },
     borel_memorial: { label: "« Notes pour servir à l'histoire de la Révolution à Beauvais », extraits du « Journal pour les affaires » d'Eustache-Louis Borel, Mémoires de la Société académique de l'Oise, 1905, décembre 1790", url: "https://archive.org/details/mmoires14sullgoog/page/n184/mode/1up" },
     annuaire_chateaux_1906: { label: "Annuaire des châteaux et des villégiatures, 1906-1907, Oise, Beauvais", url: "https://archive.org/details/annuairedeschate02unse/page/n392/mode/1up" },
+    nobiliaire_toulousain: { label: "Brémond, Nobiliaire toulousain, 1863, p. 322-323 (Reich de Penautier)", url: "https://archive.org/details/nobiliairetoulo00brgoog/page/n838/mode/1up" },
+    aubais_1759: { label: "D'Aubais, Pièces fugitives pour servir à l'histoire de France, t. II, 1759, « Jugemens sur la noblesse de Languedoc », p. 14 (Belissen)", url: "https://archive.org/details/bub_gb_J3lBrUA1gAYC/page/n449/mode/1up" },
+    teulet_1852: { label: "Teulet, Papiers d'État relatifs à l'histoire de l'Écosse au XVIe siècle, t. I, 1852, p. 181-183 (novembre 1547) et 303-307 (juin 1558)", url: "https://archive.org/details/papiersdetatpv1107teuluoft/page/n408/mode/1up" },
+    hammermen_1906: { label: "The Hammermen of Edinburgh and their altar in St. Giles Church, 1906, appendice C, p. 187-189 (charte de l'autel de saint Éloi à Holyrood, 1535)", url: "https://archive.org/details/hammermenofedin00edin/page/n292/mode/1up" },
     francisque_michel: { label: "Francisque-Michel, Les Écossais en France, les Français en Écosse, t. I, 1862, p. 318 (ordonnance de Louis XII, septembre 1513)", url: "https://archive.org/details/lescossaisenfr01michuoft/page/n333/mode/1up" }
   },
 
@@ -155,8 +159,8 @@ window.CANON_DATA = {
       parents: ["pierre2", "gritti"], conjoints: [], statut: "non_verifie", sources: ["geneanet_lionserge"], inconnus: ["Dates", "Sa vie"] },
 
     { id: "francoise", prenom: "Françoise", nom: "de Belissens de Milhegrand", sexe: "F", generation: 5,
-      naissance: null, deces: null, parents: [], conjoints: ["gabriel"], statut: "fait", sources: ["chaix", "mahul3"],
-      note: "Geneanet écrit « de Bellissen de Milhegrand ».",
+      naissance: null, deces: null, parents: [], conjoints: ["gabriel"], statut: "fait", sources: ["chaix", "mahul3", "aubais_1759"],
+      note: "Geneanet écrit « de Bellissen de Milhegrand ». Les Belissen, seigneurs de Saint-Cougat et de Millegran, bourgeois de Carcassonne anoblis en 1490, sont maintenus nobles le 20 septembre 1669 (d'Aubais) ; qu'elle descende de cette branche, et non des Belissens de Malves, est une déduction.",
       inconnus: ["Dates", "Parents", "Portrait"] },
 
     { id: "jeanpierre", prenom: "Jean-Pierre-Hyacinthe", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
@@ -189,9 +193,16 @@ window.CANON_DATA = {
     { id: "jeanfrancois", prenom: "Jean-François", nom: "de Canongettes de Canecaude", sexe: "M", generation: 6,
       naissance: { annee: 1740, date: "1740-07-19", lieu: "villardonnel", statut: "fait" }, deces: null,
       fonction: "Garde du corps du roi (compagnie écossaise), gouverneur des pages de la Chambre du roi, chevalier de Saint-Louis ; à Versailles",
-      parents: ["gabriel", "francoise"], conjoints: [], statut: "fait", sources: ["mahul3", "bnf_fm", "chatelet_1789", "chabroud_pieces", "laporte_1791", "flavigny_1879", "an_f7_3566", "ecrits_emmanuel", "bodinier_2005", "persee_1984", "geneanet_index"],
+      parents: ["gabriel", "francoise"], conjoints: ["marguerite_lamorte"], statut: "fait", sources: ["mahul3", "bnf_fm", "chatelet_1789", "chabroud_pieces", "laporte_1791", "flavigny_1879", "an_f7_3566", "ecrits_emmanuel", "bodinier_2005", "persee_1984", "geneanet_index"],
       note: "Le fichier de la BnF le dit né à Carcassonne le 9 décembre 1741 ; Mahul donne le 19 juillet 1740 ; sa déposition au Châtelet, en juin 1790, lui donne 44 ans. Geneanet (lionserge) donne 1738 : on garde Mahul. Marié à Marguerite La Morte (index des insinuations de Versailles, 1775, acte non vu). Sa stature est, dit-on, imposante : Emmanuel l'appelle « un bon géant ». À la Révolution, il émigre à Coblence, à l'armée de Condé, et vit un temps comme barbier ; ses biens, un petit hôtel et une superbe bibliothèque, sont confisqués comme biens nationaux. Notice dans Bodinier, Les gardes du corps de Louis XVI (2005). Un extrait d'inventaire des Archives nationales cite un « Louis-François de Canongette de Canecaude », gouverneur des pages, titulaire d'un brevet d'assurance de 10 000 livres : même personne ou non, la question reste ouverte. Membre de la loge L'Héroïsme (27 mars 1779, encore membre le 5 juin 1780) et de la loge Les Trois Frères unis, orient de la Cour (1781), visiteur au Contrat social à Paris (9 mai 1785). Émigré amnistié, il est en surveillance à Versailles (pièces de l'an XIII, 1804-1805) ; le 5 juin 1805, il demande à être réintégré dans sa loge. Au Châtelet, il se dit « Garde de la Manche du Roi, Chevalier de l'Ordre Royal & Militaire de Saint-Louis, demeurant à Versailles au coin des Boulevards du Roi & de la Reine, N°. 5 », et signe « le Chevalier de Canecaude ». La liste des gardes arrivés à Coblentz donne à « F.-C. Canonguette-de-Cannecaude » une entrée aux gardes du corps le 16 décembre 1759 et chez les gardes de la Manche le 29 septembre 1789 ; que ce soit lui est une déduction (prénoms en initiales).",
       inconnus: ["Date exacte de naissance (1740 ou 1741) et âge de 44 ans en 1790", "Date de décès"] },
+
+    { id: "marguerite_lamorte", prenom: "Marguerite", nom: "La Morte", sexe: "F", generation: 6,
+      naissance: { annee: 1738, statut: "deduction" }, deces: null,
+      fonction: "Femme de chambre de Madame Adélaïde de France, à Versailles",
+      parents: [], conjoints: ["jeanfrancois"], statut: "fait", sources: ["archparl", "geneanet_index", "chatelet_1789"],
+      note: "L'état des pensions du 21 avril 1790 la nomme « Canongètes de Canecaude (Dlle La Mort) », 52 ans (née vers 1737-1738, déduction), femme de chambre de Madame Adélaïde, pensionnée de 4 000 livres. La forme « (Dlle La Mort) » est celle d'une femme mariée désignée par son nom de jeune fille, comme « Campan (Dlle Genet) » sur la même page. Son mariage avec Jean-François vient de l'index des insinuations de Versailles (1775, acte non vu). Dans la nuit du 5 au 6 octobre 1789, Jean-François rentre « au Château en sa demeure, où étoit sa femme ». Aucune source lue ne dit si elle suit Mesdames dans leur départ du 19 février 1791.",
+      inconnus: ["Acte de mariage (insinuations de Versailles, 1775)", "Acte de baptême", "Son sort après 1790"] },
 
     { id: "jeannerose", prenom: "Jeanne-Rose", nom: "de Canongettes de Canecaude", sexe: "F", generation: 6,
       naissance: { annee: 1740, date: "1740-07-13", lieu: "villardonnel", statut: "non_verifie" }, deces: null,
@@ -454,7 +465,8 @@ window.CANON_DATA = {
     { personne: "perette", lieu: "cuxac", de: 1605, a: 1615, statut: "deduction" },
     { personne: "jeanfrancois", lieu: "coblence", de: 1791, a: 1792, statut: "deduction" },
     { personne: "philippine", lieu: "noyon", de: 1830, a: 1844, statut: "deduction" },
-    { personne: "sezille", lieu: "noyon", de: 1830, a: 1852, statut: "deduction" }
+    { personne: "sezille", lieu: "noyon", de: 1830, a: 1852, statut: "deduction" },
+    { personne: "marguerite_lamorte", lieu: "versailles", de: 1775, a: 1790, statut: "deduction" }
   ],
 
   events: [
@@ -476,7 +488,7 @@ window.CANON_DATA = {
     { id: "e1789a", annee: 1789, titre: "Louis-Jacob aux assemblées de la noblesse", lieu: "carcassonne", personnes: ["louisjacob"], statut: "fait", source: "chaix" },
     { id: "e1789b", annee: 1789, titre: "André aux assemblées de la noblesse", lieu: "beauvais", personnes: ["andre"], statut: "fait", source: "chaix" },
     { id: "e1789c", annee: 1789, titre: "Au banquet des gardes du corps à Versailles, M. de Canecaude fait les honneurs (1er octobre)", lieu: "versailles", personnes: [], statut: "fait", source: "chateaubriand" },
-    { id: "e1790", annee: 1790, titre: "Une demoiselle de Canecaude, femme de chambre de Madame Adélaïde, reçoit une pension", lieu: "versailles", personnes: [], statut: "fait", source: "archparl" },
+    { id: "e1790", annee: 1790, titre: "État des pensions publié par l'Assemblée (21 avril) : « Canongètes de Canecaude (Dlle La Mort) », 52 ans, « Femme de chambre de Madame Adélaïde de France », 4 000 livres, « à titre de remplacement de ce dont elle jouissait dans l'ancienne composition des fermes, qui a cessé en 1780 »", lieu: "versailles", personnes: ["marguerite_lamorte"], statut: "fait", source: "archparl" },
     { id: "e1813", annee: 1813, titre: "Henri devient maire d'Allonne (jusqu'en 1848)", lieu: "bongenoult", personnes: ["henri"], statut: "deduction", source: "wiki_allonne" },
     { id: "e1859", annee: 1859, titre: "Solférino : le maréchal Baraguey-d'Hilliers porte la batterie du capitaine de Canecaude « à 300 mètres du mur, dans un poste très-périlleux » pour faire brèche au cimetière", lieu: "bongenoult", personnes: ["gen8"], statut: "deduction", source: "boggio_1860" },
     { id: "e1860", annee: 1860, titre: "Henri-Emmanuel épouse Cécile Dubois d'Ernemont (le 7 juin, à Paris, selon Geneanet ; Mahul ne donne que l'année)", lieu: "paris", personnes: ["gen8", "cecile"], statut: "fait", source: "mahul3" },
@@ -509,7 +521,7 @@ window.CANON_DATA = {
     { id: "e1759", annee: 1759, titre: "Pierre Pons, marchand fabricant, poursuit « noble André des Canongettes de Villaudran » au sujet de la grossesse de sa fille Bernarde", personnes: [], statut: "fait", source: "ad11_inv_b1" },
     { id: "e1761", annee: 1761, titre: "Avec un faux billet, des habitants de Lastours se font remettre dix setiers de seigle à la métairie de la Galiberne ; Gabriel-Melchior porte plainte", lieu: "lastours", personnes: ["gabriel"], statut: "fait", source: "ad11_2485" },
     { id: "e1785", annee: 1785, titre: "Jean-François, visiteur à la loge le Contrat social, à Paris (9 mai)", lieu: "paris", personnes: ["jeanfrancois"], statut: "fait", source: "bnf_fm" },
-    { id: "e1789d", annee: 1790, titre: "Jean-François, « Garde de la Manche du Roi », dépose devant le Châtelet (341e témoin, juin) : « c'étoit lui déposant qui en faisoit les honneurs », du repas des gardes du 1er octobre 1789 ; la cocarde nationale n'y a été « ni insultée ni foulée aux pieds »", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "chatelet_1789" },
+    { id: "e1789d", annee: 1790, titre: "Jean-François, « Garde de la Manche du Roi », dépose devant le Châtelet (341e témoin, séance du 16 juin) : « c'étoit lui déposant qui en faisoit les honneurs », du repas des gardes du 1er octobre 1789 ; la cocarde nationale n'y a été « ni insultée ni foulée aux pieds »", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "chatelet_1789" },
     { id: "e1789e", annee: 1789, titre: "Nuit du 5 au 6 octobre : en rentrant au château, où est sa femme, Jean-François est poursuivi deux fois par la foule ; « une vingtaine de coups de fusils », une balle l'atteint « à la botte sans le blesser »", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "chatelet_1789" },
     { id: "e1789f", annee: 1789, titre: "Le 5 octobre au soir, des gardes du château commencent une lettre à la municipalité et à la garde nationale de Versailles ; leur capitaine le leur interdit (Grincourt le tient de « M. de Cannecaude, garde-du-corps du roi »)", lieu: "versailles", personnes: ["jeanfrancois"], statut: "fait", source: "chabroud_pieces" },
     { id: "e1791a", annee: 1791, titre: "État de la compagnie écossaise des gardes du corps au 1er juillet : « F. C. Canonguette Cannecaude », garde de la Manche, 1 000 livres", lieu: "versailles", personnes: ["jeanfrancois"], statut: "deduction", source: "laporte_1791" },
@@ -534,6 +546,9 @@ window.CANON_DATA = {
     { id: "e1865", annee: 1865, titre: "Une Marie Canongete épouse François Cathala à Cuxac-d'Aude (lien non établi)", personnes: [], statut: "non_verifie", source: "geneanet_index" },
     { id: "e2020", annee: 2020, titre: "L'association d'entraide de la noblesse française demande à la famille les preuves anciennes de son dossier", personnes: [], statut: "fait", source: "anf_2020" },
     { id: "e1513", annee: 1513, titre: "Louis XII dispense en bloc de lettres de naturalité les Écossais qui vivent en France (septembre)", personnes: [], statut: "fait", source: "francisque_michel" },
+    { id: "e1535", annee: 1535, titre: "L'abbé de Holyrood fonde dans l'abbaye l'autel de saint Éloi des forgerons (Hammermen) du Canongate ; « le plus ancien document » connu sur leur corporation (15 août)", lieu: "ecosse", personnes: [], statut: "fait", source: "hammermen_1906" },
+    { id: "e1547", annee: 1547, titre: "Henri II accorde des lettres de naturalité aux capitaines et archers écossais de sa garde et à leurs héritiers (novembre)", personnes: [], statut: "fait", source: "teulet_1852" },
+    { id: "e1558", annee: 1558, titre: "Au mariage de Marie Stuart et du dauphin, Henri II permet à « tous les habitans dudit royaume d'Escosse » de vivre en France, d'y acquérir et d'y tester comme des Français, sans lettres de naturalité (juin ; enregistré au Parlement de Paris le 8 juillet)", personnes: [], statut: "fait", source: "teulet_1852" },
     { id: "e1582", annee: 1582, titre: "Le 20 mai, Guillaume Mercier quitte la cure de Sainte-Cécile de Cuxac pour l'échanger avec « Johanne Canongetes », recteur de Saint-Clément (le plus ancien du nom connu ; lien avec la famille non établi)", lieu: "cuxac", personnes: [], statut: "fait", source: "gallia_vi" },
     { id: "e1611", annee: 1611, titre: "Perette d'Alrias, femme de Louis Canongetes, bailli de Cuxac-en-Cabardès, plaide pour sa part des biens de ses parents, Jehan Alrias et Martre Merigue", lieu: "cuxac", personnes: ["louis", "perette"], statut: "fait", source: "ad11_inv_b1" },
     { id: "e1653", annee: 1653, titre: "L'église de Canecaude, démolie en 1618, est rebâtie et dédiée à saint Guillaume", lieu: "canecaude", personnes: [], statut: "fait", source: "sabarthes_1912" },
@@ -546,6 +561,9 @@ window.CANON_DATA = {
     { id: "e1871", annee: 1871, titre: "« Canongète de Canecaude, anc. offic. sup. de garde mobile », officier de la Légion d'honneur (5 mai) ; lieutenant-colonel commandant le 2e régiment d'artillerie de l'armée territoriale", personnes: ["gen8"], statut: "deduction", source: "almanach_national_1872" },
     { id: "e1902", annee: 1902, titre: "« De Canecaude, propriétaire à Bongenoult », entre à la Société académique de l'Oise", lieu: "bongenoult", personnes: ["joseph"], statut: "deduction", source: "soc_oise_warluis" },
     { id: "e1906", annee: 1906, titre: "L'Annuaire des châteaux donne « Bongenoult : Mme J. de Canecaude » et, à Beauvais, « Canecaude (Mme de), rue Feutrier, 10 »", lieu: "bongenoult", personnes: ["joseph", "adele"], statut: "deduction", source: "annuaire_chateaux_1906" },
+    { id: "e1669", annee: 1669, titre: "Les Belissen, seigneurs de Saint-Cougat et de Millegran, de Carcassonne, sont maintenus nobles (20 septembre)", personnes: [], statut: "fait", source: "aubais_1759" },
+    { id: "e1670", annee: 1670, titre: "Pierre de Reich, « seigneur de Penautier et de Canecaude », est maintenu noble par l'intendant Bazin de Besons (27 septembre) ; titre homonyme, aucun lien établi avec la famille", lieu: "canecaude", personnes: [], statut: "fait", source: "nobiliaire_toulousain" },
+    { id: "e1736", annee: 1736, titre: "Bernard de Reich, « seigneur de Canecaude », conseiller du roi et contrôleur des finances, est capitoul de Toulouse", personnes: [], statut: "fait", source: "nobiliaire_toulousain" },
     { id: "e1966", annee: 1966, titre: "Le colonel Jacques évoque devant son neveu Emmanuel les traditions de la famille, transmises depuis 1610, et lui assure que la famille est à l'origine de la « maçonnerie écossaise »", personnes: ["jacques"], statut: "fait", source: "ecrits_emmanuel" }
   ],
 
