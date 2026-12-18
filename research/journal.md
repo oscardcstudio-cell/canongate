@@ -265,3 +265,13 @@ Découverte, Recherche vide, Piste · Fichiers : research/agents/2026-12-09-foui
 - [FAIT NÉGATIF] « Canongate » n'est un nom de personne dans aucun des imprimés écossais lus (Old Edinburgh Club 1-12, Roll of Burgesses, apprentis, Marwick, Mackay, Extracts, *Liber cartarum*, Teulet) ; « Canonget » est une graphie du lieu (1696).
 - Site : Marguerite La Morte (personne), 7 sources et 7 événements (1535, 1547, 1558, 1669, 1670, 1736, pension de 1790 précisée), séance du 16 juin 1790.
 
+
+## 2026-12-18
+
+### Transkribus de nouveau en ligne : essai sur CC8/8/7, page 1
+
+Correction · Fichiers : data/private/documents/2026-12-06-scotlandspeople/TRANSCRIPTION-TRANSKRIBUS.md (dépôt privé)
+
+- [FAIT] Transkribus répond et accepte un compte gratuit (50 crédits/mois, 1 crédit par page).
+- [FAIT NÉGATIF] Deux modèles essayés sur la page 1 du testament de Thomas Smyth (1579) : The English Eagle (lisible par endroits : « Edinburgh Commissary Court », « Ten bolls of ... malt », « Cixxviij£ ») et Scottish Custom Books V0.8 (pire). Aucun ne donne un texte citable. Pages 2 et testaments 1606, 1607 non lancés.
+- Reste : paléographe, ou salle du ScotlandsPeople Centre.
