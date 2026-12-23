@@ -1435,3 +1435,11 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-chat, .cg-chat.est-ouvert, .cg-voile, .cg-bulle, .cg-etape, .cg-statut, .cg-doc-ico, .cg-docv-lien { transition: none; }
   .cg-pers, .cg-conjoint, .cg-deplier, .cg-deplier .cg-ico, .cg-lignee-btn, .cg-lignee-chevron, .cg-ens-nom, .cg-ens-plus, .cg-ens-note, .cg-vues-lien, .cg-cc { transition: none; }
 }
+
+/* ---------- haut replié (app.js) : les visuels prennent la place ---------- */
+.cg-menu-btn { display: none; }
+body.cg-compact { --hdr: 0px; --rail-h: var(--hit); --haut: var(--hit); }
+body.cg-compact .cg-tete, body.cg-compact .cg-barre { display: none; }
+body.cg-compact .cg-complet { grid-template-rows: minmax(0, 1fr); }
+body.cg-compact .cg-rail { padding-right: calc(var(--hit) * 2); }
+body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; right: 0; height: var(--hit); z-index: calc(var(--z-rail) + 1); background: var(--ground); }

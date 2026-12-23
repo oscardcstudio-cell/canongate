@@ -26,7 +26,9 @@
 	let nom = $state('');
 	let note = $state('');
 	let fichiers = $state<Fichier[]>([]);
-	let manque = $state<'nom' | 'vide' | null>(null);
+	let manque = $state<'vide' | null>(null);
+	let popup = $state<HTMLDialogElement>();
+	let formulaire = $state<HTMLFormElement>();
 	let envoi = $state<'repos' | 'en_cours' | 'fini' | 'echec'>('repos');
 	let messageEchec = $state('');
 	let plein = $state('');
@@ -177,8 +179,9 @@
 		e.preventDefault();
 		if (enregistre) enreg?.stop();
 		const n = nom.trim();
-		if (!n) return void (manque = 'nom');
 		if (!note.trim() && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
+		// le nom se demande en popup : une erreur sur le champ, en haut de page, restait hors écran sur téléphone
+		if (!n) return void popup?.showModal();
 		manque = null;
 		plein = '';
 		envoi = 'en_cours';
@@ -217,6 +220,13 @@
 		}
 	}
 
+	function confirmerNom(e: Event) {
+		e.preventDefault();
+		if (!nom.trim()) return;
+		popup?.close();
+		formulaire?.requestSubmit();
+	}
+
 	function recommencer() {
 		cle = nouvelleCle();
 		plein = '';
@@ -248,19 +258,17 @@
 			<p class="cg-lecture">Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.</p>
 		</header>
 
-		<form class="cg-depot-form" onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
+		<form class="cg-depot-form" bind:this={formulaire} onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
 			{#if data.lien}
 				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b></span></p>
 			{:else if data.sujet}
 				<p class="cg-depot-ctx" data-testid="sujet"><span>À propos de : <b>{data.sujet}</b></span></p>
 			{/if}
 
-			<div class="ui-champ" data-invalide={manque === 'nom' ? '' : undefined}>
+			<div class="ui-champ">
 				<label class="ui-label" for="nom">Votre nom</label>
 				<input id="nom" class="ui-input" name="nom" autocomplete="name" bind:value={nom} aria-describedby="nom-aide" />
-				<span id="nom-aide" class="ui-aide" role={manque === 'nom' ? 'alert' : undefined}>
-					{manque === 'nom' ? 'Dites-nous qui vous êtes, pour qu’on sache de qui vient ce souvenir.' : 'Prénom et nom, comme vous voulez.'}
-				</span>
+				<span id="nom-aide" class="ui-aide">Prénom et nom, comme vous voulez.</span>
 			</div>
 
 			<div class="ui-champ">
@@ -325,5 +333,19 @@
 				{#if occupe}<p class="ui-aide">Vous pouvez changer d’application : l’envoi continue.</p>{/if}
 			</div>
 		</form>
+
+		<dialog class="cg-popup-nom" bind:this={popup} aria-labelledby="popup-nom-titre">
+			<form class="cg-depot-form" onsubmit={confirmerNom}>
+				<div class="ui-champ">
+					<label class="ui-label" id="popup-nom-titre" for="popup-nom">Qui êtes-vous ?</label>
+					<input id="popup-nom" class="ui-input" autocomplete="name" bind:value={nom} aria-describedby="popup-nom-aide" />
+					<span id="popup-nom-aide" class="ui-aide">Pour qu’on sache de qui vient ce souvenir.</span>
+				</div>
+				<div class="cg-depot-envoi">
+					<button class="ui-btn" type="submit" disabled={!nom.trim()}>Envoyer</button>
+					<button class="ui-btn ui-btn--2" type="button" onclick={() => popup?.close()}>Annuler</button>
+				</div>
+			</form>
+		</dialog>
 	{/if}
 </main>

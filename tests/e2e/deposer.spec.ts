@@ -99,11 +99,14 @@ test.describe('dépôt de la famille', () => {
 		expect((await dernierDepot(request, 'Sujet E2E')).note).toBe('À propos de « La devise » :\nFidèle à soi.');
 	});
 
-	test('un envoi sans nom est refusé avec un mot clair', async ({ page }) => {
+	test('un envoi sans nom demande le nom en popup, puis part', async ({ page }) => {
 		await page.goto('/deposer');
 		await page.getByLabel('Ce que vous voulez nous dire').fill('bonjour');
 		await page.getByRole('button', { name: 'Envoyer' }).click();
-		await expect(page.getByRole('alert')).toContainText('qui vous êtes');
+		const popup = page.getByRole('dialog');
+		await popup.getByLabel('Qui êtes-vous ?').fill('Popup E2E');
+		await popup.getByRole('button', { name: 'Envoyer' }).click();
+		await expect(page.getByText('Merci, c’est bien arrivé')).toBeVisible();
 	});
 
 	test('un nom de fichier à points multiples est stocké et téléchargeable', async ({ page, request }) => {
