@@ -48,3 +48,6 @@
 .cg-depot-envoi .ui-btn { min-height: calc(var(--hit) + var(--s3)); font-size: var(--t-body); width: 100%; }
 .cg-depot-merci { display: grid; gap: var(--s4); justify-items: start; padding: var(--s6) 0; }
 .cg-depot-merci h2 { font: var(--w-light) var(--cg-t-fiche)/var(--lh-tight) var(--font); margin: 0; }
+
+.cg-popup-nom { width: min(calc(100vw - var(--s5)), calc(var(--hit) * 10)); padding: var(--s5); background: var(--ground); color: var(--ink); border: var(--bw) solid var(--ink); }
+.cg-popup-nom::backdrop { background: var(--cg-voile, rgb(0 0 0 / 0.6)); }
