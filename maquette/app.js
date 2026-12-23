@@ -57,6 +57,46 @@
   }
   window.addEventListener('resize', montrerOnglet);
 
+  /* Dès qu'on bouge (page qui défile, arbre ou carte qu'on déplace), le haut se replie : la marque et
+     les barres d'outils s'effacent, le rail reste. « Menu » ou un retour vers le haut les ramène. */
+  var bMenu = document.createElement('button');
+  bMenu.type = 'button';
+  bMenu.className = 'ui-btn ui-btn--2 cg-menu-btn';
+  bMenu.textContent = 'Menu';
+  bMenu.setAttribute('aria-label', 'Réafficher le menu et les outils');
+  document.body.appendChild(bMenu);
+  var verrou = 0, dernierY = 0, depart = null;
+  /* au bureau large, le haut tient peu de place et « Demander » doit rester sous la main */
+  var etroit = window.matchMedia('(max-width: 900px), (max-height: 600px)');
+  function replier(oui) {
+    if (oui && !etroit.matches) return;
+    if (document.body.classList.contains('cg-compact') === oui) return;
+    document.body.classList.toggle('cg-compact', oui);
+    verrou = Date.now() + 350;   /* le repli déplace la page : ce défilement-là ne compte pas */
+    window.dispatchEvent(new Event('resize'));
+  }
+  bMenu.addEventListener('click', function () { replier(false); });
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (Date.now() < verrou) { dernierY = y; return; }
+    if (y <= 8) replier(false);
+    else if (y > dernierY && y > 120) replier(true);
+    else if (dernierY - y > 40) replier(false);
+    else return;
+    dernierY = y;
+  }, { passive: true });
+  /* arbre et carte ne défilent pas : on replie à la fin du geste, pour ne pas bouger le dessin sous le doigt */
+  var ZONES = '.cg-complet-zone, .cg-atlas-carte';
+  main.addEventListener('pointerdown', function (e) { depart = e.target.closest(ZONES) ? { x: e.clientX, y: e.clientY } : null; }, true);
+  function finGeste(e) {
+    if (depart && (e.type === 'pointercancel' || Math.abs(e.clientX - depart.x) + Math.abs(e.clientY - depart.y) > 12)) replier(true);
+    depart = null;
+  }
+  window.addEventListener('pointerup', finGeste, true);
+  window.addEventListener('pointercancel', finGeste, true);
+  main.addEventListener('wheel', function (e) { if (e.target.closest(ZONES)) replier(true); }, { capture: true, passive: true });
+  window.addEventListener('hashchange', function () { replier(false); dernierY = 0; });
+
   window.addEventListener('hashchange', function () { afficher(); });
 
   /* une donnée qui change se voit tout de suite sur la page ouverte */
