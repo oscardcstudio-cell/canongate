@@ -294,6 +294,28 @@ describe('tus : pas d’hébergeur anonyme', () => {
 	});
 });
 
+describe('tus : taille annoncée obligatoire', () => {
+	it('un envoi sans taille (Upload-Defer-Length) est refusé : il échapperait au contrôle de place', async () => {
+		const { volume, PLACE_RESERVEE } = await import('./tus');
+		const spy = vi.spyOn(volume, 'libre').mockResolvedValue(PLACE_RESERVEE + 1024);
+		const r = await serveurTus().handleWeb(
+			new Request('http://localhost/api/depot/fichiers', { method: 'POST', headers: { 'tus-resumable': '1.0.0', 'upload-defer-length': '1' } })
+		);
+		expect(r.status).toBe(400);
+		expect(r.headers.get('location')).toBeNull();
+		spy.mockRestore();
+	});
+
+	it('un envoi dont la taille n’a jamais été fixée n’entre pas dans un dépôt', async () => {
+		const dir = join(process.env.CANON_INBOX_DIR!, '.tus');
+		await mkdir(dir, { recursive: true });
+		const id = randomBytes(16).toString('hex');
+		await writeFile(join(dir, id), Buffer.from('moitie'));
+		await writeFile(join(dir, `${id}.json`), JSON.stringify({ id, offset: 6, sizeIsDeferred: true }));
+		await expect(creerDepot({ nom: 'Marie', note: '', fichiers: [{ uploadId: id, nomFichier: 'a.bin', taille: 6, type: '' }] })).rejects.toMatchObject({ code: 'fichier_incomplet' });
+	});
+});
+
 describe('dépôt idempotent', () => {
 	it('même clé deux fois (avec fichiers déjà déplacés) : un seul dépôt, même id', async () => {
 		const f = await faussementEnvoye(Buffer.from('photo'));
