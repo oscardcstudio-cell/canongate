@@ -542,6 +542,7 @@
       '<div class="cg-complet-zone">' +
       '<svg class="cg-complet-liens" aria-hidden="true"><g class="cg-complet-monde"></g></svg>' +
       '<div class="cg-complet-cases" role="group" aria-label="Arbre de descendance complet"></div>' +
+      CG.boutonEcran({ classe: 'cg-papier-btn' }) +
       '<p class="cg-complet-etat ui-meta" aria-live="polite">Chargement de l’arbre…</p>' +
       '<div class="cg-complet-mini" aria-hidden="true"><svg class="cg-complet-mini-svg"></svg></div>' +
       '<section class="cg-complet-fiche" aria-live="polite" hidden></section>' +

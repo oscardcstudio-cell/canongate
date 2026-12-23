@@ -38,6 +38,7 @@ window.CANON_RECITS = {
           camera: { lat: 55.9515, lng: -3.1799, zoom: 13 },
           personnes: [],
           lieux: ["ecosse"],
+          reperes: [{ nom: "Norvège", lat: 61.0, lng: 8.5 }],
           source: "depot_emmanuel_20261206",
           contexte: {
             texte: "Le 11 septembre 1297, les Écossais battent les Anglais à la bataille du pont de Stirling.",
@@ -50,6 +51,7 @@ window.CANON_RECITS = {
           camera: { lat: 43.213, lng: 2.349, zoom: 8 },
           personnes: [],
           lieux: ["ecosse", "carcassonne"],
+          trajet: ["ecosse", "carcassonne"],
           source: "ecrits_emmanuel",
           contexte: {
             texte: "En 1590, le dernier moine de Melrose meurt, et l’abbaye, gravement endommagée en 1544 par les armées anglaises, ne sera jamais entièrement restaurée.",

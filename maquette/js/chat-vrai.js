@@ -487,9 +487,15 @@
     p.innerHTML = '<span class="ui-voyant" aria-hidden="true"></span><div><p>' + html + '</p>' +
       (opts.reessayer ? '<div class="ui-actions"><button type="button" class="ui-btn ui-btn--2" data-reessayer>' + ico('<path d="M15.5 8A6 6 0 1 0 16 12"/><path d="M16 3.5V8h-4.5"/>') + '<span>Réessayer</span></button></div>' : '') +
       (opts.deposer ? '<div class="ui-actions">' +
-        (opts.note ? '<button type="button" class="ui-btn ui-btn--2" data-note-depot>' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Envoyer comme dépôt</span></button>' : '') +
-        '<a class="ui-btn ui-btn--2" href="/deposer">' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Déposer</span></a></div>' : '') +
+        /* un seul bouton : le texte tapé part tel quel s'il y en a un, sinon la page de dépôt */
+        (opts.note ? '<button type="button" class="ui-btn ui-btn--2" data-note-depot>' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Envoyer comme dépôt</span></button>'
+          : '<a class="ui-btn ui-btn--2" href="/deposer">' + ico('<path d="M10 14V4M6 8l4-4 4 4M4 16h12"/>') + '<span>Déposer</span></a>') + '</div>' : '') +
       '</div>';
+    /* le même avis ne s'empile pas : un nouvel essai remplace le précédent */
+    if (opts.panne) {
+      CG.$$('[data-panne]').forEach(function (m) { if (m !== rep.el) m.remove(); });
+      rep.el.setAttribute('data-panne', '');
+    }
     rep.el.appendChild(p);
     rep.el.classList.add('est-probleme');
     var bn = p.querySelector('[data-note-depot]');
@@ -634,7 +640,7 @@
             if (monBloc && brut) { monBloc.remove(); el.texte.value = brut; ajusterTexte(); }
             var dit = j.erreur === 'non_branche' ? 'Le chat n’est pas encore branché. ' : CG.esc(j.message || 'Le chat est en pause.') + ' ';
             probleme(rep, dit + (depots.length ? 'Vos documents sont bien arrivés : on les lira. ' : '') + 'En attendant, vous pouvez déposer ce que vous savez : on le range avec le reste.',
-              { deposer: true, note: brut || null });
+              { deposer: true, note: brut || null, panne: true });
           }
           else if (r.status === 429 && j.erreur === 'limite')
             probleme(rep, CG.esc(j.message || 'Beaucoup de messages en peu de temps, réessayez dans un moment.'), { reessayer: demande });
@@ -766,7 +772,17 @@
     if (b) b.focus({ preventScroll: true });
     setTimeout(function () { if (!etat.ouvert) el.voile.hidden = true; }, CG.reduit() ? 0 : CG.jetonMs('--cg-d-panneau'));
   }
-  CG.chat = { ouvrir: ouvrir, fermer: fermer };
+  /* ouvre le panneau avec un début de message (« Modifier » d'un paragraphe de récit) : la personne écrit la suite */
+  function preparer(debut) {
+    ouvrir();
+    el.texte.value = debut;
+    ajusterTexte();
+    setTimeout(function () {
+      el.texte.focus({ preventScroll: true });
+      el.texte.setSelectionRange(el.texte.value.length, el.texte.value.length);
+    }, CG.reduit() ? 0 : 80);
+  }
+  CG.chat = { ouvrir: ouvrir, fermer: fermer, preparer: preparer };
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-chat-ouvrir]')) { e.preventDefault(); ouvrir(); return; }

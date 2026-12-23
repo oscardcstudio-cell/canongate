@@ -37,7 +37,11 @@ window.CANON_RECITS = {
       texte: "",                                               // 40 à 90 mots
       annee: 1676,
       camera: { lat: 43.32, lng: 2.33, zoom: 11 },
-      personnes: ["jean"], lieux: ["canecaude"], source: "chaix"
+      personnes: ["jean"], lieux: ["canecaude"], source: "chaix",
+      reperes: [{ nom: "Norvège", lat: 61, lng: 8.5 }]          // facultatif : lieux nommés par le texte qui ne sont pas des lieux de la famille ;
+                                                                // la carte les montre (nom seul) et les cadre avec les lieux de l'étape
+      trajet: ["ecosse", "carcassonne"]                         // facultatif : le déplacement que raconte l'étape (trace du premier au second) ;
+                                                                // sans lui, la trace part du premier lieu de l'étape précédente
     }]
   }],
   bios: { "<personId>": "" },                                  // 2 à 3 phrases par personne de data.js
