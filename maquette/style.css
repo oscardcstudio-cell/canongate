@@ -219,6 +219,13 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .cg-barre-titre { display: grid; gap: var(--s1); }
 .cg-barre-outils { flex-wrap: nowrap; }
 
+/* ---------- plein écran : l'arbre complet, la carte, l'objet d'un document ----------
+   La page entière passe en plein écran (la bulle et le chat restent) ; l'en-tête et le rail s'effacent. */
+.cg-ecran-btn .cg-i-sortir, .cg-ecran-btn[aria-pressed="true"] .cg-i-entrer { display: none; }
+.cg-ecran-btn[aria-pressed="true"] .cg-i-sortir { display: inline; }
+html.est-ecran { --haut: 0px; }
+html.est-ecran .cg-tete, html.est-ecran .cg-rail, html.est-ecran .cg-saut { display: none; }
+
 /* ---------- arbre : une personne au centre, la lignée à côté, les branches repliées ---------- */
 .cg-arbre { display: grid; gap: var(--s5); padding-top: var(--s5); }
 .cg-arbre-tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4) var(--s6); }
@@ -557,6 +564,16 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 .cg-complet-outils .cg-chercher { width: var(--cg-chercher-barre-l); max-width: 100%; }
 .cg-complet-zone { position: relative; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
 .cg-complet-zone:active { cursor: grabbing; }
+/* plein écran : dans le coin de l'arbre, comme sur la carte ; le message d'état lui laisse la place */
+.cg-complet-zone .cg-ecran-btn { position: absolute; z-index: var(--cg-z-carte-ui); top: var(--s3); right: var(--s4); }
+.cg-complet-zone .cg-ecran-btn ~ .cg-complet-etat { right: calc(var(--s4) * 2 + var(--hit)); }
+/* en plein écran, l'arbre prend la place : le titre et le choix de vue s'effacent (on sort pour changer de vue) */
+html.est-ecran .cg-complet .cg-barre-titre { display: none; }
+@media (max-width: 640px) {
+  /* au téléphone : la recherche, puis les trois boutons sur une seule ligne */
+  html.est-ecran .cg-complet-outils { flex-wrap: wrap; gap: var(--s2); }
+  html.est-ecran .cg-complet-outils > .ui-btn { flex: 1 1 0; min-width: 0; padding: 0 var(--s1); letter-spacing: var(--track-num); }
+}
 .cg-complet-liens { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .cg-complet-cases { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .cg-cc-monde { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
@@ -932,6 +949,27 @@ body.vue-pleine main { height: calc(100dvh - var(--haut)); overflow: hidden; }
 }
 .cg-recit-etapes { grid-area: etapes; padding: 0 var(--s7) 0 var(--bord); }
 .cg-recit-etapes .cg-recit-tete { border-bottom: var(--bw) solid var(--rule); }
+/* repère : un lieu que le texte nomme hors de la famille (la Norvège en 1300) ; son nom seul, sans point ni statut */
+.cg-m-repere {
+  white-space: nowrap; color: var(--ink-muted); pointer-events: none;
+  font: var(--w-medium) var(--t-meta)/var(--lh-tight) var(--font); letter-spacing: var(--track-col); text-transform: uppercase;
+  text-shadow: 0 0 var(--s1) var(--ground), 0 0 var(--s1) var(--ground);
+}
+/* au téléphone, la carte qui n'apporte rien à l'étape se replie en bandeau ; la carte garde sa taille, cachée, pour revenir cadrée */
+.cg-recit-carte-btn { display: none; }
+/* « Modifier » : flotte à hauteur du paragraphe qu'on lit, le temps du défilement ; au clavier, un bouton par paragraphe, visible au focus */
+.cg-modifier-flottant { position: fixed; z-index: var(--cg-z-flottant); gap: var(--s2); animation: cg-monte var(--cg-d-vue) var(--ease-out); }
+.cg-modifier-flottant[hidden] { display: none; }
+.cg-modifier-annee { font-family: var(--font-mono); font-size: var(--cg-t-petit); letter-spacing: normal; }
+.cg-etape.est-visee { opacity: 1; }
+.cg-etape-modifier { justify-self: start; }
+.cg-etape-modifier:not(:focus-visible) { position: absolute; width: var(--bw); height: var(--bw); padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .cg-recit { overflow-anchor: none; }   /* c'est le script qui garde le texte en place quand la carte se replie */
+  .cg-recit-carte-zone.est-replie { height: var(--cg-recit-carte-replie); overflow: hidden; background: var(--ground); }
+  .cg-recit-carte-zone.est-replie .cg-recit-carte { bottom: auto; height: var(--cg-recit-carte-mob); visibility: hidden; }
+  .cg-recit-carte-zone.est-replie .cg-recit-carte-btn { display: inline-flex; position: absolute; top: var(--s2); right: var(--s2); z-index: var(--cg-z-carte-ui); }
+}
 .cg-etape {
   min-height: var(--cg-etape-h); display: grid; align-content: center; gap: var(--s3);
   opacity: var(--cg-o-eteint); transition: opacity var(--cg-d-vue) ease;
@@ -1035,6 +1073,16 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 /* PDF : intégré au bureau ; au téléphone, une carte qui l'ouvre en plein écran */
 .cg-docv-pdf { display: block; width: 100%; height: var(--cg-pdf-h); min-height: var(--cg-objet-h); border: var(--bw) solid var(--rule-strong); border-radius: var(--radius); background: var(--cg-papier); }
 .cg-docv-lien--pdf { display: none; }
+
+/* plein écran : l'image ou le PDF seul, bord à bord ; le bouton reste dans le coin pour revenir */
+.cg-docv-objet { position: relative; }
+.cg-docv-ecran { position: absolute; top: var(--s3); right: var(--s3); background: var(--ground); }
+.cg-docv-objet:fullscreen { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--ground); }
+.cg-docv-objet:fullscreen .cg-docv-image { display: block; height: 100%; border: 0; border-radius: 0; }
+.cg-docv-objet:fullscreen .cg-docv-image img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.cg-docv-objet:fullscreen .cg-docv-image.est-zoome img { width: var(--cg-zoom); height: auto; }
+.cg-docv-objet:fullscreen .cg-docv-pdf { display: block; height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.cg-docv-objet:fullscreen .cg-docv-lien--pdf { display: none; }
 
 /* ---------- chat : « Demander » ----------
    Inventé (absent du kit ui-) : panneau, message, carte de changement, pièce jointe à piste.
@@ -1260,6 +1308,7 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-atlas .cg-court { display: inline; }
   .cg-atlas .maplibregl-ctrl-group { display: none; }
   .cg-atlas-legende { order: 3; flex-basis: 100%; }
+  .cg-atlas-outils .cg-ecran-btn { order: 2; }
   /* la carte d'abord : « Dans le monde » rejoint le bandeau déplié, les crédits passent dans le « i » du coin */
   .cg-temps > .cg-monde, .cg-temps > .cg-credits { display: none; }
   .cg-atlas .maplibregl-ctrl-attrib { display: block; }
@@ -1422,13 +1471,14 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-docv-lien, .cg-docv-blason, .cg-docv-son, .cg-docv-manque { padding: var(--s5); }
   .cg-docv-pdf { display: none; }
   .cg-docv-lien--pdf { display: grid; }
+  .cg-docv-ecran--pdf { display: none; }   /* au téléphone, le PDF s'ouvre dans son lecteur, déjà plein écran */
   .cg-docv-lien .ui-btn { justify-self: stretch; }
   .cg-docv-infos .ui-ligne { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 }
 
 /* ---------- mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
-  main.est-entree, .cg-vignettes li, .cg-recits-liste li, .cg-fait.est-recent, .cg-foyer.est-arrive > *, .cg-branche.est-deplie, .cg-chercher-liste, .cg-ens-legende-corps, .cg-ens-liste.est-deplie, .cg-complet-fiche, .cg-msg, .cg-modif, .cg-joindre-menu,
+  main.est-entree, .cg-modifier-flottant, .cg-vignettes li, .cg-recits-liste li, .cg-fait.est-recent, .cg-foyer.est-arrive > *, .cg-branche.est-deplie, .cg-chercher-liste, .cg-ens-legende-corps, .cg-ens-liste.est-deplie, .cg-complet-fiche, .cg-msg, .cg-modif, .cg-joindre-menu,
   .cg-m-pers-in, .cg-depot-zone.est-flash, .cg-table-docs tr td { animation: none; }
   .cg-m-lieu.est-evenement::after { animation: none; opacity: 0; }
   .cg-joint-piste i, .cg-journal-chevron { transition: none; }

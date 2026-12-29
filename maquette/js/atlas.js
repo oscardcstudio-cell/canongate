@@ -34,7 +34,7 @@
       '<div class="cg-atlas-zone">' +
       '<div class="cg-atlas-carte" aria-label="Carte des lieux de la famille"></div>' +
       '<section class="cg-atlas-faits" aria-live="polite" aria-label="Faits de l’année"></section>' +
-      '<div class="cg-atlas-outils"><div class="cg-atlas-btns">' +
+      '<div class="cg-atlas-outils">' + CG.boutonEcran({ classe: 'cg-papier-btn' }) + '<div class="cg-atlas-btns">' +
       '<button type="button" class="ui-btn ui-btn--2 cg-papier-btn" data-suivre aria-pressed="true"><span class="cg-long">Suivre la famille</span><span class="cg-court">Suivre</span></button>' +
       '<button type="button" class="ui-btn ui-btn--2 cg-papier-btn" data-legende aria-expanded="false" aria-controls="atlas-legende"><span class="cg-long">Lire la carte</span><span class="cg-court">Légende</span></button></div>' +
       '<div class="cg-atlas-legende" id="atlas-legende" hidden>' +

@@ -33,6 +33,8 @@
     main.classList.remove('est-entree');
     vue.render(main, r.args);
     vue.reprise = null;
+    /* une vue sans plein écran (la fiche ouverte depuis l'arbre…) en fait sortir */
+    if (CG.ecranActif() && !main.querySelector('[data-ecran]')) CG.quitterEcran();
     if (!memeVue) {
       void main.offsetWidth;
       main.classList.add('est-entree');

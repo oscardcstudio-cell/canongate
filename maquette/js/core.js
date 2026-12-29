@@ -324,6 +324,51 @@
       }).join('') + '</ul>';
   };
 
+  /* ---------- plein écran (arbre complet, carte, image ou PDF d'un document) ----------
+     Un bouton [data-ecran] bascule ; sa cible est la page entière (la bulle et le chat restent visibles),
+     ou l'élément nommé par data-ecran (l'objet d'un document). Là où le navigateur ne sait pas (iPhone), pas de bouton. */
+  var ICO_ECRAN = '<svg class="cg-ico" viewBox="0 0 20 20" aria-hidden="true"><path class="cg-i-entrer" d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4"/><path class="cg-i-sortir" d="M7.5 3.5v4h-4M16.5 7.5h-4v-4M12.5 16.5v-4h4M3.5 12.5h4v4"/></svg>';
+  function elEcran() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function nomEcran(actif) { return actif ? 'Quitter le plein écran' : 'Plein écran'; }
+  CG.ecranPossible = function () { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); };
+  CG.ecranActif = function () { return !!elEcran(); };
+  /* opts.cible : sélecteur de l'élément à agrandir, cherché parmi les parents du bouton (défaut : la page) */
+  CG.boutonEcran = function (opts) {
+    if (!CG.ecranPossible()) return '';
+    opts = opts || {};
+    var actif = CG.ecranActif();
+    return '<button type="button" class="ui-btn ui-btn--2 cg-icone-btn cg-ecran-btn' + (opts.classe ? ' ' + opts.classe : '') + '" data-ecran="' + CG.esc(opts.cible || '') +
+      '" aria-pressed="' + actif + '" aria-label="' + nomEcran(actif) + '" title="' + nomEcran(actif) + '">' + ICO_ECRAN + '</button>';
+  };
+  function sansErreur(p) { if (p && p.catch) p.catch(function () {}); }
+  CG.quitterEcran = function () {
+    if (!elEcran()) return;
+    sansErreur(document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen());
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ecran]');
+    if (!b) return;
+    if (elEcran()) { CG.quitterEcran(); return; }
+    var sel = b.getAttribute('data-ecran');
+    var el = (sel && b.closest(sel)) || document.documentElement;
+    sansErreur(el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen && el.webkitRequestFullscreen());
+  });
+  function surEcran() {
+    var actif = CG.ecranActif();
+    document.documentElement.classList.toggle('est-ecran', actif);
+    CG.$$('[data-ecran]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(actif));
+      b.setAttribute('aria-label', nomEcran(actif));
+      b.title = nomEcran(actif);
+    });
+    fermerBulle();
+    /* l'en-tête part ou revient : l'arbre et la carte reprennent leurs mesures */
+    window.dispatchEvent(new Event('resize'));
+    CG.emit('ecran', actif);
+  }
+  document.addEventListener('fullscreenchange', surEcran);
+  document.addEventListener('webkitfullscreenchange', surEcran);
+
   /* ---------- date du jour ---------- */
   CG.aujourdhui = function () { return new Date(); };
   CG.dateFr = function (d) {
