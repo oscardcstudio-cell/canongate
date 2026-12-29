@@ -125,6 +125,23 @@ Aucune source trouvée ne donne une grille unique ; les critères ci-dessous vie
 
 ---
 
+## 6. Fiches d'objets de famille
+
+Pages vues en résultat de recherche (29.12.2026), non ouvertes une par une.
+
+| Référence | Ce qu'on en prend |
+|---|---|
+| V&A, encrier de l'amiral Anson : https://collections.vam.ac.uk/item/O157921/inkstand-lamerie-paul-de/ | l'objet en grand, un cartel court à côté, puis son histoire et sa provenance |
+| Cooper Hewitt, Object Timeline : https://labs.cooperhewitt.org/?p=1487 | l'objet a une vie datée, pas seulement une date de fabrication |
+| museum-digital, frise d'un objet : https://blog.museum-digital.org/2023/02/19/a-timeline-for-an-objects-history-within-the-museum/ | une étape par changement de main |
+| OwnershipTracker (Oxford) : https://ora.ox.ac.uk/objects/uuid:48120d09-0f25-4af8-9187-9e63310d7e12/files/sbk128d420 | une suite d'étapes se lit mieux qu'un graphe |
+| GenerationStory, Family Heirloom Archive, Artifcts : https://apps.apple.com/app/artifcts/id1580957380 | photo, histoire, personnes : trois choses suffisent pour commencer |
+| Family Tree Magazine : https://www.familytreemagazine.com/premium/cyber-solutions-cataloging-heirlooms/ | quoi demander : ce que c'est, d'où il vient, qui l'a eu |
+
+Retenu : l'objet d'abord, le cartel à droite, l'histoire, puis « De main en main ». Le trait du parcours porte le statut (plein, tireté, pointillé) et reste ouvert là où l'on perd l'objet.
+
+---
+
 ## Stack recommandée [déduction à valider]
 
 - **Front** : un framework au choix de l'équipe (SvelteKit ou React/Vite) avec **MapLibre GL JS** + **OpenFreeMap** (ou Protomaps/PMTiles auto-hébergé pour ne dépendre de personne), style retouché en sépia.
