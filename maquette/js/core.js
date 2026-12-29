@@ -150,6 +150,10 @@
   CG.lienDepot = function (table, id, sujet) {
     return '/deposer?lien=' + table + ':' + encodeURIComponent(id) + (sujet ? '&sujet=' + encodeURIComponent(sujet) : '');
   };
+  /* « Retour » : à la page d'où l'on vient (app.js) ; arrivé directement, à la liste dont la page fait partie */
+  CG.retour = function (href, libelle) {
+    return '<nav class="cg-fil" aria-label="Retour">' + (CG.vientDuSite ? '<a href="' + href + '" data-retour>← Retour</a>' : '<a href="' + href + '">← ' + libelle + '</a>') + '</nav>';
+  };
   CG.lienDepotSujet = function (sujet) { return '/deposer?sujet=' + encodeURIComponent(sujet); };
   CG.bio = function (p) { return (R.bios && R.bios[p.id]) || p.fonction || ''; };
   CG.texteLieu = function (l) { return (R.lieux && R.lieux[l.id]) || l.role || ''; };

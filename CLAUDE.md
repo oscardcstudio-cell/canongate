@@ -49,6 +49,8 @@ Quand Oscar dit « traite les dépôts » :
 3. Proposer les faits avec la source « dépôt de <nom>, <date> », par un import qui passe par `applyChange` ; montrer à Oscar ce qui va changer.
 4. Une fois validé : `node scripts/inbox.mjs done <id>`.
 
+Une note « Demande de retrait de la photo » (lien `documents:<id>`) passe avant le reste : la montrer à Oscar, puis `"retiree": true` sur cette photo dans `data/private/famille.json` et `node scripts/import-prive.mjs`.
+
 ## Accès
 - Site ouvert sans code (choix d'Oscar) ; le code d'accès ne s'active que si `CANON_ACCESS_CODE` est défini. Les dépôts ne s'affichent jamais publiquement : ils vont dans la boîte, lue seulement par le CLI d'Oscar (`/api/inbox/**`, jeton `CANON_ADMIN_TOKEN`). Tout le site est `noindex` (en-tête + `robots.txt`).
 

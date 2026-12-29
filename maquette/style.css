@@ -1446,7 +1446,8 @@ body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; ri
 
 /* ---------- photos : la seule couleur de la page vient des tirages ---------- */
 .cg-tirage { margin: 0; min-width: 0; --r: .8; }
-.cg-tirage.est-absente { display: none; }
+.cg-photo-absente { display: grid; place-items: center; width: 100%; min-height: var(--cg-vide-photo-l); padding: var(--s4); text-align: center; font-size: var(--cg-t-petit); color: var(--ink-muted); background: var(--ground); }
+.cg-objet-image .cg-photo-absente { min-height: 0; height: 100%; }
 .cg-tirage a { display: grid; gap: var(--s2); color: var(--ink); text-decoration: none; transition: transform var(--d-press) var(--ease-out); }
 .cg-tirage a:active { transform: scale(var(--press-scale)); }
 .cg-tirage-image { display: block; overflow: hidden; background: var(--cg-papier-photo); border: var(--s2) solid var(--cg-papier-photo); box-shadow: 0 0 0 var(--bw) var(--rule-strong); }
@@ -1473,7 +1474,7 @@ body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; ri
 .cg-lieu-photos { display: grid; gap: var(--s6); padding-bottom: var(--s7); }
 .cg-tirage--grand { width: min(100%, calc(var(--cg-pdf-h) * var(--r))); }
 .cg-bande { display: flex; align-items: flex-start; gap: var(--s5); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: var(--s2) var(--bw-mark) var(--s4); }
-.cg-bande .cg-tirage { flex: none; width: calc(var(--cg-bande-h) * var(--r)); scroll-snap-align: start; }
+.cg-bande .cg-tirage { flex: none; width: min(calc(var(--cg-bande-h) * var(--r)), 85%); scroll-snap-align: start; }
 .cg-docv-cartel { grid-area: infos; min-width: 0; }
 .cg-retrait { display: grid; gap: var(--s3); justify-items: start; margin-top: var(--s6); }
 
@@ -1528,6 +1529,10 @@ body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; ri
 .cg-objetv .cg-inconnus li { grid-template-columns: auto minmax(0, 1fr); }
 .cg-objetv .cg-inconnus li .ui-btn { grid-column: 2; justify-self: start; }
 
+.cg-objetv-image figcaption a { display: inline-flex; align-items: center; min-height: var(--hit); }
+.cg-acces { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
+.cg-acces a { display: inline-flex; align-items: center; min-height: var(--hit); color: var(--ink); }
+
 /* de main en main : le trait porte le statut, et reste ouvert là où l'on perd l'objet */
 .cg-parcours { list-style: none; margin: 0; padding: 0; }
 .cg-parcours li { position: relative; display: grid; grid-template-columns: var(--col-date) minmax(0, 1fr) auto; gap: var(--s1) var(--s4); align-items: baseline; padding: 0 0 var(--s6) var(--s6); border-left: var(--bw-mark) solid var(--ink); margin-left: calc(var(--cg-voyant) / 2); }
@@ -1550,7 +1555,13 @@ body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; ri
   .cg-tirage--tete { width: min(100%, calc(var(--cg-portrait-h) * var(--r))); }
   .cg-vide-photo { max-width: 100%; aspect-ratio: auto; }
   .cg-album .cg-tirage { flex-basis: 100%; max-width: min(100%, calc(var(--cg-portrait-h) * var(--r))); }
-  .cg-compare :is(th, td) { padding-block: var(--s2); }
+  /* au téléphone, ce qu'on compare a sa ligne : aucun nom coupé au milieu */
+  .cg-compare, .cg-compare :is(thead, tbody) { display: block; }
+  .cg-compare tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--s6); gap: 0 var(--s3); padding: var(--s2) 0; border-bottom: var(--bw) solid var(--rule); }
+  .cg-compare tbody th { grid-column: 1 / -1; }
+  .cg-compare thead td:first-child { display: none; }
+  .cg-compare :is(th, td), .cg-compare tr > :is(:first-child, :last-child) { width: auto; border: 0; padding: var(--s1) 0; }
+  .cg-parcours .ui-btn { max-width: 100%; padding-inline: var(--s3); }
   .cg-parcours li { grid-template-columns: minmax(0, 1fr) auto; }
   .cg-parcours-an { grid-column: 1 / -1; }
 }

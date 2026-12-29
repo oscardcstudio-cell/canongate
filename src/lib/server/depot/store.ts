@@ -3,7 +3,7 @@ import { copyFile, mkdir, readdir, readFile, rename, rm, stat, unlink, writeFile
 import { basename, join } from 'node:path';
 
 export type DepotFichier = { uploadId: string; nomFichier: string; taille: number; type: string };
-export type DepotLien = { table: 'persons' | 'places' | 'events'; id: string };
+export type DepotLien = { table: 'persons' | 'places' | 'events' | 'objets' | 'documents'; id: string };
 export type Depot = {
 	id: string;
 	nom: string;
@@ -27,7 +27,7 @@ const ID_DEPOT = /^\d{8}-\d{6}-[0-9a-f]{6}$/;
 const ID_UPLOAD = /^[A-Za-z0-9_-]{8,64}$/;
 const CLE_DEPOT = /^[A-Za-z0-9-]{8,64}$/;
 const ID_LIEN = /^[\p{L}\p{N}_-]{1,100}$/u;
-const TABLES = ['persons', 'places', 'events'] as const;
+const TABLES = ['persons', 'places', 'events', 'objets', 'documents'] as const;
 const STATUTS = ['nouveau', 'telecharge', 'traite'] as const;
 
 /** Dossier de la boîte de réception : `CANON_INBOX_DIR`, sinon `data/private/inbox`. */

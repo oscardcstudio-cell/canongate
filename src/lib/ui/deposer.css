@@ -17,6 +17,7 @@
 .cg-depot-plus { display: grid; gap: var(--s4); min-width: 0; margin: 0; padding: var(--s4) 0 0; border: 0; border-top: var(--bw) solid var(--rule); }
 .cg-depot-plus > legend { float: left; width: 100%; padding: 0; }
 .cg-depot-plus > legend + * { clear: both; }
+.cg-depot-manque { margin: 0; padding: var(--s3) var(--s4); border: var(--bw-mark) solid var(--ink); font-weight: var(--w-medium); }
 .cg-depot-case { display: flex; align-items: center; gap: var(--s3); min-height: var(--hit); cursor: pointer; }
 .cg-depot-case input { flex: none; width: var(--s5); height: var(--s5); margin: 0; accent-color: var(--ink); }
 .cg-depot-form textarea.ui-input { min-height: calc(var(--hit) * 3); }

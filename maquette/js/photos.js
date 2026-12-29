@@ -27,14 +27,17 @@
       '<figcaption>' + (o.legende && d.legende ? '<span class="cg-tirage-mot">' + CG.esc(d.legende) + '</span>' : '') +
       (sous ? '<span class="cg-tirage-sous">' + CG.esc(sous) + '</span>' : '') + '</figcaption></a></figure>';
   };
-  /* taille inconnue à l'avance : le tirage prend les proportions de l'image dès qu'elle arrive ; une image absente ne laisse pas de cadre vide */
+  /* taille inconnue à l'avance : le tirage prend les proportions de l'image dès qu'elle arrive ; une image qui n'arrive pas le dit */
   document.addEventListener('load', function (e) {
     var f = e.target.tagName === 'IMG' && e.target.closest('.cg-tirage[data-sans-taille]');
     if (f && e.target.naturalHeight) f.style.setProperty('--r', (e.target.naturalWidth / e.target.naturalHeight).toFixed(3));
   }, true);
   document.addEventListener('error', function (e) {
-    var f = e.target.tagName === 'IMG' && e.target.closest('.cg-tirage');
-    if (f) f.classList.add('est-absente');
+    if (e.target.tagName !== 'IMG' || !e.target.closest('.cg-tirage, .cg-objet-image, .cg-docv-objet')) return;
+    var s = document.createElement('span');
+    s.className = 'cg-photo-absente';
+    s.textContent = 'Photo indisponible pour le moment';
+    e.target.replaceWith(s);
   }, true);
 
   CG.lienPhoto = function (table, id, sujet) { return CG.lienDepot(table, id, sujet) + '&photo=1'; };

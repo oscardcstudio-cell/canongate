@@ -143,7 +143,7 @@
           '<a class="ui-btn ui-btn--2" href="#/documents">Voir les documents</a></div></div>';
         return;
       }
-      var retour = '<nav class="cg-fil" aria-label="Retour"><a href="#/documents/doc/' + encodeURIComponent(d.id) + '">← Retour aux documents</a></nav>';
+      var retour = CG.retour('#/documents/doc/' + encodeURIComponent(d.id), 'Retour aux documents');
       this.titre = d.titre;
       var etat = CG.ETAT_DOC[d.statut] || 'ok';
       var nature = (CG.TYPES_DOC[d.type] || 'Document') + (d.annee ? ' · ' + d.annee : '');
@@ -156,7 +156,7 @@
         (CG.estPhoto(d) && d.legende ? '<p class="cg-lecture">' + CG.esc(d.legende) + '</p>' : '') +
         '</header>' +
         '<figure class="cg-docv-objet" data-apercu="' + faceDe(d) + '">' + apercu(d) + '</figure>' +
-        '<div class="cg-docv-cartel">' + infos(d) + (CG.estPhoto(d) ? '<div class="cg-retrait"><a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet('Retirer la photo : ' + d.titre) + '">Demander le retrait</a><p class="cg-petit">Vous ou un proche êtes sur cette photo ? Vous pouvez demander son retrait.</p></div>' : '') + '</div>' +
+        '<div class="cg-docv-cartel">' + infos(d) + (CG.estPhoto(d) ? '<div class="cg-retrait"><a class="ui-btn ui-btn--2" href="/deposer?retrait=' + encodeURIComponent(d.id) + '">Demander le retrait</a><p class="cg-petit">Vous ou un proche êtes sur cette photo ? Vous pouvez demander son retrait.</p></div>' : '') + '</div>' +
         '</div></article>';
       brancherZoom(root);
     }

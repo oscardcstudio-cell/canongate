@@ -49,10 +49,10 @@
     render: function (root) {
       var l = CG.objets();
       root.innerHTML = '<div class="ui-page cg-objets-page">' +
-        '<nav class="cg-fil" aria-label="Retour"><a href="#/documents">← Retour aux documents</a></nav>' +
+        CG.retour('#/documents', 'Retour aux documents') +
         '<header class="cg-fiche-tete"><p class="ui-label">' + l.length + ' objet' + (l.length > 1 ? 's' : '') + '</p>' +
         '<h1 class="cg-display cg-display--fiche">Objets de famille</h1>' +
-        '<p class="cg-lecture">Un cachet, une montre, un meuble : pour chacun, ce que c’est, d’où il vient et entre quelles mains il est passé.</p>' +
+        '<p class="cg-lecture">Un cachet, une montre, un meuble\u00a0: pour chacun, ce que c’est, d’où il vient et entre quelles mains il est passé.</p>' +
         '<a class="ui-btn" href="' + LIEN_AJOUT + '">Ajouter un objet</a></header>' + grille(l) + '</div>';
     }
   };
@@ -89,9 +89,9 @@
       var im = image(o), autres = CG.photoObjet(o.id).slice(1);
       var qui = (o.personnes || []).map(function (id) { return CG.lienPersonne(CG.personne(id)); }).filter(Boolean);
       var ou = (o.lieux || []).map(function (id) { return CG.lienLieu(CG.lieu(id)); }).filter(Boolean);
-      var ajout = '/deposer?photo=1&sujet=' + encodeURIComponent(o.nom);
+      var ajout = CG.lienPhoto('objets', o.id);
       root.innerHTML = '<article class="ui-page cg-docv cg-objetv">' +
-        '<nav class="cg-fil" aria-label="Retour"><a href="#/objets">← Retour aux objets</a></nav>' +
+        CG.retour('#/objets', 'Retour aux objets') +
         '<div class="cg-docv-grille">' +
         '<header class="cg-fiche-tete cg-docv-tete"><p class="ui-label">' + CG.esc(o.type) + (o.periode ? ' · ' + CG.esc(o.periode) : '') + '</p>' +
         '<h1 class="cg-docv-titre">' + CG.esc(o.nom) + '</h1>' +

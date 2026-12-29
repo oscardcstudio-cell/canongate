@@ -155,7 +155,8 @@
       root.innerHTML = '<div class="ui-page cg-archives">' +
         '<header class="cg-fiche-tete"><p class="ui-label">Ce que la famille a déposé</p>' +
         '<h1 class="cg-display cg-display--fiche">Documents</h1>' +
-        '<p class="cg-lecture cg-intro">Un acte, une photo, une lettre, un souvenir enregistré. Pas besoin de savoir de qui il s’agit : on range après, ensemble.</p></header>' +
+        '<p class="cg-lecture cg-intro">Un acte, une photo, une lettre, un souvenir enregistré. Pas besoin de savoir de qui il s’agit : on range après, ensemble.</p>' +
+        '<p class="cg-acces">' + (CG.objets().length ? '<a href="#/objets">Objets de famille</a>' : '') + ((D.homonymes || []).length ? '<a href="#/homonymes">Même nom, lien à trouver</a>' : '') + '</p></header>' +
         '<section class="cg-depot" id="depot" aria-label="Déposer un document">' +
         '<div class="cg-depot-zone ui-vide" data-zone>' +
         '<span class="ui-vide-titre">Déposer un document</span>' +

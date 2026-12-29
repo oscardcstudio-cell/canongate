@@ -8,6 +8,48 @@
   var main = document.getElementById('vue');
   var courante = null, nomCourant = null, demarre = false;
 
+  /* Chaque page vue a son rang dans l'historique : revenir en arrière rend la page là où on l'avait laissée,
+     et « Retour » (CG.retour) mène à la page d'où l'on vient. Gardé le temps de l'onglet. */
+  var positions = {}, rang = -1;
+  try { positions = JSON.parse(sessionStorage.getItem('cg-positions')) || {}; } catch (e) { /* stockage indisponible */ }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function retenir() {
+    var b = main.querySelector('.cg-bande');
+    if (rang >= 0) positions[rang] = [window.scrollY, b ? b.scrollLeft : 0];
+  }
+  function situer() {
+    retenir();   /* la page qu'on quitte est encore là */
+    var s = history.state;
+    if (!s || typeof s.rang !== 'number') {
+      var entree = rang < 0;   /* première page de cette visite : rien du site derrière elle */
+      s = { rang: entree ? Object.keys(positions).reduce(function (m, k) { return Math.max(m, +k); }, -1) + 1 : rang + 1, entree: entree };
+      delete positions[s.rang];
+      history.replaceState(s, '');
+    }
+    rang = s.rang;
+    CG.vientDuSite = !s.entree;
+  }
+  /* sans glisser : on change de page, on ne la parcourt pas */
+  function aller(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
+  function replacer() {
+    var p = positions[rang] || [0, 0], b = main.querySelector('.cg-bande');
+    if (b) b.scrollLeft = p[1];
+    aller(p[0]);
+    if (!p[0]) return;
+    /* les images arrivent après : on se replace une fois, sauf si la personne a déjà bougé */
+    var pose = window.scrollY;
+    setTimeout(function () { if (Math.abs(window.scrollY - pose) < 2) aller(p[0]); }, 300);
+  }
+  window.addEventListener('pagehide', function () {
+    retenir();
+    try { sessionStorage.setItem('cg-positions', JSON.stringify(positions)); } catch (e) { /* stockage indisponible */ }
+  });
+  main.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-retour]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    history.back();
+  });
+
   function lire() {
     var h = (location.hash || '').replace(/^#\/?/, '');
     var parts = h.split('/').filter(Boolean).map(decodeURIComponent);
@@ -18,6 +60,7 @@
   function afficher(opts) {
     opts = opts || {};
     var r = lire();
+    if (!opts.garder) situer();
     var vue = CG.views[r.nom];
     var memeVue = nomCourant === r.nom && opts.garder;
     /* même vue redessinée (données nouvelles) : elle garde ce que la personne regardait (zoom de l'arbre…) */
@@ -36,7 +79,7 @@
     if (!memeVue) {
       void main.offsetWidth;
       main.classList.add('est-entree');
-      window.scrollTo(0, 0);
+      replacer();
       main.focus({ preventScroll: true });
     } else window.scrollTo(0, y);
     var cle = RAIL[r.nom];
@@ -78,6 +121,7 @@
   bMenu.addEventListener('click', function () { replier(false); });
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
+    retenir();
     if (Date.now() < verrou) { dernierY = y; return; }
     if (y <= 8) replier(false);
     else if (y > dernierY && y > 120) replier(true);
@@ -102,7 +146,7 @@
   /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
     if (!demarre) return;
-    if (['lieu', 'personne', 'accueil', 'document', 'arbre', 'recits'].indexOf(nomCourant) >= 0) afficher({ garder: true });
+    if (['lieu', 'personne', 'accueil', 'document', 'arbre', 'recits', 'objets', 'objet'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
 
   /* thème : sombre par défaut (ui-tokens), clair inversé, choix mémorisé */

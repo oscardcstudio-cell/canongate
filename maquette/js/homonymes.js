@@ -46,10 +46,10 @@
     render: function (root) {
       var hs = D.homonymes || [];
       root.innerHTML = '<article class="ui-page cg-homonymes">' +
-        '<nav class="cg-fil" aria-label="Retour"><a href="#/documents">← Retour aux documents</a></nav>' +
+        CG.retour('#/documents', 'Retour aux documents') +
         '<header class="cg-fiche-tete"><p class="ui-label">' + combien() + ' personnes</p>' +
         '<h1 class="cg-display cg-display--fiche">Même nom, lien à trouver</h1>' +
-        '<p class="cg-lecture">Porter le même nom ne suffit pas pour entrer dans l’arbre : il faut une source qui relie la personne à la famille. Pour celles-ci, on la cherche encore.</p></header>' +
+        '<p class="cg-lecture">Porter le même nom ne suffit pas pour entrer dans l’arbre\u00a0: il faut une source qui relie la personne à la famille. Pour celles-ci, on la cherche encore.</p></header>' +
         '<ul class="cg-cartes-noms">' + hs.map(function (h) {
           return '<li class="ui-section" data-homonyme="' + CG.esc(h.id) + '"><div class="ui-section-tete"><h2>' + CG.esc(h.nom) + '</h2>' + (h.periode ? '<span class="ui-meta">' + CG.esc(h.periode) + '</span>' : '') + '</div>' +
             '<p class="cg-lecture">' + CG.esc(h.raison) + '</p>' + comparaison(h) + membres(h) +

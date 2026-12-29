@@ -34,25 +34,28 @@
 	const TEXTES = {
 		photo: { titre: 'Une photo', intro: 'Photographiez un tirage papier ou choisissez une image. Pas besoin de savoir qui est dessus : on triera après.', aide: 'Un souvenir, une date, un nom, même approximatif.' },
 		objet: { titre: 'Un objet de famille', intro: 'Une photo de l’objet et quelques lignes suffisent. On écrit sa fiche ensuite.', aide: 'Ce que c’est, d’où il vient, ce qu’on en raconte.' },
+		retrait: { titre: 'Retirer cette photo', intro: 'Donnez-nous votre nom, et la photo sera retirée du site. Vous n’avez pas à dire pourquoi.', aide: 'Facultatif.' },
 		libre: { titre: 'Un souvenir, un document', intro: 'Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.', aide: 'Un souvenir, une date, un nom, même approximatif. Vous pouvez aussi n’envoyer que des fichiers.' }
 	};
 	const textes = $derived(TEXTES[data.mode ?? 'libre']);
+	const plus = $derived(data.mode === 'photo' || data.mode === 'objet');
 	const noteComplete = () =>
 		[
 			// un sujet libre (« La devise »…) voyage dans la note : le dépôt n'a de rattachement qu'aux fiches
 			data.sujet && `À propos de « ${data.sujet} » :`,
 			data.mode === 'objet' && 'Objet de famille',
+			data.mode === 'retrait' && `Demande de retrait de la photo « ${data.lien?.nom} » (${data.lien?.id})`,
 			note.trim(),
-			data.mode && quand.trim() && `Quand : ${quand.trim()}`,
-			data.mode && ou.trim() && `Où : ${ou.trim()}`,
-			data.mode && qui.trim() && `${data.mode === 'objet' ? 'Qui l’a eu' : 'Qui on voit'} : ${qui.trim()}`,
+			plus && quand.trim() && `Quand : ${quand.trim()}`,
+			plus && ou.trim() && `Où : ${ou.trim()}`,
+			plus && qui.trim() && `${data.mode === 'objet' ? 'Qui l’a eu' : 'Qui on voit'} : ${qui.trim()}`,
 			data.mode === 'photo' && vivante && 'On y reconnaît une personne vivante.',
 			data.mode === 'photo' && enfant && 'On y voit un enfant.'
 		]
 			.filter(Boolean)
 			.join('\n');
 	let fichiers = $state<Fichier[]>([]);
-	let manque = $state<'vide' | null>(null);
+	let manque = $state<'vide' | 'photo' | null>(null);
 	let popup = $state<HTMLDialogElement>();
 	let formulaire = $state<HTMLFormElement>();
 	let envoi = $state<'repos' | 'en_cours' | 'fini' | 'echec'>('repos');
@@ -75,7 +78,15 @@
 		// Retour du réseau : les envois en pause repartent seuls.
 		const reprendre = () => envois.forEach((u) => u.start());
 		window.addEventListener('online', reprendre);
-		return () => window.removeEventListener('online', reprendre);
+		// quitter la page perd les fichiers choisis : le navigateur demande avant
+		const prevenir = (e: BeforeUnloadEvent) => {
+			if (fichiers.length && envoi !== 'fini') e.preventDefault();
+		};
+		window.addEventListener('beforeunload', prevenir);
+		return () => {
+			window.removeEventListener('online', reprendre);
+			window.removeEventListener('beforeunload', prevenir);
+		};
 	});
 
 	const patch = (id: number, p: Partial<Fichier>) => {
@@ -205,7 +216,8 @@
 		e.preventDefault();
 		if (enregistre) enreg?.stop();
 		const n = nom.trim();
-		if (!note.trim() && !(data.mode && (quand + ou + qui).trim()) && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
+		if (data.mode === 'photo' && fichiers.length === 0) return void (manque = 'photo');
+		if (data.mode !== 'retrait' && !note.trim() && !(plus && (quand + ou + qui).trim()) && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
 		// le nom se demande en popup : une erreur sur le champ, en haut de page, restait hors écran sur téléphone
 		if (!n) return void popup?.showModal();
 		manque = null;
@@ -267,56 +279,7 @@
 
 <svelte:head><title>Déposer · de Canongettes de Canecaude</title></svelte:head>
 
-<TeteDepot />
-<main class="ui-page cg-deposer cg-fiche">
-	<nav class="cg-fil" aria-label="Retour"><a href="/maquette/">← Retour à l’accueil</a></nav>
-	{#if envoi === 'fini'}
-		<div class="cg-depot-merci" role="status">
-			<p class="ui-label">Déposer</p>
-			<h2>Merci, c’est bien arrivé</h2>
-			<p class="cg-lecture">On le lira et on le rangera. Rien n’est publié avant d’avoir été relu.</p>
-			<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>
-		</div>
-	{:else}
-		<header class="cg-fiche-tete">
-			<p class="ui-label">Déposer</p>
-			<h1 class="cg-display cg-display--fiche">{textes.titre}</h1>
-			<p class="cg-lecture">{textes.intro}</p>
-		</header>
-
-		<form class="cg-depot-form" bind:this={formulaire} onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
-			{#if data.lien}
-				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b>{#if data.sujet}<br />{data.sujet}{/if}</span></p>
-			{:else if data.sujet}
-				<p class="cg-depot-ctx" data-testid="sujet"><span>À propos de : <b>{data.sujet}</b></span></p>
-			{/if}
-
-			<div class="ui-champ">
-				<label class="ui-label" for="nom">Votre nom</label>
-				<input id="nom" class="ui-input" name="nom" autocomplete="name" bind:value={nom} aria-describedby="nom-aide" />
-				<span id="nom-aide" class="ui-aide">Prénom et nom, comme vous voulez.</span>
-			</div>
-
-			<div class="ui-champ">
-				<label class="ui-label" for="note">Ce que vous voulez nous dire</label>
-				<textarea id="note" class="ui-input" name="note" rows="5" bind:value={note} oninput={() => (manque = null)}></textarea>
-				<span class="ui-aide">{textes.aide}</span>
-			</div>
-
-			{#if data.mode}
-				<fieldset class="cg-depot-plus">
-					<legend class="ui-label">Si vous le savez</legend>
-					<div class="ui-champ"><label for="quand">Quand</label><input id="quand" class="ui-input" bind:value={quand} placeholder={data.mode === 'photo' ? 'Vers 1950' : 'Acheté vers 1900'} /></div>
-					<div class="ui-champ"><label for="ou">{data.mode === 'objet' ? 'Où il est aujourd’hui' : 'Où'}</label><input id="ou" class="ui-input" bind:value={ou} /></div>
-					<div class="ui-champ"><label for="qui">{data.mode === 'objet' ? 'Qui l’a eu, dans l’ordre' : 'Qui on voit, de gauche à droite'}</label><input id="qui" class="ui-input" bind:value={qui} /></div>
-					{#if data.mode === 'photo'}
-						<label class="cg-depot-case"><input type="checkbox" bind:checked={vivante} /> On y reconnaît une personne vivante</label>
-						<label class="cg-depot-case"><input type="checkbox" bind:checked={enfant} /> On y voit un enfant</label>
-						<p class="ui-aide">On demandera leur accord avant de montrer la photo.</p>
-					{/if}
-				</fieldset>
-			{/if}
-
+{#snippet ajouts()}
 			<div class="cg-depot-ajouts">
 				<p class="ui-label">Fichiers, photos, enregistrement</p>
 				<div class="ui-actions">
@@ -361,11 +324,75 @@
 					{/each}
 				</ul>
 			{/if}
+{/snippet}
+
+<TeteDepot />
+<main class="ui-page cg-deposer cg-fiche">
+	<nav class="cg-fil" aria-label="Retour"><a href={data.lien?.fiche ?? '/maquette/'}>← {data.lien?.fiche ? `Retour : ${data.lien.nom}` : 'Retour à l’accueil'}</a></nav>
+	{#if envoi === 'fini'}
+		<div class="cg-depot-merci" role="status">
+			<p class="ui-label">Déposer</p>
+			{#if data.mode === 'retrait'}
+				<h2>Votre demande est bien arrivée</h2>
+				<p class="cg-lecture">La photo sera retirée du site.</p>
+			{:else}
+				<h2>Merci, c’est bien arrivé</h2>
+				<p class="cg-lecture">On le lira et on le rangera. Rien n’est publié avant d’avoir été relu.</p>
+			{/if}
+			<div class="ui-actions">
+				{#if data.lien?.fiche}<a class="ui-btn" href={data.lien.fiche}>Revenir à la fiche</a>{/if}
+				{#if data.mode !== 'retrait'}<button class="ui-btn ui-btn--2" type="button" onclick={recommencer}>Déposer autre chose</button>{/if}
+			</div>
+		</div>
+	{:else}
+		<header class="cg-fiche-tete">
+			<p class="ui-label">Déposer</p>
+			<h1 class="cg-display cg-display--fiche">{textes.titre}</h1>
+			<p class="cg-lecture">{textes.intro}</p>
+		</header>
+
+		<form class="cg-depot-form" bind:this={formulaire} onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
+			{#if data.lien}
+				<p class="cg-depot-ctx" data-testid="lien"><span>{data.mode === 'retrait' ? 'Photo' : 'À propos de'} : <b>{data.lien.nom}</b>{#if data.sujet}<br />{data.sujet}{/if}</span></p>
+			{:else if data.sujet}
+				<p class="cg-depot-ctx" data-testid="sujet"><span>À propos de : <b>{data.sujet}</b></span></p>
+			{/if}
+
+			<div class="ui-champ">
+				<label class="ui-label" for="nom">Votre nom</label>
+				<input id="nom" class="ui-input" name="nom" autocomplete="name" bind:value={nom} aria-describedby="nom-aide" />
+				<span id="nom-aide" class="ui-aide">Prénom et nom, comme vous voulez.</span>
+			</div>
+
+			{#if data.mode === 'photo' || data.mode === 'objet'}{@render ajouts()}{/if}
+
+			<div class="ui-champ">
+				<label class="ui-label" for="note">{data.mode === 'retrait' ? 'Pourquoi, si vous voulez le dire' : 'Ce que vous voulez nous dire'}</label>
+				<textarea id="note" class="ui-input" name="note" rows="5" bind:value={note} oninput={() => (manque = null)}></textarea>
+				<span class="ui-aide">{textes.aide}</span>
+			</div>
+
+			{#if plus}
+				<fieldset class="cg-depot-plus">
+					<legend class="ui-label">Si vous le savez</legend>
+					<div class="ui-champ"><label for="quand">Quand</label><input id="quand" class="ui-input" bind:value={quand} placeholder={data.mode === 'photo' ? 'Vers 1950' : 'Acheté vers 1900'} /></div>
+					<div class="ui-champ"><label for="ou">{data.mode === 'objet' ? 'Où il est aujourd’hui' : 'Où'}</label><input id="ou" class="ui-input" bind:value={ou} /></div>
+					<div class="ui-champ"><label for="qui">{data.mode === 'objet' ? 'Qui l’a eu, dans l’ordre' : 'Qui on voit, de gauche à droite'}</label><input id="qui" class="ui-input" bind:value={qui} /></div>
+					{#if data.mode === 'photo'}
+						<label class="cg-depot-case"><input type="checkbox" bind:checked={vivante} /> On y reconnaît une personne vivante</label>
+						<label class="cg-depot-case"><input type="checkbox" bind:checked={enfant} /> On y voit un enfant</label>
+						<p class="ui-aide">On demandera leur accord avant de montrer la photo.</p>
+					{/if}
+				</fieldset>
+			{/if}
+
+			{#if data.mode === null}{@render ajouts()}{/if}
 
 			{#if plein}<p class="ui-aide" role="alert" data-testid="plein">{plein}</p>{/if}
 
 			<div class="cg-depot-envoi">
-				{#if manque === 'vide'}<p class="ui-aide" role="alert">Écrivez quelques mots ou ajoutez un fichier avant d’envoyer.</p>{/if}
+				{#if manque === 'photo'}<p class="cg-depot-manque" role="alert">Il manque la photo : ajoutez-la plus haut, puis envoyez.</p>{/if}
+				{#if manque === 'vide'}<p class="cg-depot-manque" role="alert">Écrivez quelques mots ou ajoutez un fichier avant d’envoyer.</p>{/if}
 				{#if envoi === 'echec' && !plein}<p class="ui-aide" role="alert">{messageEchec}</p>{/if}
 				<button class="ui-btn" type="submit" disabled={occupe}>
 					{occupe ? 'Envoi en cours… ne fermez pas cette page' : 'Envoyer'}
