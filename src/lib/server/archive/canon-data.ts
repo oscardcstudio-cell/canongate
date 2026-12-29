@@ -294,11 +294,12 @@ export async function exportCanonData(
 	}
 
 	// Documents de la base : seulement les validés, avec leur fichier ; un même id remplace celui de data.js (la photo qu'on cherchait).
-	// Un document lié à un vivant masqué ne sort pas.
+	// Un document lié à un vivant masqué ne sort pas : jugé sur tous les liens, y compris ceux dont l'identifiant est écarté plus haut.
+	const masques = new Set(ps0.filter((p) => estMasquee(p, viewer)).map((p) => p.id));
 	const docsBase = doc0
 		.filter((d) => sain(d.id) && (d.status as string) === 'valide')
-		.map((d) => ({ d, liens: lien0.filter((l) => l.documentId === d.id && sain(l.targetId)) }))
-		.filter(({ liens }) => !liens.some((l) => l.targetTable === 'persons' && masquee.get(l.targetId)))
+		.map((d) => ({ d, liens: lien0.filter((l) => l.documentId === d.id) }))
+		.filter(({ liens }) => !liens.some((l) => l.targetTable === 'persons' && masques.has(l.targetId)))
 		.filter(({ liens }) => !cacherPrive || !liens.some((l) => l.targetTable === 'objets' && obj0.some((o) => o.id === l.targetId)))
 		.map(({ d, liens }) => {
 			const vers = (table: string) => liens.filter((l) => l.targetTable === table).map((l) => l.targetId).sort();
@@ -310,7 +311,7 @@ export async function exportCanonData(
 				annee: annee(d.date),
 				personnes: vers('persons').filter((id) => idsP.has(id)),
 				lieux: vers('places').filter((id) => idsL.has(id)),
-				objets: vers('objets'),
+				objets: vers('objets').filter(sain),
 				depose_par: d.uploadedBy,
 				statut: 'valide',
 				...(d.transcript ? { legende: d.transcript } : {}),
