@@ -156,7 +156,7 @@
         (CG.estPhoto(d) && d.legende ? '<p class="cg-lecture">' + CG.esc(d.legende) + '</p>' : '') +
         '</header>' +
         '<figure class="cg-docv-objet" data-apercu="' + faceDe(d) + '">' + apercu(d) + '</figure>' +
-        '<div class="cg-docv-cartel">' + infos(d) + (CG.estPhoto(d) ? '<div class="cg-retrait"><a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet('Retirer la photo : ' + d.titre) + '">Demander le retrait</a><p class="cg-petit">Vous êtes sur cette photo, ou un proche y est ? Demandez qu’elle soit retirée.</p></div>' : '') + '</div>' +
+        '<div class="cg-docv-cartel">' + infos(d) + (CG.estPhoto(d) ? '<div class="cg-retrait"><a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet('Retirer la photo : ' + d.titre) + '">Demander le retrait</a><p class="cg-petit">Vous ou un proche êtes sur cette photo ? Vous pouvez demander son retrait.</p></div>' : '') + '</div>' +
         '</div></article>';
       brancherZoom(root);
     }

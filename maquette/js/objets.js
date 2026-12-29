@@ -52,7 +52,7 @@
         '<nav class="cg-fil" aria-label="Retour"><a href="#/documents">← Retour aux documents</a></nav>' +
         '<header class="cg-fiche-tete"><p class="ui-label">' + l.length + ' objet' + (l.length > 1 ? 's' : '') + '</p>' +
         '<h1 class="cg-display cg-display--fiche">Objets de famille</h1>' +
-        '<p class="cg-lecture">Un cachet, une montre, un meuble : ce qu’il est, d’où il vient, et entre quelles mains il est passé.</p>' +
+        '<p class="cg-lecture">Un cachet, une montre, un meuble : pour chacun, ce que c’est, d’où il vient et entre quelles mains il est passé.</p>' +
         '<a class="ui-btn" href="' + LIEN_AJOUT + '">Ajouter un objet</a></header>' + grille(l) + '</div>';
     }
   };
@@ -99,7 +99,7 @@
         '<div>' + CG.marque(o.statut, o.sources) + '</div></header>' +
         '<figure class="cg-docv-objet cg-objetv-image" data-face="' + im.face + '">' +
         (im.face === 'vide'
-          ? '<div class="ui-vide cg-docv-manque"><span class="ui-vide-titre">Pas encore de photo</span><p>' + CG.esc(o.photoAppel || 'Si vous l’avez, ou si vous passez devant, une photo prise au téléphone suffit.') + '</p><a class="ui-btn" href="' + ajout + '">Ajouter une photo</a></div>'
+          ? '<div class="ui-vide cg-docv-manque"><span class="ui-vide-titre">Pas encore de photo</span><p>' + CG.esc(o.photoAppel || 'Si vous avez cet objet, ou si vous passez devant, une photo au téléphone suffit.') + '</p><a class="ui-btn" href="' + ajout + '">Ajouter une photo</a></div>'
           : im.face === 'photo' ? '<a href="#/document/' + encodeURIComponent(im.doc.id) + '">' + im.html + '</a>' : im.html) +
         (im.face === 'dessin' && o.dessinLegende ? '<figcaption class="cg-petit">' + CG.esc(o.dessinLegende) + ' <a href="' + ajout + '">Ajouter une photo</a></figcaption>' : '') + '</figure>' +
         '<ul class="ui-liste cg-docv-infos">' +

@@ -32,7 +32,7 @@
 	let vivante = $state(false);
 	let enfant = $state(false);
 	const TEXTES = {
-		photo: { titre: 'Une photo', intro: 'Prenez en photo un tirage, ou choisissez une image. Pas besoin de savoir de qui il s’agit : on range après.', aide: 'Un souvenir, une date, un nom, même approximatif.' },
+		photo: { titre: 'Une photo', intro: 'Photographiez un tirage papier ou choisissez une image. Pas besoin de savoir qui est dessus : on triera après.', aide: 'Un souvenir, une date, un nom, même approximatif.' },
 		objet: { titre: 'Un objet de famille', intro: 'Une photo de l’objet et quelques lignes suffisent. On écrit sa fiche ensuite.', aide: 'Ce que c’est, d’où il vient, ce qu’on en raconte.' },
 		libre: { titre: 'Un souvenir, un document', intro: 'Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.', aide: 'Un souvenir, une date, un nom, même approximatif. Vous pouvez aussi n’envoyer que des fichiers.' }
 	};

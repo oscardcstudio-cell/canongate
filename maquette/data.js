@@ -616,16 +616,16 @@ window.CANON_DATA = {
     { id: "cachet_andre", nom: "Le cachet d'André", type: "Cachet", periode: "XVIIIe siècle",
       accroche: "Un croissant et trois étoiles : les armes d'origine de la famille.",
       description: "Cachet qui fermait les lettres d'André",
-      histoire: "Ce cachet a scellé les lettres d'André, et Mahul en a relevé les armes : d'azur à un croissant d'argent en abîme, surmonté de trois étoiles de même. Ce ne sont pas les trois pals de gueules que la famille porte aujourd'hui.",
-      dessin: "cachet", dessinLegende: "Dessin fait d'après la description de Mahul. Les traits horizontaux disent le bleu.",
+      histoire: "Ce cachet a scellé les lettres d'André, et Mahul en a relevé les armes : d'azur à un croissant d'argent en abîme, surmonté de trois étoiles de même, soit un croissant au centre et trois étoiles au-dessus, sur fond bleu. La famille porte aujourd'hui d'autres armes, à trois pals de gueules (des bandes verticales rouges).",
+      dessin: "cachet", dessinLegende: "Dessin fait d'après la description de Mahul. Les traits horizontaux indiquent le bleu.",
       personnes: ["andre"], lieux: [], statut: "fait", sources: ["mahul3"],
       parcours: [
-        { quand: "1730 – 1801", personne: "andre", texte: "Il en ferme ses lettres.", statut: "fait", source: "mahul3" }
+        { quand: "1730 – 1801", personne: "andre", texte: "Il ferme ses lettres avec ce cachet.", statut: "fait", source: "mahul3" }
       ],
       suite: "On ne sait pas qui l'a gardé après André.",
       inconnus: ["Où est le cachet", "Une lettre d'André encore scellée"] },
     { id: "cloche_noyon", nom: "La cloche de Noyon", type: "Cloche", periode: "1830",
-      accroche: "Une cloche où l'on lit le nom de Philippine.",
+      accroche: "Une cloche qui porte le nom de Philippine.",
       description: "Nouvelle cloche de Noyon, avec une inscription",
       histoire: "En 1830, Noyon reçoit une nouvelle cloche. Elle porte le nom de « dame Philippine-Anne-Pélagie Canongettes de Canecaude, épouse de M. Charles-Antoine-Valentin Sézille Canongettes, chevalier de l'ordre royal de la Légion d'honneur ; ancien maire de cette ville ».",
       photoAppel: "Si vous passez à Noyon, une photo de la cloche ou de son inscription suffit.",
@@ -640,9 +640,9 @@ window.CANON_DATA = {
   // Ce qui relie une personne à ses parents : la source qui les nomme et ce qu'elle dit. Rien pour un lien sans source.
   preuves: {
     pierre1: { source: "chaix", texte: "Chaix écrit qu'« on croit » Pierre fils de Louis." },
-    jean: { source: "chaix", texte: "Chaix le dit fils de Pierre, qui achète la métairie de Canecaude en 1643." },
-    pierre2: { source: "chaix", texte: "Chaix le dit fils de Jean, qui achète la seigneurie de Canecaude en 1676." },
-    gabriel: { source: "chaix", texte: "Chaix le dit fils de Pierre, seigneur de Canecaude et de Villardonnel, mort en 1737." },
+    jean: { source: "chaix", texte: "Chaix le dit fils de Pierre, l'acheteur de la métairie de Canecaude en 1643." },
+    pierre2: { source: "chaix", texte: "Chaix le dit fils de Jean, l'acheteur de la seigneurie de Canecaude en 1676." },
+    gabriel: { source: "chaix", texte: "Chaix le dit fils de Pierre, mort en 1737, seigneur de Canecaude et de Villardonnel." },
     jeanpierre: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
     rose: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
     andre: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
@@ -654,7 +654,7 @@ window.CANON_DATA = {
     jeannerose: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
     jeanne: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
     henri: { source: "chaix", texte: "Chaix le dit fils d'André, et mort en 1854." },
-    mariececile: { source: "genealogies_lilloises", texte: "Les Généalogies lilloises nomment ses parents, à son mariage de 1883 avec Albert Aronio de Romblay." }
+    mariececile: { source: "genealogies_lilloises", texte: "En notant son mariage de 1883 avec Albert Aronio de Romblay, les Généalogies lilloises nomment ses parents." }
   },
 
   // Même nom ou même titre, sans lien établi avec la famille : hors de l'arbre, en attente d'une source qui les relie.
@@ -673,9 +673,9 @@ window.CANON_DATA = {
       ],
       sources: ["gallia_vi", "registre_aragon", "geneanet_index"] },
     { id: "reich_canecaude", nom: "Les Reich, seigneurs de Canecaude", periode: "1670 – 1736",
-      raison: "Pierre de Reich en 1670, Bernard de Reich en 1736 : le Nobiliaire toulousain leur donne le titre que porte la famille. Le nom n'est pas le même.",
+      raison: "Le Nobiliaire toulousain donne à Pierre de Reich en 1670, puis à Bernard de Reich en 1736, le titre que porte aussi la famille. Le nom n'est pas le même.",
       membres: [
-        { annee: 1670, nom: "Pierre de Reich", quoi: "maintenu noble le 27 septembre" },
+        { annee: 1670, nom: "Pierre de Reich", quoi: "confirmé noble le 27 septembre" },
         { annee: 1736, nom: "Bernard de Reich", quoi: "capitoul de Toulouse" }
       ],
       comparaison: [
