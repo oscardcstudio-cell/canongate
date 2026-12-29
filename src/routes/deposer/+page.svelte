@@ -25,6 +25,32 @@
 		Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 10)).join('-');
 	let nom = $state('');
 	let note = $state('');
+	// une photo ou un objet : quelques questions de plus, toutes facultatives, reprises dans la note
+	let quand = $state('');
+	let ou = $state('');
+	let qui = $state('');
+	let vivante = $state(false);
+	let enfant = $state(false);
+	const TEXTES = {
+		photo: { titre: 'Une photo', intro: 'Prenez en photo un tirage, ou choisissez une image. Pas besoin de savoir de qui il s’agit : on range après.', aide: 'Un souvenir, une date, un nom, même approximatif.' },
+		objet: { titre: 'Un objet de famille', intro: 'Une photo de l’objet et quelques lignes suffisent. On écrit sa fiche ensuite.', aide: 'Ce que c’est, d’où il vient, ce qu’on en raconte.' },
+		libre: { titre: 'Un souvenir, un document', intro: 'Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.', aide: 'Un souvenir, une date, un nom, même approximatif. Vous pouvez aussi n’envoyer que des fichiers.' }
+	};
+	const textes = $derived(TEXTES[data.mode ?? 'libre']);
+	const noteComplete = () =>
+		[
+			// un sujet libre (« La devise »…) voyage dans la note : le dépôt n'a de rattachement qu'aux fiches
+			data.sujet && `À propos de « ${data.sujet} » :`,
+			data.mode === 'objet' && 'Objet de famille',
+			note.trim(),
+			data.mode && quand.trim() && `Quand : ${quand.trim()}`,
+			data.mode && ou.trim() && `Où : ${ou.trim()}`,
+			data.mode && qui.trim() && `${data.mode === 'objet' ? 'Qui l’a eu' : 'Qui on voit'} : ${qui.trim()}`,
+			data.mode === 'photo' && vivante && 'On y reconnaît une personne vivante.',
+			data.mode === 'photo' && enfant && 'On y voit un enfant.'
+		]
+			.filter(Boolean)
+			.join('\n');
 	let fichiers = $state<Fichier[]>([]);
 	let manque = $state<'vide' | null>(null);
 	let popup = $state<HTMLDialogElement>();
@@ -179,7 +205,7 @@
 		e.preventDefault();
 		if (enregistre) enreg?.stop();
 		const n = nom.trim();
-		if (!note.trim() && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
+		if (!note.trim() && !(data.mode && (quand + ou + qui).trim()) && fichiers.length === 0 && !enregistre) return void (manque = 'vide');
 		// le nom se demande en popup : une erreur sur le champ, en haut de page, restait hors écran sur téléphone
 		if (!n) return void popup?.showModal();
 		manque = null;
@@ -206,8 +232,7 @@
 				body: JSON.stringify({
 					cle,
 					nom: n,
-					// un sujet libre (« La devise »…) voyage dans la note : le dépôt n'a de rattachement qu'aux fiches
-					note: !data.lien && data.sujet ? `À propos de « ${data.sujet} » :\n${note}` : note,
+					note: noteComplete(),
 					fichiers: fichiers.map((f) => ({ uploadId: f.uploadId, nomFichier: f.nom, taille: f.taille, type: f.type })),
 					lien: data.lien ? { table: data.lien.table, id: data.lien.id } : undefined
 				})
@@ -230,7 +255,8 @@
 	function recommencer() {
 		cle = nouvelleCle();
 		plein = '';
-		note = '';
+		note = quand = ou = qui = '';
+		vivante = enfant = false;
 		fichiers = [];
 		bruts.clear();
 		envois.clear();
@@ -254,13 +280,13 @@
 	{:else}
 		<header class="cg-fiche-tete">
 			<p class="ui-label">Déposer</p>
-			<h1 class="cg-display cg-display--fiche">Un souvenir, un document</h1>
-			<p class="cg-lecture">Une photo, une lettre, un souvenir enregistré ou quelques lignes. Pas besoin de savoir de qui il s’agit : on range après.</p>
+			<h1 class="cg-display cg-display--fiche">{textes.titre}</h1>
+			<p class="cg-lecture">{textes.intro}</p>
 		</header>
 
 		<form class="cg-depot-form" bind:this={formulaire} onsubmit={envoyer} novalidate ondragover={(e) => e.preventDefault()} ondrop={deposes}>
 			{#if data.lien}
-				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b></span></p>
+				<p class="cg-depot-ctx" data-testid="lien"><span>À propos de : <b>{data.lien.nom}</b>{#if data.sujet}<br />{data.sujet}{/if}</span></p>
 			{:else if data.sujet}
 				<p class="cg-depot-ctx" data-testid="sujet"><span>À propos de : <b>{data.sujet}</b></span></p>
 			{/if}
@@ -274,8 +300,22 @@
 			<div class="ui-champ">
 				<label class="ui-label" for="note">Ce que vous voulez nous dire</label>
 				<textarea id="note" class="ui-input" name="note" rows="5" bind:value={note} oninput={() => (manque = null)}></textarea>
-				<span class="ui-aide">Un souvenir, une date, un nom, même approximatif. Vous pouvez aussi n’envoyer que des fichiers.</span>
+				<span class="ui-aide">{textes.aide}</span>
 			</div>
+
+			{#if data.mode}
+				<fieldset class="cg-depot-plus">
+					<legend class="ui-label">Si vous le savez</legend>
+					<div class="ui-champ"><label for="quand">Quand</label><input id="quand" class="ui-input" bind:value={quand} placeholder={data.mode === 'photo' ? 'Vers 1950' : 'Acheté vers 1900'} /></div>
+					<div class="ui-champ"><label for="ou">{data.mode === 'objet' ? 'Où il est aujourd’hui' : 'Où'}</label><input id="ou" class="ui-input" bind:value={ou} /></div>
+					<div class="ui-champ"><label for="qui">{data.mode === 'objet' ? 'Qui l’a eu, dans l’ordre' : 'Qui on voit, de gauche à droite'}</label><input id="qui" class="ui-input" bind:value={qui} /></div>
+					{#if data.mode === 'photo'}
+						<label class="cg-depot-case"><input type="checkbox" bind:checked={vivante} /> On y reconnaît une personne vivante</label>
+						<label class="cg-depot-case"><input type="checkbox" bind:checked={enfant} /> On y voit un enfant</label>
+						<p class="ui-aide">On demandera leur accord avant de montrer la photo.</p>
+					{/if}
+				</fieldset>
+			{/if}
 
 			<div class="cg-depot-ajouts">
 				<p class="ui-label">Fichiers, photos, enregistrement</p>

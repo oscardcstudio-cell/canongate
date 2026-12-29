@@ -54,6 +54,7 @@ window.CANON_DATA = {
     almanach_imperial_1860: { label: "Almanach impérial, 1860, p. 759 (16e régiment monté)", url: "https://archive.org/details/sc_038718200_1860/page/n776/mode/1up" },
     almanach_imperial_1862: { label: "Almanach impérial, 1862, p. 771 (7e régiment monté, à La Fère, état-major)", url: "https://archive.org/details/sc_038718200_1862/page/n789/mode/1up" },
     leonore_gen8: { label: "Base Léonore, dossier de la Légion d'honneur d'Henri-Emmanuel Canongete de Canecaude (non ouvert)", url: null },
+    chatelet_girin: { label: "Procédure criminelle instruite au Châtelet de Paris, 1790, p. 82 (déposition XLVIII)", url: "https://archive.org/details/procedurecrimine00pari" },
     geneanet_index: { label: "Geneanet, index des registres paroissiaux et de l'état civil de l'Aude, de l'Oise et des Yvelines (relevés capturés, actes non vus)", url: null },
     emmanuel_loge_2025: { label: "Emmanuel, « Loge Canon Kill », texte dédié « à mes enfants » sur l'origine écossaise de la famille, 2025 : « Mon oncle Bernard m'assurait avoir découvert un document ancien citant « Smith-Canongate » et m'a donné pour mission d'inspecter ces Dupondt débarqués à Carcassonne en 1600 »", url: null },
     emmanuel_smith_2025: { label: "Emmanuel, « Notre famille Smith Canongate », février 2025 : « Mon oncle Bernard de C., m'avait alerté suite à la découverte en France de manuscrits français du 17ème siècle, signés « SMITH – Canongate », traitant de Carcassonne »", url: null },
@@ -607,6 +608,89 @@ window.CANON_DATA = {
     { id: "d19", titre: "Document de Bernard : un document ancien citant « Smith-Canongate », ou des manuscrits du XVIIe siècle signés « Smith – Canongate » et traitant de Carcassonne (deux textes d'Emmanuel)", type: "acte", annee: null, personnes: ["bernard"], lieux: ["ecosse"], depose_par: "à déposer", statut: "manquant", source: "emmanuel_loge_2025" },
     { id: "d20", titre: "Texte d'Emmanuel « à mes enfants » (2025), qui cite le document « Smith-Canongate » découvert par Bernard", type: "lettre", annee: 2025, personnes: ["bernard"], lieux: ["ecosse", "carcassonne"], depose_par: "Emmanuel", statut: "valide", source: "emmanuel_loge_2025" },
     { id: "d15", titre: "Registre paroissial d'Aragon, 1640-1641", type: "registre", annee: 1640, personnes: [], lieux: ["aragon"], depose_par: "Emmanuel", statut: "valide", source: "registre_aragon" }
+  ],
+
+  // Objets de famille (CONTRAT.md) : seulement ce qu'une source décrit. parcours = de main en main, dans l'ordre ;
+  // dessin = clé de CG.dessins (js/blason.js), pour un objet connu par sa description. Un objet qui touche un vivant va dans data/private/famille.json.
+  objets: [
+    { id: "cachet_andre", nom: "Le cachet d'André", type: "Cachet", periode: "XVIIIe siècle",
+      accroche: "Un croissant et trois étoiles : les armes d'origine de la famille.",
+      description: "Cachet qui fermait les lettres d'André",
+      histoire: "Ce cachet a scellé les lettres d'André, et Mahul en a relevé les armes : d'azur à un croissant d'argent en abîme, surmonté de trois étoiles de même. Ce ne sont pas les trois pals de gueules que la famille porte aujourd'hui.",
+      dessin: "cachet", dessinLegende: "Dessin fait d'après la description de Mahul. Les traits horizontaux disent le bleu.",
+      personnes: ["andre"], lieux: [], statut: "fait", sources: ["mahul3"],
+      parcours: [
+        { quand: "1730 – 1801", personne: "andre", texte: "Il en ferme ses lettres.", statut: "fait", source: "mahul3" }
+      ],
+      suite: "On ne sait pas qui l'a gardé après André.",
+      inconnus: ["Où est le cachet", "Une lettre d'André encore scellée"] },
+    { id: "cloche_noyon", nom: "La cloche de Noyon", type: "Cloche", periode: "1830",
+      accroche: "Une cloche où l'on lit le nom de Philippine.",
+      description: "Nouvelle cloche de Noyon, avec une inscription",
+      histoire: "En 1830, Noyon reçoit une nouvelle cloche. Elle porte le nom de « dame Philippine-Anne-Pélagie Canongettes de Canecaude, épouse de M. Charles-Antoine-Valentin Sézille Canongettes, chevalier de l'ordre royal de la Légion d'honneur ; ancien maire de cette ville ».",
+      photoAppel: "Si vous passez à Noyon, une photo de la cloche ou de son inscription suffit.",
+      personnes: ["philippine", "sezille"], lieux: ["noyon"], statut: "fait", sources: ["intermediaire_52"],
+      parcours: [
+        { quand: "1830", lieu: "noyon", texte: "La cloche porte les noms de Philippine et de son mari.", statut: "fait", source: "intermediaire_52" }
+      ],
+      suite: "On ne sait pas si elle sonne encore.",
+      inconnus: ["Dans quelle église elle se trouve", "Le texte entier de l'inscription"] }
+  ],
+
+  // Ce qui relie une personne à ses parents : la source qui les nomme et ce qu'elle dit. Rien pour un lien sans source.
+  preuves: {
+    pierre1: { source: "chaix", texte: "Chaix écrit qu'« on croit » Pierre fils de Louis." },
+    jean: { source: "chaix", texte: "Chaix le dit fils de Pierre, qui achète la métairie de Canecaude en 1643." },
+    pierre2: { source: "chaix", texte: "Chaix le dit fils de Jean, qui achète la seigneurie de Canecaude en 1676." },
+    gabriel: { source: "chaix", texte: "Chaix le dit fils de Pierre, seigneur de Canecaude et de Villardonnel, mort en 1737." },
+    jeanpierre: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    rose: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    andre: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    pierrevictor: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    louisjacob: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    anne: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    henriconstans: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    jeanfrancois: { source: "mahul3", texte: "Mahul le nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    jeannerose: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    jeanne: { source: "mahul3", texte: "Mahul la nomme parmi les dix enfants de Gabriel-Melchior et de Françoise." },
+    henri: { source: "chaix", texte: "Chaix le dit fils d'André, et mort en 1854." },
+    mariececile: { source: "genealogies_lilloises", texte: "Les Généalogies lilloises nomment ses parents, à son mariage de 1883 avec Albert Aronio de Romblay." }
+  },
+
+  // Même nom ou même titre, sans lien établi avec la famille : hors de l'arbre, en attente d'une source qui les relie.
+  homonymes: [
+    { id: "canongete_aude", nom: "Les Canongete de l'Aude", periode: "1582 – 1865",
+      raison: "Ils portent le nom, dans les mêmes villages ou tout près. Rien ne dit encore à quelle branche ils tiennent.",
+      membres: [
+        { annee: 1582, nom: "« Johanne Canongetes »", quoi: "recteur de Saint-Clément, échange sa cure avec celle de Cuxac" },
+        { annee: 1640, nom: "Jane Canongetes", quoi: "femme de Jean Teyssié, marraine à Aragon", statut: "non_verifie" },
+        { annee: 1728, nom: "Jean Canongete", quoi: "enterré à Salsigne", statut: "non_verifie" },
+        { annee: 1737, nom: "Marguerite Canongete", quoi: "baptisée à Cuxac-Cabardès", statut: "non_verifie" },
+        { annee: 1748, nom: "Jean Canongete", quoi: "enterré à Cuxac-Cabardès", statut: "non_verifie" },
+        { annee: 1759, nom: "Anne Canongete", quoi: "épouse de Paul Bérianes, fait baptiser un enfant à Capendu", statut: "non_verifie" },
+        { annee: 1775, nom: "Guillaume Canongete", quoi: "enterré à Carcassonne", statut: "non_verifie" },
+        { annee: 1865, nom: "Marie Canongete", quoi: "épouse François Cathala à Cuxac-d'Aude", statut: "non_verifie" }
+      ],
+      sources: ["gallia_vi", "registre_aragon", "geneanet_index"] },
+    { id: "reich_canecaude", nom: "Les Reich, seigneurs de Canecaude", periode: "1670 – 1736",
+      raison: "Pierre de Reich en 1670, Bernard de Reich en 1736 : le Nobiliaire toulousain leur donne le titre que porte la famille. Le nom n'est pas le même.",
+      membres: [
+        { annee: 1670, nom: "Pierre de Reich", quoi: "maintenu noble le 27 septembre" },
+        { annee: 1736, nom: "Bernard de Reich", quoi: "capitoul de Toulouse" }
+      ],
+      comparaison: [
+        { quoi: "Titre", trouve: "seigneur de Canecaude", famille: "seigneurs de Canecaude", ok: true },
+        { quoi: "Nom", trouve: "de Reich", famille: "de Canongettes", ok: false },
+        { quoi: "Armes", trouve: "un trèfle et une bande, chef à trois bandes d'or", famille: "un croissant et trois étoiles, puis trois pals", ok: false }
+      ],
+      sources: ["nobiliaire_toulousain"] },
+    { id: "girin_lamorte", nom: "Antoine-Louis-Joseph Girin de la Morte", periode: "1790",
+      raison: "Il témoigne au Châtelet dans la même affaire que Jean-François, et signe « de la Morte » : c'est le nom de Marguerite, la femme de Jean-François.",
+      comparaison: [
+        { quoi: "Nom", trouve: "de la Morte", famille: "La Morte", ok: true },
+        { quoi: "Domicile en 1790", trouve: "Paris, rue Notre-Dame-des-Victoires", famille: "Versailles", ok: false }
+      ],
+      sources: ["chatelet_girin"] }
   ],
 
   blason: {

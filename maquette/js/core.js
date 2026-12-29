@@ -59,7 +59,7 @@
   /* ---------- données vivantes ---------- */
   /* La base remplace data.js sur place (tous les modules lisent CG.D) ; data.js reste si le serveur ne répond pas.
      La première demande est celle que index.html a lancée avant les scripts. */
-  var CLES = ['sources', 'persons', 'places', 'residences', 'events', 'monde', 'documents', 'blason'];
+  var CLES = ['sources', 'persons', 'places', 'residences', 'events', 'monde', 'documents', 'blason', 'objets', 'preuves', 'homonymes'];
   CG.rechargerDonnees = function () {
     var demande = window.CANON_PRET;
     window.CANON_PRET = null;
@@ -147,7 +147,9 @@
 
   /* Toute contribution passe par le dépôt : rattachée à une fiche (persons:<id>, places:<id>),
      ou à un sujet libre que la page de dépôt affiche. */
-  CG.lienDepot = function (table, id) { return '/deposer?lien=' + table + ':' + encodeURIComponent(id); };
+  CG.lienDepot = function (table, id, sujet) {
+    return '/deposer?lien=' + table + ':' + encodeURIComponent(id) + (sujet ? '&sujet=' + encodeURIComponent(sujet) : '');
+  };
   CG.lienDepotSujet = function (sujet) { return '/deposer?sujet=' + encodeURIComponent(sujet); };
   CG.bio = function (p) { return (R.bios && R.bios[p.id]) || p.fonction || ''; };
   CG.texteLieu = function (l) { return (R.lieux && R.lieux[l.id]) || l.role || ''; };
@@ -214,24 +216,26 @@
     return '<button type="button" class="cg-val" data-statut="' + statut + '" data-sources="' + CG.esc(sources.join(',')) +
       '" aria-label="' + CG.esc(texte) + ', ' + CG.STATUTS[statut].nom + '. Voir la source">' + CG.esc(texte) + '</button>';
   };
+  /* accord au féminin quand la fiche le dit : « née », « morte », « vivante » */
+  CG.acc = function (p, mot) { return mot + (p && p.sexe === 'F' ? 'e' : ''); };
   CG.vie = function (p) {
     var n = p.naissance, d = p.deces, src = p.sources;
     if (p.placeholder) return 'à retrouver';
-    if (p.vivant) return 'vivant';
+    if (p.vivant) return CG.acc(p, 'vivant');
     if (n && n.annee && d && d.annee) return CG.val(n.annee, n.statut, src) + ' – ' + CG.val(d.annee, d.statut, src);
-    if (n && n.annee) return 'né en ' + CG.val(n.annee, n.statut, src);
-    if (d && d.annee) return 'mort en ' + CG.val(d.annee, d.statut, src);
-    if (p.actif && p.actif.annee) return 'cité en ' + p.actif.annee;
+    if (n && n.annee) return CG.acc(p, 'né') + ' en ' + CG.val(n.annee, n.statut, src);
+    if (d && d.annee) return CG.acc(p, 'mort') + ' en ' + CG.val(d.annee, d.statut, src);
+    if (p.actif && p.actif.annee) return CG.acc(p, 'cité') + ' en ' + p.actif.annee;
     return 'dates inconnues';
   };
   CG.vieTexte = function (p) {   /* même chose, sans balise (arbre, carte) */
     var n = p.naissance, d = p.deces;
     if (p.placeholder) return 'à retrouver';
-    if (p.vivant) return 'vivant';
+    if (p.vivant) return CG.acc(p, 'vivant');
     if (n && n.annee && d && d.annee) return n.annee + ' – ' + d.annee;
-    if (n && n.annee) return 'né en ' + n.annee;
-    if (d && d.annee) return 'mort en ' + d.annee;
-    if (p.actif && p.actif.annee) return 'cité en ' + p.actif.annee;
+    if (n && n.annee) return CG.acc(p, 'né') + ' en ' + n.annee;
+    if (d && d.annee) return CG.acc(p, 'mort') + ' en ' + d.annee;
+    if (p.actif && p.actif.annee) return CG.acc(p, 'cité') + ' en ' + p.actif.annee;
     return 'dates inconnues';
   };
   /* Le nom commun à toute la famille se dit une fois (titre des vues) : en liste, une personne de la famille
@@ -319,7 +323,12 @@
   /* ---------- légende de la grammaire, réutilisée partout ---------- */
   CG.legende = function () {
     return '<ul class="cg-legende" aria-label="Comment lire les statuts">' +
-      Object.keys(CG.STATUTS).map(function (k) {
+      /* seulement les statuts que la famille emploie */
+      Object.keys(CG.STATUTS).filter(function (k) {
+        return D.persons.concat(D.events, D.residences, D.places, D.objets || []).some(function (x) {
+          return x.statut === k || x.parentStatut === k || (x.naissance && x.naissance.statut === k) || (x.deces && x.deces.statut === k);
+        });
+      }).map(function (k) {
         return '<li>' + CG.voyant(k) + '<span class="cg-trait" data-statut="' + k + '" aria-hidden="true"></span>' + CG.STATUTS[k].nom + '</li>';
       }).join('') + '</ul>';
   };

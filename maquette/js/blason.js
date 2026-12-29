@@ -43,6 +43,30 @@
       '<path class="cg-bl-contour" d="' + ECU + '"/></svg>';
   };
 
+  /* Dessins d'objets connus par leur seule description (`dessin` d'un objet, CONTRAT.md). Même convention de hachures. */
+  CG.dessins = {
+    /* d'azur à un croissant d'argent en abîme, surmonté de trois étoiles de même */
+    cachet: function () {
+      var id = 'ca' + (++n);
+      function etoile(x, y) {
+        var pts = [];
+        for (var i = 0; i < 10; i++) {
+          var r = i % 2 ? 6.4 : 16, t = -Math.PI / 2 + i * Math.PI / 5;
+          pts.push((x + r * Math.cos(t)).toFixed(1) + ' ' + (y + r * Math.sin(t)).toFixed(1));
+        }
+        return '<path d="M' + pts.join('L') + 'Z"/>';
+      }
+      return '<svg viewBox="0 0 200 236" class="cg-blason-svg cg-cachet-svg" role="img" aria-labelledby="' + id + 't">' +
+        '<title id="' + id + 't">Dessin du cachet : un croissant d’argent au centre d’un écu d’azur, trois étoiles au-dessus</title>' +
+        '<defs><clipPath id="' + id + 'c"><path d="' + ECU + '"/></clipPath>' +
+        '<pattern id="' + id + 'a" width="5" height="5" patternUnits="userSpaceOnUse"><path class="cg-bl-hachure" d="M0 2.5H5"/></pattern></defs>' +
+        '<g clip-path="url(#' + id + 'c)"><rect class="cg-bl-argent" width="200" height="236"/><rect fill="url(#' + id + 'a)" width="200" height="236"/>' +
+        '<g class="cg-bl-argent cg-bl-trace">' + etoile(50, 52) + etoile(100, 52) + etoile(150, 52) +
+        '<path d="M72 92A44 44 0 1 0 128 92A33 33 0 1 1 72 92Z"/></g></g>' +
+        '<path class="cg-bl-contour" d="' + ECU + '"/></svg>';
+    }
+  };
+
   document.addEventListener('DOMContentLoaded', function () {
     CG.$$('[data-blason="mini"]').forEach(function (el) { el.innerHTML = CG.blasonSVG(true); });
   });

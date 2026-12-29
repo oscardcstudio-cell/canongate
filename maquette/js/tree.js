@@ -27,10 +27,10 @@
     var n = p.naissance, d = p.deces;
     function u(v, s) { return s && s !== 'fait' ? '<span class="cg-u" data-statut="' + s + '">' + v + '</span>' : v; }
     if (p.placeholder) return 'à retrouver';
-    if (p.vivant) return n && n.annee ? 'né en ' + u(n.annee, n.statut) : 'vivant';
+    if (p.vivant) return n && n.annee ? CG.acc(p, 'né') + ' en ' + u(n.annee, n.statut) : CG.acc(p, 'vivant');
     if (n && n.annee && d && d.annee) return u(n.annee, n.statut) + ' – ' + u(d.annee, d.statut);
-    if (n && n.annee) return 'né en ' + u(n.annee, n.statut);
-    if (d && d.annee) return 'mort en ' + u(d.annee, d.statut);
+    if (n && n.annee) return CG.acc(p, 'né') + ' en ' + u(n.annee, n.statut);
+    if (d && d.annee) return CG.acc(p, 'mort') + ' en ' + u(d.annee, d.statut);
     if (p.actif) return 'cité en ' + p.actif.annee;
     return '';
   }
@@ -41,7 +41,7 @@
     var n = p.naissance, d = p.deces;
     function u(v, s) { return s && s !== 'fait' ? '<span class="cg-u" data-statut="' + s + '">' + v + '</span>' : v; }
     if (p.placeholder) return 'à retrouver';
-    if (p.vivant) return n && n.annee ? '° ' + u(n.annee, n.statut) : 'vivant';
+    if (p.vivant) return n && n.annee ? '° ' + u(n.annee, n.statut) : CG.acc(p, 'vivant');
     if (n && n.annee && d && d.annee) return u(n.annee, n.statut) + '–' + u(d.annee, d.statut);
     if (n && n.annee) return '° ' + u(n.annee, n.statut);
     if (d && d.annee) return '† ' + u(d.annee, d.statut);
@@ -788,7 +788,7 @@
       }
       /* au départ : l'ancêtre en haut, à une taille où on lit */
       /* au doigt, on part au zoom 1 : chaque case fait au moins 44 px */
-      function departVue(anime) { centrerSur(cases[0], window.matchMedia('(pointer: coarse)').matches ? 1 : J('--cg-cc-zoom-depart'), true, anime); }
+      function departVue(anime) { if (zoomTout(m) >= 0.7) { toutVoir(anime); return; } /* une petite famille tient d'un coup d'œil */ centrerSur(cases[0], window.matchMedia('(pointer: coarse)').matches ? 1 : J('--cg-cc-zoom-depart'), true, anime); }
       function viser(id, anime) { var c = cases.find(function (x) { return x.id === id; }); if (c) centrerSur(c, Math.max(t.k, 1), false, anime); }
 
       /* mini-carte : toutes les cases, et le cadre de ce qu'on regarde ; on la touche pour y aller */

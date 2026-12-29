@@ -40,9 +40,12 @@ export function resolveDocumentPath(root: string, storageKey: string): { file: s
 	return r;
 }
 
+/** Type d'un fichier que la page sait montrer, d'après son extension ; `undefined` sinon. */
+export const typeEnLigne = (nom: string): string | undefined => EN_LIGNE[extname(nom).toLowerCase()];
+
 /** Type et disposition d'un fichier servi : en ligne pour les types sûrs, en pièce jointe sinon. */
 export function enTetesFichier(file: string, size: number): Record<string, string> {
-	const type = EN_LIGNE[extname(file).toLowerCase()];
+	const type = typeEnLigne(file);
 	const nom = encodeURIComponent(basename(file));
 	return {
 		'content-type': type ?? 'application/octet-stream',

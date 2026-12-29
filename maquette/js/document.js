@@ -95,7 +95,12 @@
     if (qui.length) l.push(ligne(qui.length > 1 ? 'Personnes' : 'Personne', qui.join(', ')));
     if (ou.length) l.push(ligne(ou.length > 1 ? 'Lieux' : 'Lieu', ou.join(', ')));
     if (d.type === 'blason' && D.blason.primitif) l.push(ligne('Armes d’origine', CG.esc(D.blason.primitif)));
-    if (d.statut !== 'manquant' && d.depose_par) l.push(ligne('Déposé par', CG.esc(d.depose_par)));
+    var photo = CG.estPhoto(d);
+    if (photo && d.quand) l.push(ligne('Date', CG.esc(d.quand)));
+    (d.objets || []).map(function (id) { return CG.objet(id); }).filter(Boolean).forEach(function (o) {
+      l.push(ligne('Objet', '<a href="#/objet/' + encodeURIComponent(o.id) + '">' + CG.esc(o.nom) + '</a>'));
+    });
+    if (d.statut !== 'manquant' && d.depose_par) l.push(ligne(photo ? 'Ajoutée par' : 'Déposé par', CG.esc(d.depose_par)));
     /* la carte du lien nomme déjà sa source : on ne la redit pas */
     if (s && faceDe(d) !== 'lien') l.push(ligne('Source', s.url ? '<a href="' + CG.esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + CG.esc(s.label) + '</a>' : CG.esc(s.label)));
     return l.length ? '<ul class="ui-liste cg-docv-infos">' + l.join('') + '</ul>' : '';
@@ -148,9 +153,10 @@
         '<p class="ui-label">' + CG.esc(nature) + '</p>' +
         '<h1 class="cg-docv-titre">' + CG.esc(d.titre) + '</h1>' +
         '<p class="ui-etat" data-etat="' + etat + '"><span class="ui-voyant" aria-hidden="true"></span>' + CG.NOM_ETAT_DOC[d.statut] + '</p>' +
+        (CG.estPhoto(d) && d.legende ? '<p class="cg-lecture">' + CG.esc(d.legende) + '</p>' : '') +
         '</header>' +
         '<figure class="cg-docv-objet" data-apercu="' + faceDe(d) + '">' + apercu(d) + '</figure>' +
-        infos(d) +
+        '<div class="cg-docv-cartel">' + infos(d) + (CG.estPhoto(d) ? '<div class="cg-retrait"><a class="ui-btn ui-btn--2" href="' + CG.lienDepotSujet('Retirer la photo : ' + d.titre) + '">Demander le retrait</a><p class="cg-petit">Vous êtes sur cette photo, ou un proche y est ? Demandez qu’elle soit retirée.</p></div>' : '') + '</div>' +
         '</div></article>';
       brancherZoom(root);
     }

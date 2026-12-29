@@ -14,7 +14,7 @@
     return '<ul class="cg-habitants">' + rs.map(function (r) {
       var p = CG.personne(r.personne);
       return '<li><span class="cg-hab-nom"><a href="#/personne/' + p.id + '">' + CG.esc(CG.nomLien(p)) + '</a><small>' + r.de + ' – ' + r.a + '</small></span>' +
-        '<span class="cg-hab-piste"><span class="cg-sejour" data-statut="' + (r.statut || 'fait') + '" style="left:' + x(r.de) + ';width:' + ((r.a - r.de) / (b - a) * 100).toFixed(2) + '%"></span></span>' +
+        '<span class="cg-hab-piste"><span class="cg-sejour" data-statut="' + (r.statut || 'fait') + '" style="left:min(' + x(r.de) + ', 100% - var(--s4));width:' + ((r.a - r.de) / (b - a) * 100).toFixed(2) + '%"></span></span>' +
         '<span class="cg-hab-statut">' + CG.marque(r.statut || 'fait', p.sources, { seul: true }) + '</span></li>';
     }).join('') + '</ul><div class="cg-hab-axe" aria-hidden="true"><span>' + a + '</span><span>' + b + '</span></div>';
   }
@@ -37,6 +37,7 @@
       /* un nom historique qui répète le titre ne dit rien de plus */
       var autres = (l.nomsHistoriques || []).filter(function (n) { return n.toLowerCase().indexOf(l.nom.toLowerCase()) !== 0; });
       var premiere = D.residences.filter(function (r) { return r.lieu === l.id; }).map(function (r) { return r.de; }).sort()[0];
+      var album = CG.photosLieu(l), docs = CG.documentsA(l.id).filter(function (x) { return !CG.estPhoto(x); });
       root.innerHTML = '<article class="ui-page cg-fiche cg-fiche-lieu">' +
         '<nav class="cg-fil" aria-label="Retour"><a href="#/carte' + (premiere ? '/' + premiere : '') + '">← Retour à la carte</a></nav>' +
         '<header class="cg-fiche-tete">' +
@@ -44,7 +45,7 @@
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(l.nom) + '</h1>' +
         (autres.length ? '<p class="cg-petit">Aussi : ' + autres.map(CG.esc).join(', ') + '</p>' : '') +
         '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('places', l.id) + '">Je sais quelque chose</a>' +
-        '</header>' +
+        '</header>' + album +
         '<div class="cg-lieu-grille">' +
         '<div class="cg-carte-lieu"></div>' +
         '<div class="cg-lieu-texte">' +
@@ -53,13 +54,15 @@
         (modif ? '<p class="cg-modif">' + CG.voyant('non_verifie') + '<span>Période modifiée le ' + CG.esc(modif.date) + ', d’après un témoignage. <button type="button" class="cg-lien" data-annuler="' + modif.id + '">Annuler</button></span></p>' : '') +
         '<p class="cg-lecture">' + CG.esc(CG.texteLieu(l)) + '</p>' +
         '</div></div>' +
-        '<section class="ui-section"><div class="ui-section-tete"><h2>Qui y a vécu</h2><span class="ui-meta">Une barre par séjour</span></div>' + habitants(l) + '</section>' +
+        /* personne n'y a vécu mais il s'y est passé quelque chose : on ne montre pas un vide */
+        (premiere || !CG.evenementsA(l.id).length ? '<section class="ui-section"><div class="ui-section-tete"><h2>Qui y a vécu</h2><span class="ui-meta">Une barre par séjour</span></div>' + habitants(l) + '</section>' : '') +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Ce qui s’y est passé</h2></div>' + evenements(l) + '</section>' +
+        CG.objetsLies(CG.objetsA(l.id), 'Objets') +
         '<div class="cg-fiche-grille cg-fiche-grille--egal">' +
-        '<section class="ui-section"><div class="ui-section-tete"><h2>Images d’hier et d’aujourd’hui</h2></div>' +
+        (album ? '' : '<section class="ui-section"><div class="ui-section-tete"><h2>Images d’hier et d’aujourd’hui</h2></div>' +
         '<div class="ui-vide"><span class="ui-vide-titre">Aucune image de ' + CG.esc(l.nom) + '</span><p>Une carte postale, une photo de famille, une vue prise en passant : tout aide à situer le lieu.</p>' +
-        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('places', l.id) + '">Déposer une image</a></div></section>' +
-        '<section class="ui-section"><div class="ui-section-tete"><h2>Documents</h2></div>' + CG.listeDocs(CG.documentsA(l.id), 'Aucun document rattaché à ce lieu.') + '</section>' +
+        '<a class="ui-btn ui-btn--2" href="' + CG.lienPhoto('places', l.id) + '">Déposer une image</a></div></section>') +
+        '<section class="ui-section"><div class="ui-section-tete"><h2>Documents</h2></div>' + CG.listeDocs(docs, 'Aucun document rattaché à ce lieu.') + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Récits</h2></div>' + CG.listeRecits(CG.recitsA(l.id)) + '</section>' +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Sources</h2></div>' + CG.listeSources(l.sources || []) + '</section>' +
         '</div></article>';

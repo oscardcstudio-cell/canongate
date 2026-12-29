@@ -8,19 +8,21 @@ const TABLES = ['persons', 'places', 'events'] as const;
 type Table = (typeof TABLES)[number];
 
 /** Longueur max d'un sujet libre affiché (`?sujet=La devise`) : au-delà, on coupe. */
-const SUJET_MAX = 120;
+const SUJET_MAX = 200;
 
 /**
  * `?lien=persons:andre` : ce à quoi le dépôt se rattache, avec son nom lisible. Inconnu : ignoré.
- * `?sujet=…` : une question ouverte de l'accueil (« La devise »), affichée et reprise dans la note.
+ * `?sujet=…` : une question ouverte (« La devise »), affichée et reprise dans la note.
+ * `?photo=1`, `?objet=1` : la page demande ce qu'il faut savoir d'une photo ou d'un objet.
  */
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const sujet = (url.searchParams.get('sujet') ?? '').trim().slice(0, SUJET_MAX) || null;
+	const mode = url.searchParams.has('photo') ? ('photo' as const) : url.searchParams.has('objet') ? ('objet' as const) : null;
 	const brut = url.searchParams.get('lien') ?? '';
 	const i = brut.indexOf(':');
 	const table = brut.slice(0, i) as Table;
 	const id = brut.slice(i + 1);
-	if (i < 1 || !id || !TABLES.includes(table)) return { lien: null, sujet };
+	if (i < 1 || !id || !TABLES.includes(table)) return { lien: null, sujet, mode };
 
 	const db = await getDb();
 	let nom: string | undefined;
@@ -41,5 +43,5 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			nom = titreEvenementVisible(e, participants, locals.session ?? null).title;
 		}
 	}
-	return { lien: nom ? { table, id, nom } : null, sujet };
+	return { lien: nom ? { table, id, nom } : null, sujet, mode };
 };

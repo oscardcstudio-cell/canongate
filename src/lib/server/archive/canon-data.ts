@@ -1,9 +1,12 @@
 import type { Db } from '../db/client';
 import {
+	documentLinks,
+	documents,
 	eventPersons,
 	events,
 	factSources,
 	filiations,
+	objets,
 	persons,
 	places,
 	recits,
@@ -16,6 +19,7 @@ import type { FuzzyDate } from '../../domain/fuzzy-date';
 import { generations } from '../../domain/fiche';
 import { estMasquee, masquageActif, voitTout, type Viewer } from '../../domain/visibility';
 import { loadCanonData } from '../import/load-canon-data';
+import { typeEnLigne } from '../documents/fichier';
 
 type Moment = { annee: number; date?: string; lieu?: string; statut: FactStatus };
 
@@ -67,6 +71,12 @@ export type CanonData = {
 	monde: unknown[];
 	documents: unknown[];
 	blason: unknown;
+	/** Objets de famille : ceux de data.js, puis ceux de la base (remplacés par id). */
+	objets?: unknown[];
+	/** Source qui nomme les parents d'une personne, par identifiant (data.js). */
+	preuves?: Record<string, { source: string; texte: string }>;
+	/** Mêmes noms sans lien établi (data.js). */
+	homonymes?: unknown[];
 	/** Récits privés (parlent de vivants), au format de `CANON_RECITS.recits` ; absents si le masquage des vivants est actif pour ce visiteur. */
 	recits?: unknown[];
 };
@@ -102,7 +112,7 @@ export async function exportCanonData(
 	viewer: Viewer,
 	statique: Statique = loadCanonData() as unknown as Statique
 ): Promise<CanonData> {
-	const [ps0, fil0, uns0, pls0, evs0, evp0, res0, fs0, srcs0, rec0] = await Promise.all([
+	const [ps0, fil0, uns0, pls0, evs0, evp0, res0, fs0, srcs0, rec0, obj0, doc0, lien0] = await Promise.all([
 		db.select().from(persons),
 		db.select().from(filiations),
 		db.select().from(unions),
@@ -112,7 +122,10 @@ export async function exportCanonData(
 		db.select().from(residences),
 		db.select().from(factSources),
 		db.select().from(sources),
-		db.select().from(recits)
+		db.select().from(recits),
+		db.select().from(objets),
+		db.select().from(documents),
+		db.select().from(documentLinks)
 	]);
 
 	// Les identifiants finissent dans des attributs HTML (href, data-*) : tout ce qui sort de [a-z0-9_-] est écarté, avec ses références.
@@ -268,8 +281,48 @@ export async function exportCanonData(
 	for (const e of outEvents) for (const id of sourcesDe('events', e.id)) citees.add(id);
 	for (const r of res.filter((r) => !masquee.get(r.personId) && r.from)) for (const id of sourcesDe('residences', r.id)) citees.add(id);
 	for (const d of (statique.documents ?? []) as { source?: unknown }[]) if (typeof d?.source === 'string') citees.add(d.source);
+	for (const k of Object.values(statique.preuves ?? {})) if (typeof k?.source === 'string') citees.add(k.source);
+
+	// Objets : ceux de data.js, puis ceux de la base, sous la même garde que les récits privés.
+	const cacherPrive = masquageActif() && !voitTout(viewer);
+	const objetsBase = cacherPrive ? [] : obj0.filter((o) => sain(o.id)).sort((a, b) => a.id.localeCompare(b.id));
+	const remplaces = new Set(objetsBase.map((o) => o.id));
+	const outObjets = [...(statique.objets ?? []).filter((o) => !remplaces.has((o as { id?: string })?.id ?? '')), ...objetsBase.map((o) => o.data)];
+	for (const o of [...outObjets, ...(statique.homonymes ?? [])] as { sources?: unknown[]; parcours?: { source?: unknown }[] }[]) {
+		for (const id of o.sources ?? []) if (typeof id === 'string') citees.add(id);
+		for (const m of o.parcours ?? []) if (typeof m?.source === 'string') citees.add(m.source);
+	}
+
+	// Documents de la base : seulement les validés, avec leur fichier ; un même id remplace celui de data.js (la photo qu'on cherchait).
+	// Un document lié à un vivant masqué ne sort pas.
+	const docsBase = doc0
+		.filter((d) => sain(d.id) && (d.status as string) === 'valide')
+		.map((d) => ({ d, liens: lien0.filter((l) => l.documentId === d.id && sain(l.targetId)) }))
+		.filter(({ liens }) => !liens.some((l) => l.targetTable === 'persons' && masquee.get(l.targetId)))
+		.filter(({ liens }) => !cacherPrive || !liens.some((l) => l.targetTable === 'objets' && obj0.some((o) => o.id === l.targetId)))
+		.map(({ d, liens }) => {
+			const vers = (table: string) => liens.filter((l) => l.targetTable === table).map((l) => l.targetId).sort();
+			const mime = typeEnLigne(d.storageKey);
+			return {
+				id: d.id,
+				titre: d.title,
+				type: d.kind,
+				annee: annee(d.date),
+				personnes: vers('persons').filter((id) => idsP.has(id)),
+				lieux: vers('places').filter((id) => idsL.has(id)),
+				objets: vers('objets'),
+				depose_par: d.uploadedBy,
+				statut: 'valide',
+				...(d.transcript ? { legende: d.transcript } : {}),
+				...(d.storageKey ? { fichier: `/documents/${d.id}/fichier`, ...(mime ? { mime } : {}) } : {})
+			};
+		})
+		.sort((a, b) => (a.annee ?? 9999) - (b.annee ?? 9999) || a.id.localeCompare(b.id));
+	const idsDocs = new Set(docsBase.map((d) => d.id));
+	const outDocuments = [...docsBase, ...(statique.documents ?? []).filter((d) => !idsDocs.has((d as { id?: string })?.id ?? ''))];
+
 	// Récits privés : ils ne sortent que si le masquage le permet, et leurs sources avec eux.
-	const outRecits = masquageActif() && !voitTout(viewer) ? [] : rec0.filter((r) => sain(r.id)).map((r) => r.data);
+	const outRecits = cacherPrive ? [] : rec0.filter((r) => sain(r.id)).map((r) => r.data);
 	for (const r of outRecits as { sections?: { source?: unknown }[] }[])
 		for (const sec of r.sections ?? []) if (typeof sec?.source === 'string') citees.add(sec.source);
 
@@ -285,8 +338,11 @@ export async function exportCanonData(
 		residences: outResidences,
 		events: outEvents,
 		monde: statique.monde ?? [],
-		documents: statique.documents ?? [],
+		documents: outDocuments,
 		blason: statique.blason ?? { actuel: '', primitif: '', devise: null },
+		objets: outObjets,
+		preuves: (statique.preuves ?? {}) as CanonData['preuves'],
+		homonymes: statique.homonymes ?? [],
 		// Un récit privé parle de vivants : si le masquage est actif et que le visiteur ne voit pas tout, aucun n'est envoyé.
 		recits: outRecits
 	};

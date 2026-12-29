@@ -3,8 +3,8 @@
   'use strict';
   var CG = window.CG;
   /* « archives » reste lu pour les anciens liens : la vue s'appelle Documents */
-  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents', document: 'document' };
-  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents', document: 'documents' };
+  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents', document: 'document', objets: 'objets', objet: 'objet', homonymes: 'homonymes' };
+  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents', document: 'documents', objets: 'documents', objet: 'documents', homonymes: 'documents' };
   var main = document.getElementById('vue');
   var courante = null, nomCourant = null, demarre = false;
 

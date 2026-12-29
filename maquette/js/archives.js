@@ -53,9 +53,9 @@
         : (d.depose_par ? '<span class="ui-meta">' + CG.esc(d.depose_par) + '</span>' : '');
       return '<tr data-etat="' + etat + '" data-doc="' + CG.esc(d.id) + '"' + (d.id === S.vise ? ' class="est-vise"' : '') + (d.nouveau ? ' data-nouveau' : '') + '>' +
         '<td class="titre" data-label="Document"><a class="cg-doc" href="#/document/' + encodeURIComponent(d.id) + '">' +
-        (d.vignette ? '<img class="cg-doc-vignette" src="' + d.vignette + '" alt="">' : '<span class="cg-doc-ico" data-type="' + d.type + '" aria-hidden="true">' + ico(d.type) + '</span>') +
+        (CG.estPhoto(d) ? '<img class="cg-doc-vignette" src="' + CG.esc(d.fichier) + '" alt="" loading="lazy">' : d.vignette ? '<img class="cg-doc-vignette" src="' + d.vignette + '" alt="">' : '<span class="cg-doc-ico" data-type="' + d.type + '" aria-hidden="true">' + ico(d.type) + '</span>') +
         '<span class="cg-doc-titre">' + CG.esc(d.titre) + '<small>' + CG.esc(TYPES[d.type] || d.type) + (d.annee ? '<span class="cg-doc-an"> · ' + d.annee + '</span>' : '') + '</small></span></a></td>' +
-        '<td class="date" data-label="Année">' + (d.annee || '—') + '</td>' +
+        '<td class="date" data-label="Année">' + (d.annee || 'sans date') + '</td>' +
         '<td data-label="Personnes"' + ((d.personnes || []).length ? '' : ' class="est-vide"') + '><span>' + qui + '</span></td>' +
         '<td data-label="Lieux"' + ((d.lieux || []).length ? '' : ' class="est-vide"') + '><span>' + ou + '</span></td>' +
         '<td data-label="État"><span class="ui-etat" data-etat="' + etat + '"><span class="ui-voyant" aria-hidden="true"></span>' + CG.NOM_ETAT_DOC[d.statut] + '</span></td>' +
@@ -132,6 +132,7 @@
     D.persons.forEach(function (p) { compter(p.sources); });
     D.places.forEach(function (l) { compter(l.sources); });
     D.events.forEach(function (e) { compter(e.source ? [e.source] : []); });
+    (D.objets || []).forEach(function (o) { compter(o.sources); });
     var ids = Object.keys(D.sources).sort(function (a, b) { return (n[b] || 0) - (n[a] || 0); });
     /* une référence qu'on ouvre, pas un mur qu'on traverse : repliée, sauf quand on arrive par « Toutes les sources » */
     return '<section class="ui-section" id="sources"><details class="cg-sources-det"' + (ouvert ? ' open' : '') + '>' +
@@ -172,7 +173,7 @@
         '<section class="ui-section"><div class="ui-section-tete"><h2>Les documents</h2><span class="ui-meta" data-compte></span></div>' +
         filtres(sel) +
         '<table class="ui-table cg-table-docs"><thead><tr><th>Document</th><th class="c-date">Année</th><th>Personnes</th><th>Lieux</th><th class="c-etat">État</th><th><span class="ui-sr">Action</span></th></tr></thead><tbody></tbody></table>' +
-        '</section>' + sources(args[0] === 'sources') + '</div>';
+        '</section>' + CG.bandeObjets() + CG.ligneEcartes() + sources(args[0] === 'sources') + '</div>';
       brancherFiltres();
       lignes();
       if (args[0] === 'sources') setTimeout(function () { var ancre = root.querySelector('#sources'); if (ancre) ancre.scrollIntoView({ block: 'start' }); }, 80);
