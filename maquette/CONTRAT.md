@@ -31,6 +31,11 @@ Chaque document s'ouvre en `#/document/<id>`. L'aperçu suit cet ordre : `fichie
 
 Une photo est un document `type: "photo"` avec un `fichier`. Elle s'affiche seule partout où elle est rattachée : en tête de la fiche de la personne (celle où l'on voit le moins de monde, ou `principale`), en grand sur le lieu, sur la fiche de l'objet, dans la bande de l'accueil. Le dépôt n'en porte aucune : elles arrivent par `photos` dans `data/private/famille.json` (`scripts/import-prive.mjs`), qui efface lieu de prise de vue, date et appareil. `retiree: true` enlève la fiche et le fichier.
 
+```json
+{ "id": "marie-jardin", "titre": "Marie au jardin", "fichier": "photos/marie-jardin.jpg", "annee": 1925,
+  "legende": "", "ajoutee_par": "Louise", "personnes": ["marie"], "lieux": [], "objets": [] }
+```
+
 ### `objets`
 
 Un objet de famille : `#/objets` (la liste) et `#/objet/<id>`. Il apparaît aussi sur les fiches des personnes et des lieux qu'il cite. Rien ne s'affiche sur l'accueil tant que la liste est vide.
