@@ -166,6 +166,14 @@ export const users = pgTable('users', {
 	role: text('role').notNull()
 });
 
+/** Objets de famille privés (qui touchent des vivants, ou qu'on ne publie pas dans data.js) : l'objet entier au format d'un élément de `CANON_DATA.objets`, posé par l'import `famille.json`. */
+export const objets = pgTable('objets', {
+	id: text('id').primaryKey(),
+	data: jsonb('data').notNull(),
+	auteur: text('auteur').notNull(),
+	maj: timestamp('maj', { withTimezone: true }).notNull().defaultNow()
+});
+
 /** Récits privés (parlent de vivants) : le récit entier au format d'un élément de `CANON_RECITS.recits`, posé par l'import `famille.json`. */
 export const recits = pgTable('recits', {
 	id: text('id').primaryKey(),

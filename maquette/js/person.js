@@ -20,7 +20,7 @@
   function chrono(p) {
     var items = [];
     CG.residences(p.id).forEach(function (r) {
-      items.push({ y: r.de, html: '<span class="cg-chrono-an">' + r.de + '–' + r.a + '</span><span class="cg-chrono-txt">Vit à ' + CG.lienLieu(CG.lieu(r.lieu)) + '</span>' + ((r.statut || 'fait') !== 'fait' ? CG.marque(r.statut, p.sources, { seul: true }) : '') });
+      items.push({ y: r.de, html: '<span class="cg-chrono-an">' + (r.a >= CG.aujourdhui().getFullYear() ? 'depuis ' + r.de : r.de === r.a ? r.de : r.de + '–' + r.a) + '</span><span class="cg-chrono-txt">' + (r.de === r.a ? 'À ' : 'Vit à ') + CG.lienLieu(CG.lieu(r.lieu)) + '</span>' + ((r.statut || 'fait') !== 'fait' ? CG.marque(r.statut, p.sources, { seul: true }) : '') });
     });
     CG.evenementsDe(p.id).forEach(function (e) {
       items.push({ y: e.annee + 0.5, html: '<span class="cg-chrono-an">' + e.annee + '</span><span class="cg-chrono-txt"><b>' + CG.esc(e.titre) + '</b> · ' + CG.lienLieu(CG.lieu(e.lieu)) + '</span>' + ((e.statut || 'fait') !== 'fait' ? CG.marque(e.statut, e.source, { seul: true }) : '') });
@@ -46,7 +46,7 @@
         /* une barre trop courte ne porte pas de libellé : le nom reste dans la liste dessous et en title */
         var large = (r.a - r.de) / (b - a) >= 0.08;
         var nomLieu = CG.esc(CG.lieu(r.lieu).nom);
-        return '<span class="cg-sejour" data-statut="' + (r.statut || 'fait') + '" title="' + nomLieu + ', ' + r.de + '–' + r.a + '" style="left:' + x(r.de) + ';width:' + w(r.de, r.a) + '">' + (large ? '<span>' + nomLieu + '</span>' : '') + '</span>';
+        return '<span class="cg-sejour" data-statut="' + (r.statut || 'fait') + '" title="' + nomLieu + ', ' + r.de + '–' + r.a + '" style="left:min(' + x(r.de) + ', 100% - var(--s4));width:' + w(r.de, r.a) + '">' + (large ? '<span>' + nomLieu + '</span>' : '') + '</span>';
       }).join('') + '</div>' +
       '<div class="cg-frise-evts">' + es.map(function (e) { return '<span class="cg-frise-evt" data-statut="' + (e.statut || 'fait') + '" style="left:' + x(e.annee) + '"></span>'; }).join('') + '</div>' +
       '<div class="cg-frise-axe"><span>' + a + '</span><span>' + b + '</span></div></div>';
@@ -97,7 +97,7 @@
     if (!liste.length) return '';
     return '<ul class="cg-inconnus">' + liste.map(function (i) {
       return '<li><span class="cg-voyant" data-statut="non_verifie" aria-hidden="true"></span><span class="cg-inconnu-txt">' + CG.esc(i) + '</span>' +
-        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', id) + '">Je sais quelque chose</a></li>';
+        '<a class="ui-btn ui-btn--2" href="' + (id ? CG.lienDepot('persons', id, sujet + ' : ' + i) : CG.lienDepotSujet(sujet + ' : ' + i)) + '">Je sais quelque chose</a></li>';
     }).join('') + '</ul>';
   }
   CG.listeInconnus = inconnus;
@@ -137,28 +137,30 @@
       var lieuxIds = [];
       rs.forEach(function (r) { if (lieuxIds.indexOf(r.lieu) < 0) lieuxIds.push(r.lieu); });
       [p.naissance, p.deces].forEach(function (d) { if (d && d.lieu && lieuxIds.indexOf(d.lieu) < 0) lieuxIds.push(d.lieu); });
-      var docsP = CG.documentsDe(p.id);
+      var docsP = CG.documentsDe(p.id).filter(function (x) { return !CG.estPhoto(x); });
       var items = chrono(p);
       var n = p.naissance || {}, d = p.deces || {};
       var sujet = CG.nom(p);
 
       root.innerHTML = '<article class="ui-page cg-fiche">' +
         '<nav class="cg-fil" aria-label="Retour"><a href="#/arbre/' + CG.esc(p.id) + '">← Retour à l’arbre</a></nav>' +
-        '<header class="cg-fiche-tete">' +
-        '<p class="ui-label">Génération ' + CG.romain(p.generation) + (p.placeholder ? ' · à retrouver' : '') + '</p>' +
+        '<header class="cg-fiche-tete cg-tete-personne">' +
+        '<div class="cg-tete-texte"><p class="ui-label">Génération ' + CG.romain(p.generation) + (p.placeholder ? ' · à retrouver' : '') + '</p>' +
         '<h1 class="cg-display cg-display--fiche">' + CG.esc(p.prenom) + (p.nom && !p.placeholder ? '<span>' + CG.esc(p.nom) + '</span>' : '') + '</h1>' +
         (p.fonction ? '<p class="cg-fiche-fonction cg-lecture">' + CG.esc(p.fonction) + ' ' + CG.marque(p.statut, p.sources) + '</p>' : '') +
-        '<a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', p.id) + '">Je sais quelque chose</a>' +
+        '</div>' + CG.photoTete(p) +
+        '<div class="ui-actions cg-tete-gestes"><a class="ui-btn ui-btn--2" href="' + CG.lienDepot('persons', p.id) + '">Je sais quelque chose</a>' + CG.boutonPhoto('persons', p.id) + '</div>' +
         '</header>' +
         (p.placeholder ? '' : '<div class="ui-chiffres cg-fiche-chiffres" style="--cols:2">' +
           chiffre('Naissance', n.annee, n.lieu ? CG.lienLieu(CG.lieu(n.lieu)) : 'lieu inconnu', n.statut, p.sources) +
-          (p.vivant ? chiffre('Aujourd’hui', 'vivant', '') : chiffre('Mort', d.annee, d.lieu ? CG.lienLieu(CG.lieu(d.lieu)) : (d.annee ? 'lieu inconnu' : 'date inconnue'), d.statut, p.sources)) +
+          (p.vivant ? chiffre('Aujourd’hui', CG.acc(p, 'vivant'), '') : chiffre('Mort', d.annee, d.lieu ? CG.lienLieu(CG.lieu(d.lieu)) : (d.annee ? 'lieu inconnu' : 'date inconnue'), d.statut, p.sources)) +
           '</div>') +
         '<div class="cg-fiche-grille">' +
         '<div class="cg-fiche-principal">' +
         (CG.bio(p) && CG.bio(p) !== p.fonction ? '<section class="ui-section cg-s-sait"><div class="ui-section-tete"><h2>Ce qu’on sait</h2></div><p class="cg-lecture">' + CG.esc(CG.bio(p)) + '</p>' + (p.note ? '<p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p>' : '') + '</section>' : (p.note ? '<section class="ui-section"><p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p></section>' : '')) +
         (items.length ? '<section class="ui-section cg-s-vie"><div class="ui-section-tete"><h2>Sa vie</h2>' + (rs.length ? '<a class="ui-meta" href="#/carte/' + rs[0].de + '">La suivre sur la carte</a>' : '') + '</div>' +
           frise(p) + '<ul class="ui-liste cg-chrono">' + items.map(function (it) { return '<li class="ui-ligne">' + it.html + '</li>'; }).join('') + '</ul></section>' : '') +
+        CG.blocPreuve(p) + CG.photosPersonne(p) + CG.objetsLies(CG.objetsDe(p.id), 'Ses objets') +
         ((p.inconnus || []).length ? '<section class="ui-section cg-trous"><div class="ui-section-tete"><h2>Ce qu’on ne sait pas</h2><span class="ui-meta">' + p.inconnus.length + ' trou' + (p.inconnus.length > 1 ? 's' : '') + '</span></div>' + inconnus(p.inconnus, sujet, p.id) + '</section>' : '') +
         temoignages(p.id) +
         '<section class="ui-section"><div class="ui-section-tete"><h2>Récits</h2></div>' + recitsLies(CG.recitsDe(p.id)) + '</section>' +

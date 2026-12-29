@@ -64,6 +64,11 @@ describe('creerDepot', () => {
 		expect((await lireDepot(d.id))?.lien?.id).toBe('naissance-andre');
 	});
 
+	it('se rattache à une photo ou à un objet', async () => {
+		for (const table of ['documents', 'objets'] as const)
+			expect((await creerDepot({ nom: 'M', note: 'x', fichiers: [], lien: { table, id: 'e1' } })).lien).toEqual({ table, id: 'e1' });
+	});
+
 	it('refuse un envoi inconnu, incomplet, ou un lien invalide', async () => {
 		await expect(
 			creerDepot({ nom: 'M', note: '', fichiers: [{ uploadId: 'abcdefabcdefabcdef', nomFichier: 'a', taille: 1, type: '' }] })

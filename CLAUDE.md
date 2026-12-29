@@ -26,6 +26,7 @@ Le site de la famille de Canongettes de Canecaude (Canongate à Édimbourg avant
 ## Mettre des faits sur le site
 - **Faits historiques (morts, sourcés)** : `maquette/data.js` (`window.CANON_DATA` : `sources`, `persons`, `places`, `residences`, `events`, `documents`). Au démarrage, l'app aligne la base sur ce fichier (`syncDemo`, `src/lib/server/import/demo.ts`) : il suffit de pousser puis de déployer : `railway up --ci`, ou sans CLI (session cloud) l'outil Railway `connect-service-source` avec `repo` et `commitSha` = le commit à mettre en ligne (le push seul ne déploie pas). Une ligne déjà modifiée par un humain (chat, formulaire) n'est jamais écrasée. `residences` reçoit ses identifiants dans l'ordre (`res-N`) : on ajoute à la fin, jamais au milieu. Une source jamais citée fait échouer `canon-data.test.ts`.
 - **Le texte d'origine, pas le résumé** (`#texte-d-origine`) : chaque fait se reprend du document lui-même (citation, fichier), jamais d'un fichier de faits ou d'un rapport d'agent ; on garde son verbe et sa force (« citant » ne devient pas « signé »). Un document listé sur le site nomme le document qui le contient ou le mentionne. Quand Oscar montre une erreur, on cherche toutes les autres du même genre.
+- **Objets de famille** (`objets`), **photos**, **preuves de parenté** (`preuves`) et **mêmes noms** (`homonymes`) : formes dans [maquette/CONTRAT.md](maquette/CONTRAT.md). Morts et sourcés dans `data.js` ; photos et objets qui touchent un vivant par `famille.json`, jamais ici. Une photo d'un vivant n'entre qu'avec son accord.
 - **Vivants** : `data/private/famille.json` puis `node scripts/import-prive.mjs` (jamais dans `data.js`).
 - **Tous les faits, jamais une sélection** (`#tous-les-faits`) : quand une collecte (dépôt, disque, agent) relève des faits, tous entrent sur le site, chacun avec sa source et son statut (`fait`, `non_verifie`, `deduction`) ; une personne dont la parenté n'est pas établie entre comme événement (personnes `[]`), pas comme nœud de l'arbre. Un résumé d'agent n'est pas la liste : on part du fichier de faits complet.
 - Le disque d'Emmanuel (ancien PC) est dépouillé : `data/private/documents/2026-12-06-disque-pere/` (`FAITS.md`, `texte/`, `INVENTAIRE.tsv`) ; outils `scripts/scan-disque.py` et `scripts/archiver-disque.py` pour un autre disque.
@@ -47,6 +48,8 @@ Quand Oscar dit « traite les dépôts » :
 2. Pour chaque nouveau dépôt, lire la note et les fichiers (transcrire l'audio, lire images et PDF).
 3. Proposer les faits avec la source « dépôt de <nom>, <date> », par un import qui passe par `applyChange` ; montrer à Oscar ce qui va changer.
 4. Une fois validé : `node scripts/inbox.mjs done <id>`.
+
+Une note « Demande de retrait de la photo » (lien `documents:<id>`) passe avant le reste : la montrer à Oscar, puis `"retiree": true` sur cette photo dans `data/private/famille.json` et `node scripts/import-prive.mjs`.
 
 ## Accès
 - Site ouvert sans code (choix d'Oscar) ; le code d'accès ne s'active que si `CANON_ACCESS_CODE` est défini. Les dépôts ne s'affichent jamais publiquement : ils vont dans la boîte, lue seulement par le CLI d'Oscar (`/api/inbox/**`, jeton `CANON_ADMIN_TOKEN`). Tout le site est `noindex` (en-tête + `robots.txt`).

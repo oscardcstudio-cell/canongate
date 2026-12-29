@@ -1,16 +1,20 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { changeLog, persons, places, recits, sources } from '../db/schema';
+import { applyChange } from '../archive/changes';
+import { changeLog, documentLinks, documents, objets, persons, places, recits, sources } from '../db/schema';
 import { derive, syncRows, type CanonData, type Planned } from './demo';
+import { loadCanonData } from './load-canon-data';
 
 /** Auteur au journal de tout ce que pose l'import privé. */
 export const FAMILLE_AUTHOR = 'famille.json';
 /** Dernières écritures qu'il a le droit de reprendre : les siennes et celles de la démo (ex. le placeholder `pere`). */
 const TOUCHABLES = [FAMILLE_AUTHOR, 'démo', 'import-demo'];
 
-const ID = /^[a-z0-9_-]{1,64}$/;
+export const ID = /^[a-z0-9_-]{1,64}$/;
 const MAX_LIGNES = 5000;
 const MAX_RECITS = 200;
+const MAX_OBJETS = 500;
+const MAX_PHOTOS = 2000;
 const MAX_LABEL = 300;
 const MAX_SECTIONS = 100;
 /** Longueurs bornées d'un récit (en caractères). */
@@ -54,11 +58,41 @@ export type FamilleRecit = {
 	}[];
 };
 
+/** Un objet de famille privé : même forme qu'un élément de `CANON_DATA.objets` (maquette/data.js, CONTRAT.md). */
+export type FamilleObjet = {
+	id: string;
+	nom: string;
+	type: string;
+	personnes?: string[];
+	lieux?: string[];
+	statut?: string;
+	sources?: string[];
+	parcours?: { quand?: string; personne?: string; nom?: string; lieu?: string; texte: string; statut?: string; source?: string }[];
+	inconnus?: string[];
+	[texte: string]: unknown;
+};
+
+/** La fiche d'une photo ; son fichier est envoyé à part (PUT /api/import/photo/<id>). */
+export type FamillePhoto = {
+	id: string;
+	titre: string;
+	/** `photo.jpg` ou `photo.png` : seule l'extension compte ici, le fichier est rangé sous l'id. */
+	fichier: string;
+	annee?: number;
+	legende?: string;
+	ajoutee_par: string;
+	personnes?: string[];
+	lieux?: string[];
+	objets?: string[];
+};
+
 export type FamilleInput = {
 	persons: FamillePerson[];
 	residences?: CanonData['residences'];
 	events?: CanonData['events'];
 	recits?: FamilleRecit[];
+	objets?: FamilleObjet[];
+	photos?: FamillePhoto[];
 	/** Sources privées (qui nomment des vivants), `{ id: { label, url } }` ; `lireFamille` accepte aussi une liste `[{ id, label, url }]`. */
 	sources?: Record<string, { label: string; url: string | null }>;
 };
@@ -121,6 +155,8 @@ export function lireFamille(corps: unknown): FamilleInput {
 		listeId(e.personnes, `${e.id}.personnes`);
 	}
 	lireRecits((corps.recits ?? []) as unknown[]);
+	lireObjets(corps.objets ?? []);
+	lirePhotos(corps.photos ?? []);
 	if (corps.sources !== undefined) corps.sources = lireSources(corps.sources);
 	return corps as unknown as FamilleInput;
 }
@@ -151,6 +187,78 @@ function lireSources(v: unknown): Record<string, { label: string; url: string | 
 		out[id] = { label: x.label as string, url: url as string | null };
 	}
 	return out;
+}
+
+const STATUTS = ['fait', 'deduction', 'non_verifie', 'legende', 'temoignage'];
+const statut = (v: unknown, nom: string): void => {
+	if (v !== undefined && !STATUTS.includes(v as string)) refuse(`${nom} : ${STATUTS.join(', ')} attendu`);
+};
+/** Liste d'objets à identifiant unique, `max` au plus. */
+function liste(v: unknown, nom: string, max: number): Record<string, unknown>[] {
+	if (!Array.isArray(v) || v.length > max) return refuse(`${nom} : liste de ${max} au plus attendue`);
+	const vus = new Set<string>();
+	for (const x of v) {
+		if (!estObjet(x) || !texte(x.id) || !ID.test(x.id as string)) return refuse(`${nom} : chaque élément a un id [a-z0-9_-]`);
+		if (vus.has(x.id as string)) refuse(`${nom} : id en double ${x.id}`);
+		vus.add(x.id as string);
+	}
+	return v as Record<string, unknown>[];
+}
+
+/** Textes facultatifs d'un objet, avec leur longueur maxi. */
+const TEXTES_OBJET = { periode: 100, accroche: 300, description: 500, histoire: 8000, matiere: 200, dimensions: 200, ouIlEst: 300, suite: 500, photoAppel: 300, dessinLegende: 300 };
+
+function lireObjets(v: unknown): void {
+	for (const o of liste(v, 'objets', MAX_OBJETS)) {
+		bornee(o.nom, `${o.id}.nom`, LONG.titre);
+		bornee(o.type, `${o.id}.type`, 100);
+		for (const [k, max] of Object.entries(TEXTES_OBJET)) bornee(o[k], `${o.id}.${k}`, max, true);
+		for (const k of ['personnes', 'lieux', 'sources'] as const) listeId(o[k], `${o.id}.${k}`);
+		if (o.dessin !== undefined && (!texte(o.dessin) || !ID.test(o.dessin as string))) refuse(`${o.id}.dessin : identifiant attendu`);
+		statut(o.statut, `${o.id}.statut`);
+		for (const k of ['parcours', 'inconnus'] as const)
+			if (o[k] !== undefined && (!Array.isArray(o[k]) || (o[k] as unknown[]).length > MAX_SECTIONS)) refuse(`${o.id}.${k} : liste de ${MAX_SECTIONS} au plus attendue`);
+		((o.inconnus ?? []) as unknown[]).forEach((x, i) => bornee(x, `${o.id}.inconnus[${i}]`, 300));
+		((o.parcours ?? []) as unknown[]).forEach((m, i) => {
+			const ou = `${o.id}.parcours[${i}]`;
+			if (!estObjet(m)) return refuse(`${ou} : objet attendu`);
+			bornee(m.texte, `${ou}.texte`, 1000);
+			bornee(m.quand, `${ou}.quand`, 100, true);
+			bornee(m.nom, `${ou}.nom`, LONG.titre, true);
+			for (const k of ['personne', 'lieu', 'source'] as const)
+				if (m[k] !== undefined && (!texte(m[k]) || !ID.test(m[k] as string))) refuse(`${ou}.${k} : identifiant attendu`);
+			if (!m.personne && !m.nom && !m.lieu) refuse(`${ou} : personne, nom ou lieu attendu`);
+			statut(m.statut, `${ou}.statut`);
+		});
+	}
+}
+
+function lirePhotos(v: unknown): void {
+	for (const p of liste(v, 'photos', MAX_PHOTOS)) {
+		bornee(p.titre, `${p.id}.titre`, LONG.titre);
+		bornee(p.ajoutee_par, `${p.id}.ajoutee_par`, 100);
+		bornee(p.legende, `${p.id}.legende`, LONG.accroche, true);
+		if (!texte(p.fichier) || !extPhoto(p.fichier as string)) refuse(`${p.id}.fichier : nom d'une image .jpg, .jpeg ou .png attendu`);
+		if (p.annee !== undefined && !Number.isInteger(p.annee)) refuse(`${p.id}.annee : entier attendu`);
+		for (const k of ['personnes', 'lieux', 'objets'] as const) listeId(p[k], `${p.id}.${k}`);
+	}
+}
+
+const extPhoto = (nom: string): 'jpg' | 'png' | null => (/\.jpe?g$/i.test(nom) ? 'jpg' : /\.png$/i.test(nom) ? 'png' : null);
+/** Où le fichier d'une photo est rangé, dans le dossier des documents. */
+export const clePhoto = (id: string, ext: 'jpg' | 'png'): string => `photos/${id}.${ext}`;
+
+/** Retire la fiche d'une photo posée par l'import, liens d'abord, par applyChange ; `false` si elle n'y est pas. */
+export async function retirerPhoto(db: Db, id: string): Promise<boolean> {
+	return db.transaction(async (tx) => {
+		const t = tx as unknown as Db;
+		const [d] = await t.select().from(documents).where(eq(documents.id, id));
+		if (!d || d.kind !== 'photo') return false;
+		for (const l of await t.select().from(documentLinks).where(eq(documentLinks.documentId, id)))
+			await applyChange(t, { table: 'document_links', rowId: `${id}|${l.targetTable}|${l.targetId}`, op: 'delete' }, FAMILLE_AUTHOR, 'import');
+		await applyChange(t, { table: 'documents', rowId: id, op: 'delete' }, FAMILLE_AUTHOR, 'import');
+		return true;
+	});
 }
 
 function lireRecits(liste: unknown[]): void {
@@ -258,7 +366,7 @@ export async function importFamille(db: Db, input: FamilleInput): Promise<Famill
 		const residences = (input.residences ?? []).map((r) => ({ ...r, personne: id(r.personne) }));
 		for (const r of residences) exigerPersonne(r.personne, 'residences');
 
-		// Les lieux et sources visés doivent déjà exister (publics) : l'import n'en crée pas.
+		// Les lieux et sources vises doivent déjà exister (publics) : l'import n'en crée pas.
 		const lieux = new Set<string>();
 		const srcs = new Set<string>();
 		for (const p of data.persons) {
@@ -277,7 +385,7 @@ export async function importFamille(db: Db, input: FamilleInput): Promise<Famill
 		const srcBase = new Set([...(await trouves(sources, srcs)), ...idsPrivees]);
 		for (const s of srcs) if (!srcBase.has(s)) refuse(`source inconnue « ${s} »`);
 
-		// Récits privés : personnes, lieux et sources visés doivent exister ; les ids de personnes suivent les `remplace`.
+		// Récits privés : personnes, lieux et sources vises doivent exister ; les ids de personnes suivent les `remplace`.
 		const lesRecits = (input.recits ?? []).map((r) => ({
 			...r,
 			sections: r.sections.map((sec) => ({ ...sec, personnes: (sec.personnes ?? []).map(id) }))
@@ -294,6 +402,40 @@ export async function importFamille(db: Db, input: FamilleInput): Promise<Famill
 		for (const l of lieuxR) if (!lieuxRBase.has(l)) refuse(`recits : lieu inconnu « ${l} »`);
 		const srcRBase = new Set([...(await trouves(sources, srcR)), ...idsPrivees]);
 		for (const x of srcR) if (!srcRBase.has(x)) refuse(`recits : source inconnue « ${x} »`);
+
+		// Objets et photos privés : mêmes exigences que les récits.
+		const lesObjets = (input.objets ?? []).map((o) => ({
+			...o,
+			personnes: (o.personnes ?? []).map(id),
+			parcours: (o.parcours ?? []).map((m) => ({ ...m, ...(m.personne ? { personne: id(m.personne) } : {}) }))
+		}));
+		const lesPhotos = (input.photos ?? []).map((p) => ({ ...p, personnes: (p.personnes ?? []).map(id) }));
+		const lieuxO = new Set<string>();
+		const srcO = new Set<string>();
+		for (const o of lesObjets) {
+			for (const x of o.personnes) exigerPersonne(x, `${o.id}.personnes`);
+			for (const l of o.lieux ?? []) lieuxO.add(l);
+			for (const s of o.sources ?? []) srcO.add(s);
+			for (const m of o.parcours) {
+				if (m.personne) exigerPersonne(m.personne, `${o.id}.parcours`);
+				if (m.lieu) lieuxO.add(m.lieu);
+				if (m.source) srcO.add(m.source);
+			}
+		}
+		const vises = new Set(lesPhotos.flatMap((p) => p.objets ?? []));
+		if (vises.size) {
+			const publics = ((await loadCanonData()) as { objets?: { id: string }[] }).objets ?? [];
+			const objetsConnus = new Set([...publics.map((o) => o.id), ...lesObjets.map((o) => o.id), ...(await t.select({ id: objets.id }).from(objets)).map((o) => o.id)]);
+			for (const x of vises) if (!objetsConnus.has(x)) refuse(`photos : objet inconnu « ${x} »`);
+		}
+		for (const p of lesPhotos) {
+			for (const x of p.personnes) exigerPersonne(x, `${p.id}.personnes`);
+			for (const l of p.lieux ?? []) lieuxO.add(l);
+		}
+		const lieuxOBase = await trouves(places, lieuxO);
+		for (const l of lieuxO) if (!lieuxOBase.has(l)) refuse(`objets et photos : lieu inconnu « ${l} »`);
+		const srcOBase = new Set([...(await trouves(sources, srcO)), ...idsPrivees]);
+		for (const x of srcO) if (!srcOBase.has(x)) refuse(`objets : source inconnue « ${x} »`);
 
 		const { rows } = derive(data);
 		// Un champ absent du fichier ne vide pas une ligne existante (ex. `oscar` complété sans sexe).
@@ -317,7 +459,31 @@ export async function importFamille(db: Db, input: FamilleInput): Promise<Famill
 					to: { kind: 'exact', from: String(r.a) },
 					status: r.statut ?? 'fait'
 				}
-			}))
+			})),
+			...lesPhotos.flatMap((p): Planned[] => [
+				{
+					table: 'documents',
+					rowId: p.id,
+					values: {
+						title: p.titre,
+						kind: 'photo',
+						date: p.annee === undefined ? null : { kind: 'exact', from: String(p.annee) },
+						storageKey: clePhoto(p.id, extPhoto(p.fichier)!),
+						transcript: p.legende ?? '',
+						status: 'valide',
+						uploadedBy: p.ajoutee_par
+					}
+				},
+				...(
+					[
+						['persons', p.personnes],
+						['places', p.lieux ?? []],
+						['objets', p.objets ?? []]
+					] as const
+				).flatMap(([targetTable, ids]) =>
+					[...new Set(ids)].map((targetId) => ({ table: 'document_links' as const, rowId: `${p.id}|${targetTable}|${targetId}`, values: { documentId: p.id, targetTable, targetId } }))
+				)
+			])
 		];
 		const { ajoutes, misAJour, ignores } = await syncRows(t, planned, {
 			author: FAMILLE_AUTHOR,
@@ -325,20 +491,22 @@ export async function importFamille(db: Db, input: FamilleInput): Promise<Famill
 			supprimer: false
 		});
 
-		// Récits : upsert par id ; une ligne identique n'est pas comptée, rien n'est supprimé.
+		// Récits et objets : upsert par id ; une ligne identique n'est pas comptée, rien n'est supprimé.
 		let rAjoutes = 0;
 		let rMisAJour = 0;
-		if (lesRecits.length) {
-			const existants = new Map(
-				(await t.select().from(recits).where(inArray(recits.id, lesRecits.map((r) => r.id)))).map((r) => [r.id, r.data])
-			);
-			for (const r of lesRecits) {
+		for (const [table, lignes] of [
+			[recits, lesRecits],
+			[objets, lesObjets]
+		] as const) {
+			if (!lignes.length) continue;
+			const existants = new Map((await t.select().from(table).where(inArray(table.id, lignes.map((r) => r.id)))).map((r) => [r.id, r.data]));
+			for (const r of lignes) {
 				const avant = existants.get(r.id);
 				if (avant !== undefined && cle(avant) === cle(r)) continue;
 				await t
-					.insert(recits)
+					.insert(table)
 					.values({ id: r.id, data: r, auteur: FAMILLE_AUTHOR })
-					.onConflictDoUpdate({ target: recits.id, set: { data: r, auteur: FAMILLE_AUTHOR, maj: new Date() } });
+					.onConflictDoUpdate({ target: table.id, set: { data: r, auteur: FAMILLE_AUTHOR, maj: new Date() } });
 				if (avant === undefined) rAjoutes++;
 				else rMisAJour++;
 			}

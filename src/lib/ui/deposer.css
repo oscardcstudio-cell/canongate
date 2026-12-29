@@ -14,6 +14,12 @@
 .cg-depot-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
 .cg-depot-form .ui-champ > .ui-label { font-size: var(--t-body); color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: var(--w-medium); }
 .cg-depot-form .ui-input { font-size: var(--cg-corps-depot); min-height: calc(var(--hit) + var(--s2)); }
+.cg-depot-plus { display: grid; gap: var(--s4); min-width: 0; margin: 0; padding: var(--s4) 0 0; border: 0; border-top: var(--bw) solid var(--rule); }
+.cg-depot-plus > legend { float: left; width: 100%; padding: 0; }
+.cg-depot-plus > legend + * { clear: both; }
+.cg-depot-manque { margin: 0; padding: var(--s3) var(--s4); border: var(--bw-mark) solid var(--ink); font-weight: var(--w-medium); }
+.cg-depot-case { display: flex; align-items: center; gap: var(--s3); min-height: var(--hit); cursor: pointer; }
+.cg-depot-case input { flex: none; width: var(--s5); height: var(--s5); margin: 0; accent-color: var(--ink); }
 .cg-depot-form textarea.ui-input { min-height: calc(var(--hit) * 3); }
 .cg-depot-ctx {
   display: grid; gap: var(--s1); padding: var(--s4); border: var(--bw) solid var(--ink); border-radius: var(--radius);

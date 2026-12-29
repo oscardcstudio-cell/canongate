@@ -65,7 +65,7 @@
           (l.appel ? '<p>' + CG.esc(l.appel) + '</p>' : '') +
           '<a class="cg-suite" href="' + CG.lienDepotSujet(l.titre) + '">Je sais quelque chose</a></li>';
       }).join('') + '</ul>' +
-      (reste > 0 ? '<button type="button" class="ui-btn ui-btn--2 cg-voir-tout" data-voir-lacunes>Voir les ' + reste + ' autres</button>' : '');
+      (reste > 0 ? '<button type="button" class="ui-btn ui-btn--2 cg-voir-tout" data-voir-lacunes>' + (reste > 1 ? 'Voir les ' + reste + ' autres' : 'Voir la dernière') + '</button>' : '');
   }
 
   function pied() {
@@ -93,6 +93,7 @@
         '<figcaption class="cg-blason-legende">' + (D.blason.devise ? '<span class="cg-blason-devise">« ' + CG.esc(D.blason.devise) + ' »</span>' : '') + CG.esc(D.blason.actuel.replace(/ ; /, ', ').replace(/\.$/, '')) + '</figcaption></figure>' +
         '</section>' +
         '<section class="ui-section cg-accueil-recits">' + recits() + '</section>' +
+        CG.bandeObjets() + CG.bandePhotos() +
         '<section class="ui-section">' + ceJour() + '</section>' +
         '<section class="ui-section">' + lacunes() + '</section>' +
         '<footer class="ui-section cg-pied" id="comment-lire" tabindex="-1">' + pied() + '</footer>' +

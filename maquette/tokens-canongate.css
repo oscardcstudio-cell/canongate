@@ -54,6 +54,12 @@
     --cg-m-etiquette: 120;     /* carte : largeur supposée d'une étiquette avant la première mesure */
     --cg-vignette: 64px;
     --cg-bulle-l: 340px;
+    --cg-papier-photo: oklch(95% 0 0);   /* marge d'un tirage : du papier dans les deux thèmes */
+    --cg-portrait-h: 440px;              /* hauteur maxi de la photo d'une fiche */
+    --cg-vide-photo-l: 240px;            /* la place d'une photo qu'on n'a pas */
+    --cg-album-h: 300px;
+    --cg-bande-h: 240px;
+    --cg-objet-carte-l: 420px;           /* un objet seul ne s'étire pas sur toute la page */
     --cg-annee-l: 4.2ch;
     --cg-etape-h: 78vh;
     --cg-etape-h-mob: 62vh;
