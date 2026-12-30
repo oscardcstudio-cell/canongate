@@ -47,7 +47,7 @@ const ID_SUR = /^[a-z0-9_-]+$/;
 const ok = (text: string): Resultat => ({ content: [{ type: 'text', text }] });
 const ko = (text: string): Resultat => ({ content: [{ type: 'text', text }], isError: true });
 
-class Refus extends Error {}
+export class Refus extends Error {}
 const refuser = (m: string): never => {
 	throw new Refus(m);
 };
@@ -64,12 +64,12 @@ const slug = (s: string) =>
 const nouvelId = (nom: string) => `${slug(nom)}-${randomBytes(2).toString('hex')}`;
 /** Identifiant de personne opaque : ne dit rien du nom (une personne vivante ne doit pas fuir par son id). */
 const ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789';
-const idOpaque = (prefixe: string) => `${prefixe}-` + Array.from({ length: 10 }, () => ALPHA[randomInt(ALPHA.length)]).join('');
+export const idOpaque = (prefixe: string) => `${prefixe}-` + Array.from({ length: 10 }, () => ALPHA[randomInt(ALPHA.length)]).join('');
 const idPersonne = () => idOpaque('p');
 /** Numéro de groupe unique entre instances du serveur d'outils (l'interface s'en sert comme clé). */
 let dernierGroupe = Date.now();
 
-const borne = (role: string, v: string | undefined, max: number): string => {
+export const borne = (role: string, v: string | undefined, max: number): string => {
 	const t = (v ?? '').trim();
 	if (t.length > max) refuser(`Texte trop long pour ${role} : ${max} caractères au plus.`);
 	return t;
@@ -81,7 +81,7 @@ function idSur(role: string, id: string): string {
 	return id;
 }
 
-function date(role: string, texte: string | undefined): FuzzyDate | null {
+export function date(role: string, texte: string | undefined): FuzzyDate | null {
 	if (texte === undefined || texte.trim() === '') return null;
 	if (texte.length > 60) refuser(`Date trop longue pour ${role} : 60 caractères au plus.`);
 	const d = parseFuzzyDate(texte);

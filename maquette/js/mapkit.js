@@ -170,6 +170,8 @@
     return [u * u * a[0] + 2 * u * t * cx + t * t * b[0], u * u * a[1] + 2 * u * t * cy + t * t * b[1]];
   };
   CG.coord = function (l) { return [l.lng, l.lat]; };
+  /* un lieu ajouté par le chat ou la recherche peut n'avoir pas de coordonnées : il a sa fiche, pas de point sur la carte */
+  CG.situe = function (l) { return !!l && isFinite(parseFloat(l.lat)) && isFinite(parseFloat(l.lng)); };
   /* mention obligatoire des fonds, écrite en clair (carte du temps, où la place manque sur la carte) */
   CG.credits = function () {
     /* au téléphone (.cg-court), la même mention tient sur une ligne de moins */

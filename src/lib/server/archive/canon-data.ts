@@ -188,7 +188,8 @@ export async function exportCanonData(
 				sexe: p.sex || s.sexe || '?',
 				parents,
 				conjoints,
-				statut: statutSain(s.statut ?? 'fait'),
+				// Hors de data.js (recherche, chat, import), une personne vaut ce que valent ses dates.
+				statut: statutSain(s.statut ?? (cache ? undefined : (vital(p.id, 'naissance') ?? vital(p.id, 'deces'))?.statut) ?? 'fait'),
 				sources: cache ? [] : sourcesDe('persons', p.id, s.sources),
 				naissance: cache ? null : vital(p.id, 'naissance'),
 				deces: cache ? null : vital(p.id, 'deces'),

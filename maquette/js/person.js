@@ -23,7 +23,7 @@
       items.push({ y: r.de, html: '<span class="cg-chrono-an">' + (r.a >= CG.aujourdhui().getFullYear() ? 'depuis ' + r.de : r.de === r.a ? r.de : r.de + '–' + r.a) + '</span><span class="cg-chrono-txt">' + (r.de === r.a ? 'À ' : 'Vit à ') + CG.lienLieu(CG.lieu(r.lieu)) + '</span>' + ((r.statut || 'fait') !== 'fait' ? CG.marque(r.statut, p.sources, { seul: true }) : '') });
     });
     CG.evenementsDe(p.id).forEach(function (e) {
-      items.push({ y: e.annee + 0.5, html: '<span class="cg-chrono-an">' + e.annee + '</span><span class="cg-chrono-txt"><b>' + CG.esc(e.titre) + '</b> · ' + CG.lienLieu(CG.lieu(e.lieu)) + '</span>' + ((e.statut || 'fait') !== 'fait' ? CG.marque(e.statut, e.source, { seul: true }) : '') });
+      items.push({ y: e.annee + 0.5, id: e.id, html: '<span class="cg-chrono-an">' + e.annee + '</span><span class="cg-chrono-txt"><b>' + CG.esc(e.titre) + '</b> · ' + CG.lienLieu(CG.lieu(e.lieu)) + '</span>' + ((e.statut || 'fait') !== 'fait' ? CG.marque(e.statut, e.source, { seul: true }) : '') });
     });
     items.sort(function (a, b) { return a.y - b.y; });
     return items;
@@ -113,8 +113,8 @@
   CG.blocTemoignages = temoignages;
 
   CG.miniCarte = function (conteneur, lieuxIds, traits) {
-    var ls = lieuxIds.map(CG.lieu).filter(Boolean);
-    if (!ls.length) { conteneur.innerHTML = '<p class="ui-meta cg-carte-vide">Aucun lieu connu.</p>'; return Promise.resolve(null); }
+    var ls = lieuxIds.map(CG.lieu).filter(CG.situe);
+    if (!ls.length) { conteneur.innerHTML = '<p class="ui-meta cg-carte-vide">' + (lieuxIds.length ? 'Pas encore placé sur la carte.' : 'Aucun lieu connu.') + '</p>'; return Promise.resolve(null); }
     return CG.creerCarte(conteneur, { interactive: false, center: CG.coord(ls[0]), zoom: 8 }).then(function (map) {
       if (!map) return null;
       ls.forEach(function (l) { new maplibregl.Marker({ element: CG.marqueurLieu(l), anchor: 'center' }).setLngLat(CG.coord(l)).addTo(map); });
@@ -159,7 +159,7 @@
         '<div class="cg-fiche-principal">' +
         (CG.bio(p) && CG.bio(p) !== p.fonction ? '<section class="ui-section cg-s-sait"><div class="ui-section-tete"><h2>Ce qu’on sait</h2></div><p class="cg-lecture">' + CG.esc(CG.bio(p)) + '</p>' + (p.note ? '<p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p>' : '') + '</section>' : (p.note ? '<section class="ui-section"><p class="cg-note">' + CG.voyant('deduction') + CG.esc(p.note) + '</p></section>' : '')) +
         (items.length ? '<section class="ui-section cg-s-vie"><div class="ui-section-tete"><h2>Sa vie</h2>' + (rs.length ? '<a class="ui-meta" href="#/carte/' + rs[0].de + '">La suivre sur la carte</a>' : '') + '</div>' +
-          frise(p) + '<ul class="ui-liste cg-chrono">' + items.map(function (it) { return '<li class="ui-ligne">' + it.html + '</li>'; }).join('') + '</ul></section>' : '') +
+          frise(p) + '<ul class="ui-liste cg-chrono">' + items.map(function (it) { return '<li class="ui-ligne"' + (it.id && it.id === args[1] ? ' data-vise' : '') + '>' + it.html + '</li>'; }).join('') + '</ul></section>' : '') +
         CG.blocPreuve(p) + CG.photosPersonne(p) + CG.objetsLies(CG.objetsDe(p.id), 'Ses objets') +
         ((p.inconnus || []).length ? '<section class="ui-section cg-trous"><div class="ui-section-tete"><h2>Ce qu’on ne sait pas</h2><span class="ui-meta">' + p.inconnus.length + ' trou' + (p.inconnus.length > 1 ? 's' : '') + '</span></div>' + inconnus(p.inconnus, sujet, p.id) + '</section>' : '') +
         temoignages(p.id) +
@@ -175,7 +175,7 @@
 
       var traits = [];
       for (var i = 1; i < rs.length; i++) {
-        if (rs[i].lieu === rs[i - 1].lieu) continue;
+        if (rs[i].lieu === rs[i - 1].lieu || !CG.situe(CG.lieu(rs[i].lieu)) || !CG.situe(CG.lieu(rs[i - 1].lieu))) continue;
         var st = [rs[i].statut, rs[i - 1].statut].indexOf('legende') >= 0 ? 'legende' : (rs[i].statut || rs[i - 1].statut || 'fait');
         traits.push({ type: 'Feature', properties: { statut: st, opacite: 1 }, geometry: { type: 'LineString', coordinates: CG.arc(CG.coord(CG.lieu(rs[i - 1].lieu)), CG.coord(CG.lieu(rs[i].lieu))) } });
       }

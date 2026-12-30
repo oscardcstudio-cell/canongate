@@ -122,7 +122,7 @@
      point, le bandeau des faits ni les boutons ; faute de place elle se réduit à une pastille
      (le nombre de personnes), puis se tait. Le point du lieu, lui, reste toujours visible. */
   function preparerLieux() {
-    D.places.forEach(function (l) {
+    D.places.filter(CG.situe).forEach(function (l) {
       var el = CG.marqueurLieu(l);
       var m = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(CG.coord(l)).addTo(S.map);
       S.lieux[l.id] = { m: m, el: el, l: l };
@@ -157,7 +157,7 @@
     var occupes = {}, presents = [];
     D.persons.forEach(function (p) {
       var r = sejour(p.id, y);
-      if (r) { presents.push({ p: p, r: r }); (occupes[r.lieu] = occupes[r.lieu] || []).push({ p: p, r: r }); }
+      if (r) { presents.push({ p: p, r: r }); if (CG.situe(CG.lieu(r.lieu))) (occupes[r.lieu] = occupes[r.lieu] || []).push({ p: p, r: r }); }
     });
     S.presents = presents;
     placer(occupes, opts);
@@ -317,6 +317,7 @@
       for (var i = 1; i < rs.length; i++) {
         if (rs[i].lieu === rs[i - 1].lieu || y < rs[i].de) continue;
         var a = CG.lieu(rs[i - 1].lieu), b = CG.lieu(rs[i].lieu);
+        if (!CG.situe(a) || !CG.situe(b)) continue;
         feats.push({ type: 'Feature', properties: { statut: pire(rs[i].statut, rs[i - 1].statut), opacite: ici[p.id] ? 0.9 : 0.35 },
           geometry: { type: 'LineString', coordinates: CG.arc(CG.coord(a), CG.coord(b)) } });
       }
@@ -362,7 +363,8 @@
     var cle = lieux.slice().sort().join();
     if (cle === S.cleCadre && !force) return;
     S.cleCadre = cle;
-    var pts = (lieux.length ? lieux : D.places.map(function (l) { return l.id; })).map(function (id) { return CG.coord(CG.lieu(id)); });
+    var pts = (lieux.length ? lieux : D.places.filter(CG.situe).map(function (l) { return l.id; })).map(function (id) { return CG.coord(CG.lieu(id)); });
+    if (!pts.length) return;
     var b = new maplibregl.LngLatBounds(pts[0], pts[0]);
     pts.forEach(function (p) { b.extend(p); });
     var pays = lieux.some(function (id) { return CG.lieu(id).type === 'pays'; });

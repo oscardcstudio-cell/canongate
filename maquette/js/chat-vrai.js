@@ -88,13 +88,13 @@
     if (etat.accueilli) return;
     etat.accueilli = true;
     bloc('site',
-      '<p class="cg-msg-texte">Posez une question sur la famille, ou racontez ce que vous savez : un nom, une date, un lieu. ' +
-      'Ce que vous apportez entre dans les fiches tout de suite, signé de votre nom, et chaque changement s’annule d’un appui.</p>' +
-      '<div class="cg-sugg-liste">' + SUGGESTIONS.map(function (q) {
+      '<p class="cg-msg-texte">Posez une question, ou lancez une recherche sur toute la famille. ' +
+      'Ce que vous écrivez ici entre tout de suite dans les fiches, signé de votre nom. Chaque changement s’annule d’un appui.</p>' +
+      '<div class="cg-sugg-liste"><button type="button" class="ui-btn" data-recherche>Lancer la recherche</button>' + SUGGESTIONS.map(function (q) {
         return '<button type="button" class="ui-btn ui-btn--2 cg-sugg" data-q="' + CG.esc(q) + '">' + CG.esc(q) + '</button>';
       }).join('') + '</div>', 'cg-msg--accueil');
   }
-  function retirerSuggestions() { CG.$$('.cg-sugg-liste', el.fil).forEach(function (s) { s.remove(); }); }
+  function retirerSuggestions() { CG.$$('.cg-sugg', el.fil).forEach(function (s) { s.remove(); }); }
 
   /* ce que le chat consulte : une ligne discrète, des mots de tous les jours */
   var OUTILS = {

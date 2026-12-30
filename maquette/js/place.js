@@ -68,11 +68,12 @@
         '</div></article>';
 
       var cont = root.querySelector('.cg-carte-lieu');
+      if (!CG.situe(l)) { cont.innerHTML = '<p class="ui-meta cg-carte-vide">Pas encore placé sur la carte.</p>'; return; }
       CG.creerCarte(cont, { center: CG.coord(l), zoom: l.type === 'pays' ? 5 : 11, controles: true }).then(function (m) {
         if (!m) return;
         if (!m.getContainer().isConnected) { CG.detruireCarte(m); return; }
         carte = m;
-        D.places.forEach(function (o) {
+        D.places.filter(CG.situe).forEach(function (o) {
           var el = CG.marqueurLieu(o);
           if (o.id === l.id) el.classList.add('est-choisi', 'est-occupe');
           new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(CG.coord(o)).addTo(m);

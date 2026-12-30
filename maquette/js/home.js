@@ -86,8 +86,8 @@
         '<p class="ui-label">' + CG.esc(a.sousTitre) + '</p>' +
         '<h1 class="cg-display">' + (noms.length === 2 ? CG.esc(noms[0]) + '<span>de ' + CG.esc(noms[1]) + '</span>' : CG.esc(a.titre)) + '</h1>' +
         '<p class="cg-lecture cg-intro">' + CG.esc(a.intro) + '</p>' +
-        '<div class="ui-actions cg-une-actions"><a class="ui-btn" href="#/carte">Voir la famille se déplacer</a>' +
-        '<a class="ui-btn ui-btn--2" href="/deposer">Déposer un document</a></div>' +
+        '<div class="ui-actions cg-une-actions"><a class="ui-btn" href="#/recherche" role="button" data-recherche>Chercher toute la famille</a>' +
+        '<a class="ui-btn ui-btn--2" href="#/carte">Voir la famille se déplacer</a></div>' +
         '</div>' +
         '<figure class="cg-blason">' + CG.blasonSVG(false) +
         '<figcaption class="cg-blason-legende">' + (D.blason.devise ? '<span class="cg-blason-devise">« ' + CG.esc(D.blason.devise) + ' »</span>' : '') + CG.esc(D.blason.actuel.replace(/ ; /, ', ').replace(/\.$/, '')) + '</figcaption></figure>' +
@@ -98,6 +98,7 @@
         '<section class="ui-section">' + lacunes() + '</section>' +
         '<footer class="ui-section cg-pied" id="comment-lire" tabindex="-1">' + pied() + '</footer>' +
         '</div>';
+      CG.signalerRecherche(root);
       /* la clé de lecture est en bas de page : le lien y mène sans quitter l'accueil */
       CG.$$('[data-lire]', root).forEach(function (a) {
         a.addEventListener('click', function (e) {

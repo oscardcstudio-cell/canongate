@@ -153,8 +153,8 @@ export function creerOptions(opts: {
 	};
 }
 
-const ERREURS_IDENTIFIANTS = new Set(['authentication_failed', 'oauth_org_not_allowed', 'billing_error', 'rate_limit', 'account_on_hold', 'verification_required', 'cloud_credential_error']);
-const TEXTE_ECHEC = /authenticat|unauthori|invalid (api )?key|invalid x-api-key|oauth|credential|\b401\b|\b403\b|quota|usage limit|rate.?limit|credit balance|billing/i;
+export const ERREURS_IDENTIFIANTS = new Set(['authentication_failed', 'oauth_org_not_allowed', 'billing_error', 'rate_limit', 'account_on_hold', 'verification_required', 'cloud_credential_error']);
+export const TEXTE_ECHEC = /authenticat|unauthori|invalid (api )?key|invalid x-api-key|oauth|credential|\b401\b|\b403\b|quota|usage limit|rate.?limit|credit balance|billing/i;
 
 type Modif = Modification & { groupe?: number };
 

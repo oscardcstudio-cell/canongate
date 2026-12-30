@@ -1298,7 +1298,8 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
   .cg-blason { display: contents; }
   .cg-une .cg-blason-svg { grid-area: ecu; width: var(--cg-blason-mob); justify-self: center; }   /* seul l'écu est centré : un texte suivi se lit aligné à gauche */
   .cg-une-texte { grid-area: texte; justify-items: start; gap: var(--s4); }
-  .cg-une-actions { width: 100%; margin-top: var(--s2); }
+  .cg-une-actions { width: 100%; margin-top: var(--s2); order: 1; }   /* au téléphone, le bouton se voit sans défiler ; la phrase suit */
+  .cg-une-texte > .cg-intro { order: 2; }
   .cg-une-actions .ui-btn { flex: 1 1 100%; padding: 0 var(--s4); }
   .cg-blason-legende { display: none; }   /* au téléphone, l'écu est un emblème : le blasonnement se lit sur la page du document */
 
@@ -1371,13 +1372,13 @@ a.cg-doc { color: inherit; text-decoration: none; min-height: var(--hit); }
 }
 @media (max-width: 380px) {
   .cg-tete-actions .cg-demander-btn, .cg-tete-actions .cg-deposer-btn { padding: 0 var(--s2); }
+  /* accueil : le plus long libellé (« Voir la famille se déplacer ») tient sur une ligne */
+  .cg-une-texte { grid-template-columns: minmax(0, 1fr); }
+  .cg-une-actions .ui-btn { padding: 0 var(--s2); letter-spacing: var(--track-num); }
 }
 /* sous 360 px : l'écu cède sa place (l'onglet « Accueil » du rail mène au même endroit), les deux mots restent */
 @media (max-width: 359px) {
   .cg-marque { display: none; }
-  /* accueil : le plus long libellé (« Voir la famille se déplacer ») tient sur une ligne */
-  .cg-une-texte { grid-template-columns: minmax(0, 1fr); }
-  .cg-une-actions .ui-btn { padding: 0 var(--s2); letter-spacing: var(--track-num); }
   /* chat : « Joindre », la dictée et « Envoyer » sur une ligne */
   .cg-chat-actions .ui-btn { padding: 0 var(--s3); letter-spacing: var(--track-num); }
   .cg-chat-actions .cg-icone-btn { padding: 0; }
@@ -1568,4 +1569,28 @@ body.cg-compact .cg-menu-btn { display: inline-flex; position: fixed; top: 0; ri
 @media (prefers-reduced-motion: reduce) {
   .cg-tirage a, .cg-objet-carte { transition: none; }
   .cg-tirage a:active, .cg-objet-carte:active { transform: none; }
+}
+
+/* ---------- la recherche de toute la famille ---------- */
+.cg-rech-form { display: grid; gap: var(--s3); justify-items: start; width: 100%; max-width: var(--cg-mesure); }
+.cg-rech-form .ui-aide:empty { display: none; }
+.cg-rech-form .ui-aide[data-probleme] { color: var(--ink); font-size: var(--t-body); }
+.cg-chrono .ui-ligne[data-vise] { background: var(--fill-hover); }
+.cg-rech h1:focus { outline: none; }   /* reçoit le focus après un geste, sans être un bouton */
+.cg-rech-savoir { width: 100%; }
+.cg-rech-savoir > summary { display: inline-flex; align-items: center; min-height: var(--hit); cursor: pointer; text-decoration: underline; text-underline-offset: var(--s1); font-size: var(--cg-t-petit); color: var(--ink-muted); }
+.cg-rech-compte { font-weight: var(--w-medium); font-variant-numeric: tabular-nums; }
+.cg-rech-liste { list-style: none; margin: 0; padding: 0; max-width: var(--cg-mesure); }
+.cg-rech-liste > li { display: grid; grid-template-columns: calc(var(--hit) * 3) minmax(0, 1fr); gap: var(--s1) var(--s4); align-items: baseline; padding: var(--s3) 0; border-top: var(--bw) solid var(--rule); overflow-wrap: anywhere; }
+.cg-rech-liste > li:first-child { border-top: 0; }
+.cg-rech-liste a { display: inline-block; padding: var(--s2) 0; margin: calc(var(--s2) * -1) 0; }
+.cg-rech-trouve > .ui-meta { grid-column: 2; }
+.cg-rech-liste[data-seule] > li { grid-template-columns: minmax(0, 1fr); }
+.cg-rech-liste[data-seule] .ui-meta { grid-column: 1; }
+.cg-rech-pas { color: var(--ink-muted); font-size: var(--cg-t-petit); }
+.cg-rech-vif .cg-rech-pas:first-child { color: var(--ink); }
+.cg-rech-retrait { padding: var(--s5) 0 var(--s7); }
+@media (max-width: 600px) {
+  .cg-rech-liste > li { grid-template-columns: minmax(0, 1fr); }
+  .cg-rech-trouve > .ui-meta { grid-column: 1; }
 }
