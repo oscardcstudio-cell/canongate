@@ -36,6 +36,11 @@ export function creerPlafond(maintenant: () => number = Date.now) {
 			if (reponses >= nombre(env.CANON_CHAT_MAX_JOUR, 50) || usd >= nombre(env.CANON_CHAT_MAX_USD_JOUR, 2)) return { status: 503, erreur: 'plafond', message: MESSAGE_PLAFOND };
 			return null;
 		},
+		/** Dollars encore disponibles aujourd'hui, pour la recherche de famille qui partage ce plafond. */
+		reste(env: NodeJS.ProcessEnv = process.env): number {
+			roule();
+			return Math.max(0, nombre(env.CANON_CHAT_MAX_USD_JOUR, 2) - usd);
+		},
 		/** Une réponse commence (une bascule sur la clé API en compte une de plus). */
 		compter() {
 			roule();

@@ -3,8 +3,8 @@
   'use strict';
   var CG = window.CG;
   /* « archives » reste lu pour les anciens liens : la vue s'appelle Documents */
-  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents', document: 'document', objets: 'objets', objet: 'objet', homonymes: 'homonymes' };
-  var RAIL = { accueil: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents', document: 'documents', objets: 'documents', objet: 'documents', homonymes: 'documents' };
+  var ROUTES = { '': 'accueil', arbre: 'arbre', carte: 'carte', personne: 'personne', lieu: 'lieu', recits: 'recits', recit: 'recit', documents: 'documents', archives: 'documents', document: 'document', objets: 'objets', objet: 'objet', homonymes: 'homonymes', recherche: 'recherche' };
+  var RAIL = { accueil: '', recherche: '', arbre: 'arbre', personne: 'arbre', carte: 'carte', lieu: 'carte', recits: 'recits', recit: 'recits', documents: 'documents', document: 'documents', objets: 'documents', objet: 'documents', homonymes: 'documents' };
   var main = document.getElementById('vue');
   var courante = null, nomCourant = null, demarre = false;
 
@@ -32,6 +32,8 @@
   /* sans glisser : on change de page, on ne la parcourt pas */
   function aller(y) { window.scrollTo({ top: y, behavior: 'instant' }); }
   function replacer() {
+    var vise = !positions[rang] && main.querySelector('[data-vise]');   /* un lien peut mener à un fait précis d'une fiche */
+    if (vise) { vise.scrollIntoView({ block: 'center', behavior: 'instant' }); return; }
     var p = positions[rang] || [0, 0], b = main.querySelector('.cg-bande');
     if (b) b.scrollLeft = p[1];
     aller(p[0]);
@@ -146,7 +148,7 @@
   /* une donnée qui change se voit tout de suite sur la page ouverte */
   CG.on('donnees', function () {
     if (!demarre) return;
-    if (['lieu', 'personne', 'accueil', 'document', 'arbre', 'recits', 'objets', 'objet'].indexOf(nomCourant) >= 0) afficher({ garder: true });
+    if (['lieu', 'personne', 'accueil', 'document', 'arbre', 'recits', 'objets', 'objet', 'recherche'].indexOf(nomCourant) >= 0) afficher({ garder: true });
   });
 
   /* thème : sombre par défaut (ui-tokens), clair inversé, choix mémorisé */
