@@ -378,6 +378,25 @@ describe('plafond, appareil et battement', () => {
 		expect(r.status).toBe(200);
 		await r.text();
 	});
+	it('un appareil qui insiste au-delà de sa limite n’use pas le plafond de l’adresse', async () => {
+		const limiteur = creerLimiteur({ max: 1 });
+		const limiteurIp = creerLimiteur({ max: 3 });
+		const go = (appareil: string) => chat({ message: 'salut' }, { ip: '10.0.3.9', appareil, limiteur, limiteurIp });
+		await (await go(A1)).text();
+		for (let i = 0; i < 5; i++) expect((await go(A1)).status).toBe(429);
+		const r = await go(A2);
+		expect(r.status).toBe(200);
+		await r.text();
+	});
+	it('pareil pour les annulations : les refus d’un appareil n’usent pas le plafond de l’adresse', async () => {
+		const limiteur = creerLimiteur({ max: 1 });
+		const limiteurIp = creerLimiteur({ max: 2 });
+		const g = { logIds: [1], jeton: 'x' };
+		const go = (appareil: string) => traiterAnnulation(g, db, { secret: S, ip: '10.0.6.9', appareil, limiteur, limiteurIp });
+		expect((await go(A1)).status).toBe(403);
+		for (let i = 0; i < 5; i++) expect((await go(A1)).status).toBe(429);
+		expect((await go(A2)).status).toBe(403);
+	});
 	it('plafond large par adresse : 100 par heure, tous appareils confondus', async () => {
 		const limiteurIp = creerLimiteur({ max: 2 });
 		const go = (appareil: string) => chat({ message: 'salut' }, { ip: '10.0.4.1', appareil, limiteurIp, limiteur: creerLimiteur() });

@@ -2,7 +2,7 @@ import type { Db } from '../db/client';
 import { idDepotValide, lireDepot } from '../depot/store';
 import { annulerGroupe } from './annuler';
 import { controleurChat, MESSAGE_DEJA_EN_COURS, MESSAGE_OCCUPE, type creerControleur } from './concurrence';
-import { limiteAnnulation, limiteAnnulationIp, limiteChat, limiteChatIp, MESSAGE_LIMITE, type creerLimiteur } from './limite';
+import { essayerTous, limiteAnnulation, limiteAnnulationIp, limiteChat, limiteChatIp, MESSAGE_LIMITE, type creerLimiteur } from './limite';
 import { plafondChat, type creerPlafond } from './plafond';
 import { chatBranche, NON_BRANCHE, repondre, type Deps } from './moteur';
 import { cleIp, egalConstant, jetonValide } from './securite';
@@ -118,7 +118,7 @@ export async function traiterChat(opts: {
 	const cle = opts.appareil ?? adresse;
 	const prise = (opts.controleur ?? controleurChat).acquerir(cle, conversation, adresse);
 	if (!prise.ok) return prise.raison === 'occupe' ? json({ erreur: 'occupe', message: MESSAGE_OCCUPE }, 503) : json({ erreur: 'deja_en_cours', message: MESSAGE_DEJA_EN_COURS }, 429);
-	if (!(opts.limiteurIp ?? limiteChatIp).essayer(adresse) || !(opts.limiteur ?? limiteChat).essayer(cle)) {
+	if (!essayerTous([opts.limiteurIp ?? limiteChatIp, adresse], [opts.limiteur ?? limiteChat, cle])) {
 		prise.liberer();
 		return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	}
@@ -194,7 +194,7 @@ export async function traiterAnnulation(corps: unknown, db: Db, opts: { ip?: str
 	if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50 || !ids.every((x) => Number.isSafeInteger(x) && (x as number) > 0))
 		return json({ erreur: 'corps_invalide' }, 400);
 	const adresse = cleIp(opts.ip ?? 'inconnue');
-	if (!(opts.limiteurIp ?? limiteAnnulationIp).essayer(adresse) || !(opts.limiteur ?? limiteAnnulation).essayer(opts.appareil ?? adresse)) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
+	if (!essayerTous([opts.limiteurIp ?? limiteAnnulationIp, adresse], [opts.limiteur ?? limiteAnnulation, opts.appareil ?? adresse])) return json({ erreur: 'limite', message: MESSAGE_LIMITE }, 429);
 	if (!jetonValide(ids as number[], c.jeton, secret)) return json({ erreur: 'jeton_invalide', message: "Cette annulation n'est pas valable." }, 403);
 	const nom = typeof c.nom === 'string' && c.nom.trim() ? c.nom.trim().slice(0, 80) : 'Anonyme';
 	return json(await annulerGroupe(db, ids as number[], nom), 200);

@@ -90,7 +90,7 @@ async function ecrireDepot(d: Depot) {
 	await rename(tmp, join(dossier, 'depot.json'));
 }
 
-/** Un envoi tus est fini quand le fichier a la taille annoncée. */
+/** Un envoi tus est fini quand le fichier a la taille annoncée ; sans taille annoncée, il ne l'est jamais. */
 async function tailleFinie(uploadId: string): Promise<number> {
 	if (!ID_UPLOAD.test(uploadId)) throw new DepotError('fichier_invalide');
 	const chemin = join(tusDir(), uploadId);
@@ -102,7 +102,7 @@ async function tailleFinie(uploadId: string): Promise<number> {
 	}
 	try {
 		const info = JSON.parse(await readFile(`${chemin}.json`, 'utf8')) as { size?: number };
-		if (typeof info.size === 'number' && info.size !== taille) throw new DepotError('fichier_incomplet');
+		if (typeof info.size !== 'number' || info.size !== taille) throw new DepotError('fichier_incomplet');
 	} catch (e) {
 		if (e instanceof DepotError) throw e;
 	}
